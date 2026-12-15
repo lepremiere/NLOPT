@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§20 Active-Set Strategy I (Primal) — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Context Bar & Header -->
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§20</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-upcoming">Upcoming (Part 2)</span>
+        <span class="badge" style="background:#fffbeb;color:#b45309;border:1px solid #fde68a;">Cluster 5 · Constrained Algorithms</span>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+        <a href="sqp-algorithms.html" style="color:var(--ink-muted);text-decoration:none;font-weight:600;">← §19 SQP</a>
+        <a href="active-set-2-pdas.html" style="color:var(--ink-muted);text-decoration:none;font-weight:600;">§21 Active-Set II →</a>
+      </div>
+    </div>
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Active-Set Strategy I (Primal)</h1>
+
+    <!-- Section 1: Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Every SQP step (§19) requires solving a convex Quadratic Program (QP): $\min \frac{1}{2}x^\top Q x + q^\top x + c$ s.t. $Ax = b$, $Gx \le r$ under Assumption 20.1 ($Q$ coercive on $\ker(A)$, full constraint row rank $\operatorname{Rg}(A; G) = p + m$). If we already knew the optimal active set $A^* = A(x^*)$, Proposition 20.2 shows we could solve a <strong>single linear saddle-point system</strong> to get $x^*$ immediately.</p>
+      <p style="margin-bottom:0;"><strong>Active-Set Strategy I (Alg 20.3)</strong> discovers $A^*$ by starting at a <strong>feasible point $x_0 \in \mathcal{F}$</strong> and maintaining feasible iterates $x_k \in \mathcal{F}$ with strictly decreasing objective $q(x_k)$, flipping <strong>at most one active index per iteration</strong>: either <em>inactivate</em> one constraint with a negative multiplier $\lambda_\ell^{k+1} &lt; 0$, or <em>activate</em> the first blocking constraint hit at step size $\sigma_k \in [0, 1)$ along $\bar x_k - x_k$.</p>
+    </section>
+
+    <!-- Section 2: Interactive 2D Visual Intuition (Replaces PDF p. 140 missing Figure ??) -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive 2D Visual: Strategy I (Feasible Walk) vs. Strategy II / PDAS (Infeasible Jump)</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;"><em>Supplies the missing <code>Figure ??</code> placeholders from lecture notes p. 140!</em> Step through $\min \frac{1}{2}\|x - (3.2, 2.6)\|^2$ subject to $x_1 \ge 0$, $x_2 \ge 0$, $x_1 + 2x_2 \le 4$, $x_1 \le 2.2$ from $A_0 = \{1, 2\}$ ($x_0 = (0,0)$). Toggle between <strong>Strategy I</strong> (Alg 20.3: feasible edge walk, blocking $\sigma_k$, negative $\lambda_\ell$ drop) and <strong>Strategy II / PDAS</strong> (Alg 21.2: infeasible multi-index jump until $A_{k-1} = A_k$).</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="activeset-svg" viewBox="-20 -15 390 325" style="width:100%;height:340px;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">Strategy Toggle</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn active" data-strategy="strat1">Strategy I (Alg 20.3)</button>
+              <button type="button" class="preset-btn" data-strategy="strat2">Strategy II / PDAS (Alg 21.2)</button>
+            </div>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" id="as-prev-btn">← Prev Step</button>
+            <button type="button" class="preset-btn" id="as-next-btn">Next Step →</button>
+            <button type="button" class="preset-btn" id="as-reset-btn">Reset ($k = 0$)</button>
+          </div>
+          <div class="readout-box" id="activeset-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#16a34a;font-weight:700;">■ Feasible $\mathcal{F}$</span> ·
+            <span style="color:#0284c7;font-weight:700;">● $x_k$</span> ·
+            <span style="color:#d97706;font-weight:700;">◆ Subproblem $\bar x_k$</span> ·
+            <span style="color:#dc2626;font-weight:700;">★ $x^* = (2.2, 0.9)$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to open the exact formal theorem in a new tab.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Standing QP Assumptions &amp; Saddle System</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Assump 20.1, Prop 20.2</span></td>
+            <td>$Q$ coercive on $\ker(A)$ and $\operatorname{Rg}(A; G) = p + m \implies$ unique $(x^*, \lambda^*, \mu^*)$; knowing $A^* = A(x^*)$ reduces the QP to one linear system (20.4).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#assump-20-1" target="_blank" rel="noopener">↗ Assump 20.1</a> <a class="ref-pill" href="../reduced-script.html#prop-20-2" target="_blank" rel="noopener">↗ Prop 20.2</a></td>
+          </tr>
+          <tr>
+            <td><strong>Primal Active-Set Algorithm</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 20.3, Rem 20.4</span></td>
+            <td>Three branches from equality QP $(Q_k)$ solution $(\bar x_k, \lambda^{k+1})$: (1) $\bar x_k \in \mathcal{F}, \lambda^{k+1} \ge 0 \implies$ stop; (2) $\bar x_k \in \mathcal{F}, \lambda_\ell^{k+1} &lt; 0 \implies$ drop $\ell$; (3) $\bar x_k \notin \mathcal{F} \implies$ step $\sigma_k$ to blocking constraint $j$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#alg-20-3" target="_blank" rel="noopener">↗ Alg 20.3</a> <a class="ref-pill" href="../reduced-script.html#rem-20-4" target="_blank" rel="noopener">↗ Rem 20.4</a></td>
+          </tr>
+          <tr>
+            <td><strong>Feasibility &amp; Strict Descent</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 20.5, Lem 20.6</span></td>
+            <td>For all $k$: $x_k \in \mathcal{F}$, $A_k \subseteq A(x_k)$, and $q(x_{k+1}) &lt; q(x_k)$ whenever $x_{k+1} \neq x_k$ (via strict convexity on $\{Ax = b\}$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-20-5" target="_blank" rel="noopener">↗ Lem 20.5</a> <a class="ref-pill" href="../reduced-script.html#lem-20-6" target="_blank" rel="noopener">↗ Lem 20.6</a></td>
+          </tr>
+          <tr>
+            <td><strong>Stagnation &amp; Two-Inactivation Motion</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 20.7, Lem 20.8</span></td>
+            <td>Pigeonhole over $2^m$ subsets freezes $x_k = x_N$ ($k \ge N$) if non-terminating; two consecutive inactivations must strictly move $x_k$ (via $\nabla q^\top d = \lambda_\ell^{k+1} &lt; 0$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-20-7" target="_blank" rel="noopener">↗ Lem 20.7</a> <a class="ref-pill" href="../reduced-script.html#lem-20-8" target="_blank" rel="noopener">↗ Lem 20.8</a> <a class="ref-pill" href="../reduced-script.html#pattern-neg-mult-semismooth" target="_blank" rel="noopener">↗ Pattern 18</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Working Set $A_k$ Can Be a Strict Subset of $A(x_k)$ — Enabling Cycling!</span>
+        Lemma 20.5 only guarantees $A_k \subseteq A(x_k)$. At a degenerate point where an inequality $i \in A(x_k) \setminus A_k$ is satisfied with equality yet absent from $A_k$, an activation step with $g_i^\top (\bar x_k - x_k) &gt; 0$ yields blocking step size <strong>$\sigma_k = 0$</strong>! Combining Lemmas 20.7 and 20.8 shows non-termination can <em>only</em> happen via alternating inactivation and zero-step activation (cycling).
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Feasible Start $x_0 \in \mathcal{F}$ Is Mandatory</span>
+        Unlike Strategy II / PDAS (§21), Strategy I requires an initial feasible point $x_0 \in \mathcal{F}$ (often found via a Phase I LP) and cannot flip more than one constraint per iteration — though incremental LU updates make each step cheap for direct solvers.
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Script Note on Alg 20.3 (p. 140)]</span>
+        In step 10 of Algorithm 20.3 (p. 140), the script prints $\lambda_\ell^k &lt; 0$; this is a typo for <strong>$\lambda_\ell^{k+1} &lt; 0$</strong> (the multiplier just computed in step 4). Also, the missing <code>Figure ??</code> placeholders on p. 140 correspond to the interactive walk in Section 2 above. See <a href="../reduced-script.html#alg-20-3" target="_blank" rel="noopener">Reduced Script Alg 20.3</a>.
+      </div>
+    </section>
+
+    <!-- Section 5: Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="linear-quadratic.html">← Linear-Quadratic QPs (§15)</a>
+        <a class="ref-pill topic" href="sqp-algorithms.html">→ SQP Algorithms (§19)</a>
+        <a class="ref-pill topic" href="active-set-2-pdas.html">↔ Active-Set II / PDAS (§21)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-active-set-1">Practice §20 Problems in Exercise Book →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="sqp-algorithms.html">← Prev: §19 SQP Algorithms</a>
+      <a class="ref-pill topic" href="active-set-2-pdas.html">Next: §21 Active-Set II / PDAS →</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var svg = document.getElementById('activeset-svg');
+      var readout = document.getElementById('activeset-readout');
+      var prevBtn = document.getElementById('as-prev-btn');
+      var nextBtn = document.getElementById('as-next-btn');
+      var resetBtn = document.getElementById('as-reset-btn');
+      var stratBtns = document.querySelectorAll('.preset-btn[data-strategy]');
+
+      // Problem: min 0.5*||x - (3.2, 2.6)||^2
+      // g1: -x1 <= 0, g2: -x2 <= 0, g3: x1 + 2*x2 <= 4, g4: x1 <= 2.2
+      var STRAT1 = [
+        {
+          k: 0,
+          xk: [0, 0],
+          Ak: '{1, 2}',
+          xBar: [0, 0],
+          lambdas: '(-3.20, -2.60, 0, 0)',
+          caseName: 'Case 2 (Inactivation)',
+          action: 'Drop $\\ell = 1$ (most negative $\\lambda_1^1 = -3.20 < 0$) $\\Rightarrow A_1 = \\{2\\}$',
+          nextX: [0, 0],
+          sigma: null
+        },
+        {
+          k: 1,
+          xk: [0, 0],
+          Ak: '{2}',
+          xBar: [3.2, 0],
+          lambdas: '(0, -2.60, 0, 0)',
+          caseName: 'Case 3 (Activation)',
+          action: '$\\bar x_1 = (3.2, 0) \\notin \\mathcal{F}$! Clip at blocking $g_4$ with $\\sigma_1 = \\frac{2.2}{3.2} = 0.688 \\Rightarrow A_2 = \\{2, 4\\}$',
+          nextX: [2.2, 0],
+          sigma: 0.6875
+        },
+        {
+          k: 2,
+          xk: [2.2, 0],
+          Ak: '{2, 4}',
+          xBar: [2.2, 0],
+          lambdas: '(0, -2.60, 0, 1.00)',
+          caseName: 'Case 2 (Inactivation)',
+          action: 'Drop $\\ell = 2$ ($\\lambda_2^3 = -2.60 < 0$) $\\Rightarrow A_3 = \\{4\\}$',
+          nextX: [2.2, 0],
+          sigma: null
+        },
+        {
+          k: 3,
+          xk: [2.2, 0],
+          Ak: '{4}',
+          xBar: [2.2, 2.6],
+          lambdas: '(0, 0, 0, 1.00)',
+          caseName: 'Case 3 (Activation)',
+          action: '$\\bar x_3 = (2.2, 2.6) \\notin \\mathcal{F}$! Clip at blocking $g_3$ with $\\sigma_3 = \\frac{9}{26} \\approx 0.346 \\Rightarrow A_4 = \\{3, 4\\}$',
+          nextX: [2.2, 0.9],
+          sigma: 9 / 26
+        },
+        {
+          k: 4,
+          xk: [2.2, 0.9],
+          Ak: '{3, 4}',
+          xBar: [2.2, 0.9],
+          lambdas: '(0, 0, 0.85, 0.15)',
+          caseName: 'Case 1 (Optimal KKT!)',
+          action: '$\\bar x_4 \\in \\mathcal{F}$ and $\\lambda^5 \\ge 0$ &mdash; STOP at $x^* = (2.2, 0.9)$!',
+          nextX: [2.2, 0.9],
+          sigma: null
+        }
+      ];
+
+      var STRAT2 = [
+        {
+          k: 0,
+          iterLabel: 1,
+          xk: [0, 0],
+          Ak: '{1, 2}',
+          xBar: [0, 0],
+          lambdas: '(-3.20, -2.60, 0, 0)',
+          caseName: 'PDAS Update ($\\rho = 1$)',
+          action: 'Solve on $A_0 = \\{1,2\\} \\Rightarrow x_1 = (0,0)$. Since $(Gx_1)_1 + \\lambda_1^1 = -3.20 \\le 0$ and $(Gx_1)_2 + \\lambda_2^1 = -2.60 \\le 0$, drop BOTH $\\Rightarrow A_1 = \\emptyset$!',
+          nextX: [3.2, 2.6],
+          infeasible: false
+        },
+        {
+          k: 1,
+          iterLabel: 2,
+          xk: [3.2, 2.6],
+          Ak: '\\emptyset',
+          xBar: [3.2, 2.6],
+          lambdas: '(0, 0, 0, 0)',
+          caseName: 'Infeasible Multi-Index Jump',
+          action: 'Solve on $A_1 = \\emptyset \\Rightarrow x_2 = (3.20, 2.60) \\notin \\mathcal{F}$! Both $(Gx_2)_3 = 8.4 &gt; 4$ and $(Gx_2)_4 = 3.2 &gt; 2.2$ activate $\\Rightarrow A_2 = \\{3, 4\\}$!',
+          nextX: [2.2, 0.9],
+          infeasible: true
+        },
+        {
+          k: 2,
+          iterLabel: 3,
+          xk: [2.2, 0.9],
+          Ak: '{3, 4}',
+          xBar: [2.2, 0.9],
+          lambdas: '(0, 0, 0.85, 0.15)',
+          caseName: 'Stop: $A_2 = A_3$ (Lem 21.3)',
+          action: 'Solve on $A_2 = \\{3,4\\} \\Rightarrow x_3 = (2.20, 0.90)$; update gives $A_3 = \\{3, 4\\} = A_2$ &mdash; exact KKT optimal solution $x^*$ in 2 updates!',
+          nextX: [2.2, 0.9],
+          infeasible: false
+        }
+      ];
+
+      var strategy = 'strat1';
+      var stepIdx = 0;
+
+      // Coordinates: x1 in [-0.4, 3.6], x2 in [-0.4, 3.0]
+      function toX(x1) { return 42 + x1 * 86; }
+      function toY(x2) { return 260 - x2 * 82; }
+
+      function qVal(x) {
+        var dx = x[0] - 3.2, dy = x[1] - 2.6;
+        return 0.5 * (dx * dx + dy * dy);
+      }
+
+      function render() {
+        var trace = strategy === 'strat1' ? STRAT1 : STRAT2;
+        if (stepIdx >= trace.length) stepIdx = trace.length - 1;
+        if (stepIdx < 0) stepIdx = 0;
+        var st = trace[stepIdx];
+
+        var html = '';
+        // Axes
+        html += '<line x1="5" y1="' + toY(0) + '" x2="365" y2="' + toY(0) + '" stroke="#cbd5e1" stroke-width="1"/>';
+        html += '<line x1="' + toX(0) + '" y1="5" x2="' + toX(0) + '" y2="295" stroke="#cbd5e1" stroke-width="1"/>';
+        html += '<text x="352" y="' + (toY(0) - 5) + '" font-size="11" fill="#64748b">x1</text>';
+        html += '<text x="' + (toX(0) + 6) + '" y="14" font-size="11" fill="#64748b">x2</text>';
+
+        // Circular contours around (3.2, 2.6)
+        [0.6, 1.2, 1.98, 2.7, 3.5].forEach(function (r) {
+          html += '<ellipse cx="' + toX(3.2).toFixed(1) + '" cy="' + toY(2.6).toFixed(1) + '" rx="' + (r * 86).toFixed(1) + '" ry="' + (r * 82).toFixed(1) + '" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,3"/>';
+        });
+
+        // Feasible pentagon/quadrilateral: (0,0), (2.2,0), (2.2,0.9), (0,2)
+        var polyPts = [[0, 0], [2.2, 0], [2.2, 0.9], [0, 2]].map(function (p) {
+          return toX(p[0]).toFixed(1) + ',' + toY(p[1]).toFixed(1);
+        }).join(' ');
+        html += '<polygon points="' + polyPts + '" fill="rgba(22,163,74,0.11)" stroke="#16a34a" stroke-width="2.2"/>';
+        html += '<text x="' + toX(0.45) + '" y="' + toY(0.8) + '" font-size="12" font-weight="700" fill="#15803d">F (feasible)</text>';
+
+        // Extended constraint lines g3 and g4 for visual context
+        html += '<line x1="' + toX(-0.2) + '" y1="' + toY(2.1) + '" x2="' + toX(3.5) + '" y2="' + toY(0.25) + '" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>';
+        html += '<line x1="' + toX(2.2) + '" y1="' + toY(-0.3) + '" x2="' + toX(2.2) + '" y2="' + toY(2.85) + '" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>';
+        html += '<text x="' + (toX(2.2) + 5) + '" y="' + toY(2.7) + '" font-size="10.5" fill="#64748b">g4=0</text>';
+        html += '<text x="' + toX(2.8) + '" y="' + (toY(0.6) - 6) + '" font-size="10.5" fill="#64748b">g3=0</text>';
+
+        // Trail up to stepIdx
+        for (var i = 0; i < stepIdx; i++) {
+          var a = trace[i].xk, b = trace[i + 1].xk;
+          html += '<line x1="' + toX(a[0]).toFixed(1) + '" y1="' + toY(a[1]).toFixed(1) + '" x2="' + toX(b[0]).toFixed(1) + '" y2="' + toY(b[1]).toFixed(1) + '" stroke="#0284c7" stroke-width="2.6"/>';
+        }
+
+        // Current ray to xBar (if different from xk)
+        if (Math.hypot(st.xBar[0] - st.xk[0], st.xBar[1] - st.xk[1]) > 1e-6) {
+          html += '<line x1="' + toX(st.xk[0]).toFixed(1) + '" y1="' + toY(st.xk[1]).toFixed(1) + '" x2="' + toX(st.xBar[0]).toFixed(1) + '" y2="' + toY(st.xBar[1]).toFixed(1) + '" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4"/>';
+          html += '<polygon points="' +
+            toX(st.xBar[0]).toFixed(1) + ',' + (toY(st.xBar[1]) - 6).toFixed(1) + ' ' +
+            (toX(st.xBar[0]) + 6).toFixed(1) + ',' + toY(st.xBar[1]).toFixed(1) + ' ' +
+            toX(st.xBar[0]).toFixed(1) + ',' + (toY(st.xBar[1]) + 6).toFixed(1) + ' ' +
+            (toX(st.xBar[0]) - 6).toFixed(1) + ',' + toY(st.xBar[1]).toFixed(1) +
+            '" fill="#d97706"/>';
+          html += '<text x="' + (toX(st.xBar[0]) - 10).toFixed(1) + '" y="' + (toY(st.xBar[1]) - 10).toFixed(1) + '" font-size="11" font-weight="700" fill="#b45309">x̄_k</text>';
+        }
+
+        // Unconstrained center (3.2, 2.6)
+        html += '<circle cx="' + toX(3.2) + '" cy="' + toY(2.6) + '" r="3.5" fill="#94a3b8"/>';
+        html += '<text x="' + (toX(3.2) - 42) + '" y="' + (toY(2.6) - 8) + '" font-size="10.5" fill="#64748b">unconstr.</text>';
+
+        // Optimal x* = (2.2, 0.9)
+        html += '<circle cx="' + toX(2.2) + '" cy="' + toY(0.9) + '" r="6" fill="#dc2626"/>';
+        html += '<text x="' + (toX(2.2) + 8) + '" y="' + (toY(0.9) + 4) + '" font-size="11.5" font-weight="700" fill="#dc2626">x*</text>';
+
+        // Current iterate x_k (or x_{k+1} for PDAS)
+        var xIdx = st.iterLabel !== undefined ? st.iterLabel : st.k;
+        html += '<circle cx="' + toX(st.xk[0]).toFixed(1) + '" cy="' + toY(st.xk[1]).toFixed(1) + '" r="6.5" fill="' + (st.infeasible ? '#f59e0b' : '#0284c7') + '" stroke="#fff" stroke-width="2"/>';
+        html += '<text x="' + (toX(st.xk[0]) + 8).toFixed(1) + '" y="' + (toY(st.xk[1]) - 8).toFixed(1) + '" font-size="12" font-weight="700" fill="#0f172a">x_' + xIdx + '</text>';
+
+        svg.innerHTML = html;
+
+        prevBtn.disabled = stepIdx === 0;
+        nextBtn.disabled = stepIdx === trace.length - 1;
+
+        readout.innerHTML =
+          '<div><strong>Iteration $k = ' + st.k + '$</strong> &mdash; <span class="' + (st.infeasible ? 'warn' : 'hi') + '">' + st.caseName + '</span></div>' +
+          '<div><strong>Iterate:</strong> $x_' + xIdx + ' = (' + st.xk[0].toFixed(2) + ',\\, ' + st.xk[1].toFixed(2) + ')$' + (st.infeasible ? ' <span class="warn">(INFEASIBLE!)</span>' : ' $\\in \\mathcal{F}$') + ' &nbsp;|&nbsp; $q(x_' + xIdx + ') = ' + qVal(st.xk).toFixed(3) + '$</div>' +
+          '<div><strong>Working set:</strong> $A_' + st.k + ' = ' + st.Ak + '$ &nbsp;|&nbsp; $\\lambda^{' + (st.k + 1) + '} = ' + st.lambdas + '$</div>' +
+          '<div><strong>Action:</strong> ' + st.action + '</div>';
+
+        if (window.NLOPT_APP) window.NLOPT_APP.renderMath(readout);
+      }
+
+      prevBtn.addEventListener('click', function () { stepIdx = Math.max(0, stepIdx - 1); render(); });
+      nextBtn.addEventListener('click', function () {
+        var trace = strategy === 'strat1' ? STRAT1 : STRAT2;
+        stepIdx = Math.min(trace.length - 1, stepIdx + 1);
+        render();
+      });
+      resetBtn.addEventListener('click', function () { stepIdx = 0; render(); });
+      stratBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stratBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          strategy = btn.dataset.strategy;
+          stepIdx = 0;
+          render();
+        });
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

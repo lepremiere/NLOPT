@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§8 Gradient &amp; Globalized Newton — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Section 1: Context Bar & Title -->
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§8</span>
+        <span class="badge badge-core">Core (trimmed)</span>
+        <span class="badge badge-drilled">Drilled (Sheets 04–05)</span>
+        <span class="badge" style="background:#eff6ff;color:#1d4ed8;">Cluster 2 · Unconstrained Spine</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Gradient &amp; Globalized Newton's Method</h1>
+
+    <!-- Section 2: Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>The <strong>Gradient Method</strong> (Alg. 8.1) is the cheapest and most robust descent algorithm: it only needs $f \in C^1$, guarantees uniform angle $c_0 = 1$, and converges globally from arbitrary $x_0$ with Armijo backtracking. Its fatal weakness is geometry: on stretched valleys ($\kappa \gg 1$), exact or Armijo gradient steps bounce back and forth across the valley walls (orthogonal zigzagging at linear rate $\frac{\kappa - 1}{\kappa + 1}$).</p>
+      <p style="margin-bottom:0;"><strong>Newton's Method</strong> (Alg. 8.4) cures zigzagging by solving $\nabla^2 f(x_k) s_k^N = -\nabla f(x_k)$, jumping straight to the minimizer of the quadratic Taylor model in 1 step on quadratics and achieving local <strong>quadratic</strong> convergence near non-degenerate minimizers. Because pure Newton can diverge or point uphill far from $x^*$, <strong>Globalized Newton</strong> (Alg. 8.8) pairs an angle test $-\nabla f(x_k)^\top s_k^N \ge \alpha \|\nabla f(x_k)\|\|s_k^N\|$ with an SPD fallback $B_k s_k = -\nabla f(x_k)$ and Armijo line search ($\gamma \in (0, 1/2)$ so $\sigma_k = 1$ is eventually accepted).</p>
+    </section>
+
+    <!-- Section 3: Interactive 2D Visual Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive 2D Visual: Zigzagging vs. Newton vs. 2-Step CG</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Compare iterates on the 2D quadratic $f(x_1, x_2) = \frac{1}{2}(x_1^2 + \kappa x_2^2)$ starting from $x_0 = (1.6, 0.8)^\top$. Drag the condition number $\kappa$ up to see Steepest Descent zigzag orthogonally ($s_{k+1}^\top s_k = 0$), while Newton hits $x^* = (0,0)^\top$ in 1 step and Conjugate Gradient (§10) hits $x^*$ in 2 $A$-conjugate steps.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="gradnewton-svg" viewBox="-210 -150 420 300" style="width:100%;height:340px;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">Algorithm</div>
+            <div class="preset-row">
+              <button class="preset-btn active" data-method="sd">Steepest Descent</button>
+              <button class="preset-btn" data-method="newton">Newton (1-step)</button>
+              <button class="preset-btn" data-method="cg">2-Step CG (§10)</button>
+            </div>
+          </div>
+          <div>
+            <label for="kappa-slider" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Condition number $\kappa = \lambda_{\max}/\lambda_{\min}$</span>
+              <span id="kappa-val" style="color:#2563eb;">8.0</span>
+            </label>
+            <input id="kappa-slider" type="range" min="1" max="20" step="0.5" value="8" style="width:100%;margin-top:6px;" />
+          </div>
+          <div class="readout-box" id="gradnewton-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#dc2626;font-weight:700;">● Steepest Descent</span> ·
+            <span style="color:#7c3aed;font-weight:700;">● Newton</span> ·
+            <span style="color:#0284c7;font-weight:700;">● 2-Step CG</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to inspect the formal theorem statement and proof pattern side-by-side.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Gradient + Armijo &amp; Zigzagging</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 8.1, Thm 8.2, Rem 8.3</span></td>
+            <td>$s_k = -\nabla f(x_k)$ + Armijo yields stationary cluster points for compact $N_f(x_0)$, and $x_k \to x^*$ under strict convexity; exact-LS steps obey $s_{k+1}^\top s_k = 0$ (rate $\frac{\kappa-1}{\kappa+1}$).</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#alg-8-1" target="_blank" rel="noopener">↗ Alg 8.1</a>
+              <a class="ref-pill" href="../reduced-script.html#thm-8-2" target="_blank" rel="noopener">↗ Thm 8.2</a>
+              <a class="ref-pill" href="../reduced-script.html#rem-8-3" target="_blank" rel="noopener">↗ Rem 8.3</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Rates &amp; Local Newton</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 8.4, Def 8.5, Rem 8.6, Thm 8.7</span></td>
+            <td>Quadratic $\implies$ superlinear $\implies$ linear (converses fail!). For $F(x^*)=0$ with $F'(x^*)$ invertible, local Newton converges superlinearly (quadratically if $F'$ is locally Lipschitz).</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#def-8-5" target="_blank" rel="noopener">↗ Def 8.5</a>
+              <a class="ref-pill" href="../reduced-script.html#rem-8-6" target="_blank" rel="noopener">↗ Rem 8.6</a>
+              <a class="ref-pill" href="../reduced-script.html#thm-8-7" target="_blank" rel="noopener">↗ Thm 8.7</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Globalized Newton &amp; Fallbacks</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 8.8, Rem 8.9, Thm 8.10</span></td>
+            <td>Angle test $-\nabla f^\top s_k^N \ge \alpha \|\nabla f\|\|s_k^N\|$ else SPD $B_k$ (e.g., $B_k = I$ or spectral shift) + Armijo ($\gamma &lt; 1/2$) ensures uniform angle $c_0 = \min\{\alpha, \underline{\lambda}/\overline{\lambda}\}$ and condition (7.7).</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#alg-8-8" target="_blank" rel="noopener">↗ Alg 8.8</a>
+              <a class="ref-pill" href="../reduced-script.html#rem-8-9" target="_blank" rel="noopener">↗ Rem 8.9</a>
+              <a class="ref-pill" href="../reduced-script.html#thm-8-10" target="_blank" rel="noopener">↗ Thm 8.10</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Fast Local Convergence ($\sigma_k = 1$)</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 8.15, Rem 8.16 &amp; Pattern 7</span></td>
+            <td>At a cluster point $x^*$ with $\nabla^2 f(x^*) \succ 0$, $\gamma \in (0, 1/2)$, $\sigma^{(0)}=1$, and $\alpha \le \bar\alpha$, eventually $s_k = s_k^N$ and $\sigma_k = 1$ permanently, recovering superlinear/quadratic speed.</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#thm-8-15" target="_blank" rel="noopener">↗ Thm 8.15</a>
+              <a class="ref-pill" href="../reduced-script.html#rem-8-16" target="_blank" rel="noopener">↗ Rem 8.16</a>
+              <a class="ref-pill" href="../reduced-script.html#pattern-armijo-unit-step" target="_blank" rel="noopener">↗ Proof Pattern 7</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 5: Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Why $\gamma &lt; 1/2$ Is Mandatory in Alg. 8.8 (Proof Pattern 7)</span>
+        In Armijo $f(x_k) - f(x_k + \sigma s_k) \ge -\gamma \sigma \nabla f(x_k)^\top s_k$, quadratic Taylor expansion along $s_k^N$ yields factor $(\frac{1}{2} - \gamma)(s_k^N)^\top \nabla^2 f(x_k) s_k^N + o(\|s_k^N\|^2)$. If $\gamma \ge 1/2$, Armijo asymptotically <strong>rejects</strong> $\sigma_k = 1$, destroying quadratic convergence!
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: "Globalization" $\neq$ Global Minimum (Rem. 8.11) &amp; Pure Newton Failure (Sheet 04)</span>
+        <ul>
+          <li>"Globalized Newton" means convergence from arbitrary <em>global starting points</em> $x_0$ to a stationary point or local minimizer — it does <strong>not</strong> guarantee finding a global minimum.</li>
+          <li>Pure Newton (Alg. 8.4) can diverge even on strictly convex functions (e.g., $f(x) = |x| - \arctan|x|$ for $|x_0| \ge 2$) or converge to a local maximizer/saddle; when $F'(x^*)$ is singular ($f(x) = |x|^p, p&gt;2$), Newton slows to linear rate $\frac{p-2}{p-1}$.</li>
+        </ul>
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Script note on Thm 8.2]</span>
+        In the Jan 26, 2026 script, Theorem 8.2 omits compact $N_f(x_0)$ from its first sentence, even though its proof immediately invokes <a href="../reduced-script.html#thm-7-4" target="_blank" rel="noopener">Theorem 7.4</a> which requires compact $N_f(x_0)$. Always state compact $N_f(x_0)$ on the exam.
+      </div>
+    </section>
+
+    <!-- Section 6: Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="unconstrained-opt.html">← Unconstrained Optimality (§5)</a>
+        <a class="ref-pill topic" href="general-descent.html">← General Descent (§6)</a>
+        <a class="ref-pill topic" href="step-size-control.html">← Step Size Control (§7)</a>
+        <a class="ref-pill topic" href="quasi-newton-bfgs.html">→ Quasi-Newton &amp; BFGS (§9)</a>
+        <a class="ref-pill topic" href="conjugate-gradient.html">↔ Conjugate Gradient (§10)</a>
+        <a class="ref-pill topic" href="trust-region.html">→ Trust-Region &amp; Dogleg (§11)</a>
+        <a class="ref-pill topic" href="sqp-algorithms.html">→ SQP Algorithms (§19)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-gradient-newton">Practice §8 Problems (Gradient, Convergence Rates &amp; Globalized Newton) →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="step-size-control.html">← Prev: §7 Step Size Control</a>
+      <a class="ref-pill topic" href="quasi-newton-bfgs.html">Next: §9 Quasi-Newton &amp; BFGS →</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const svg = document.getElementById('gradnewton-svg');
+      const slider = document.getElementById('kappa-slider');
+      const kappaVal = document.getElementById('kappa-val');
+      const readout = document.getElementById('gradnewton-readout');
+      const buttons = document.querySelectorAll('.preset-btn');
+
+      let currentMethod = 'sd';
+      const x0 = [1.6, 0.8];
+      const S = 105; // SVG scale
+
+      function toX(x) { return x * S; }
+      function toY(y) { return -y * S; }
+      function fVal(x, k) { return 0.5 * (x[0] * x[0] + k * x[1] * x[1]); }
+      function grad(x, k) { return [x[0], k * x[1]]; }
+      function norm(v) { return Math.hypot(v[0], v[1]); }
+
+      function computeSD(k, maxSteps) {
+        const pts = [[x0[0], x0[1]]];
+        let x = [x0[0], x0[1]];
+        for (let i = 0; i < maxSteps; i++) {
+          const g = grad(x, k);
+          const g2 = g[0] * g[0] + g[1] * g[1];
+          if (g2 < 1e-12) break;
+          const gAg = g[0] * g[0] + k * g[1] * g[1];
+          const sigma = g2 / gAg;
+          x = [x[0] - sigma * g[0], x[1] - sigma * g[1]];
+          pts.push([x[0], x[1]]);
+        }
+        return pts;
+      }
+
+      function computeCG(k) {
+        const pts = [[x0[0], x0[1]]];
+        let x = [x0[0], x0[1]];
+        let g = grad(x, k);
+        let s = [-g[0], -g[1]];
+        for (let i = 0; i < 2; i++) {
+          const g2 = g[0] * g[0] + g[1] * g[1];
+          if (g2 < 1e-12) break;
+          const sAs = s[0] * s[0] + k * s[1] * s[1];
+          const sigma = g2 / sAs;
+          x = [x[0] + sigma * s[0], x[1] + sigma * s[1]];
+          pts.push([x[0], x[1]]);
+          const gNext = [x[0], k * x[1]];
+          const gNext2 = gNext[0] * gNext[0] + gNext[1] * gNext[1];
+          if (gNext2 < 1e-12) break;
+          const beta = gNext2 / g2;
+          s = [-gNext[0] + beta * s[0], -gNext[1] + beta * s[1]];
+          g = gNext;
+        }
+        return pts;
+      }
+
+      function draw() {
+        const k = parseFloat(slider.value);
+        kappaVal.textContent = k.toFixed(1);
+
+        const sdPts = computeSD(k, 8);
+        const cgPts = computeCG(k);
+        const newtonPts = [[x0[0], x0[1]], [0, 0]];
+
+        let html = `
+          <line x1="-205" y1="0" x2="205" y2="0" stroke="#cbd5e1" stroke-width="1"/>
+          <line x1="0" y1="-145" x2="0" y2="145" stroke="#cbd5e1" stroke-width="1"/>
+          <text x="192" y="-6" font-size="11" fill="#64748b">x1</text>
+          <text x="6" y="-132" font-size="11" fill="#64748b">x2</text>
+        `;
+
+        // Quadratic level sets f(x) = c -> x1^2/(2c) + x2^2/(2c/k) = 1
+        const f0 = fVal(x0, k);
+        const levels = [0.08 * f0, 0.25 * f0, 0.55 * f0, 1.0 * f0, 1.55 * f0];
+        levels.forEach(c => {
+          const rx = Math.sqrt(2 * c) * S;
+          const ry = Math.sqrt((2 * c) / k) * S;
+          html += `<ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="3,3"/>`;
+        });
+
+        // Faint ghost comparison paths
+        const drawPath = (pts, color, width, dash, opacity) => {
+          const poly = pts.map(p => `${toX(p[0])},${toY(p[1])}`).join(' ');
+          let s = `<polyline points="${poly}" fill="none" stroke="${color}" stroke-width="${width}" stroke-opacity="${opacity}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+          pts.forEach((p, idx) => {
+            if (idx > 0) {
+              s += `<circle cx="${toX(p[0])}" cy="${toY(p[1])}" r="${width + 1.4}" fill="${color}" fill-opacity="${opacity}"/>`;
+            }
+          });
+          return s;
+        };
+
+        if (currentMethod !== 'sd') html += drawPath(sdPts, '#dc2626', 1.5, '4,3', 0.25);
+        if (currentMethod !== 'newton') html += drawPath(newtonPts, '#7c3aed', 1.5, '4,3', 0.25);
+        if (currentMethod !== 'cg') html += drawPath(cgPts, '#0284c7', 1.5, '4,3', 0.25);
+
+        let activePts = sdPts;
+        let activeColor = '#dc2626';
+        if (currentMethod === 'newton') {
+          activePts = newtonPts;
+          activeColor = '#7c3aed';
+        } else if (currentMethod === 'cg') {
+          activePts = cgPts;
+          activeColor = '#0284c7';
+        }
+        html += drawPath(activePts, activeColor, 2.8, '', 1.0);
+
+        // Start x0 and optimum x*
+        html += `<circle cx="${toX(x0[0])}" cy="${toY(x0[1])}" r="5.5" fill="#0f172a" stroke="#fff" stroke-width="1.5"/>`;
+        html += `<text x="${toX(x0[0]) - 22}" y="${toY(x0[1]) - 9}" font-size="11.5" font-weight="700" fill="#0f172a">x0</text>`;
+        html += `<circle cx="0" cy="0" r="4.5" fill="#16a34a" stroke="#fff" stroke-width="1.5"/>`;
+        html += `<text x="-18" y="15" font-size="11.5" font-weight="700" fill="#16a34a">x*</text>`;
+
+        svg.innerHTML = html;
+
+        const sdRate = (k - 1) / (k + 1);
+        const cgRate = (Math.sqrt(k) - 1) / (Math.sqrt(k) + 1);
+        const sdFinalErr = norm(sdPts[sdPts.length - 1]);
+        const initErr = norm(x0);
+
+        let summaryHtml = '';
+        if (currentMethod === 'sd') {
+          summaryHtml = `
+            <div><strong>Method:</strong> <span class="warn">Steepest Descent (Exact LS, 8 steps)</span></div>
+            <div><strong>Geometry:</strong> Orthogonal zigzag ($s_{k+1}^\\top s_k = 0$)</div>
+            <div><strong>Rate factor:</strong> $\\frac{\\kappa-1}{\\kappa+1} = ${sdRate.toFixed(3)}$</div>
+            <div><strong>Remaining error $\\|x_8 - x^*\\|$:</strong> <span class="warn">${sdFinalErr.toFixed(4)}</span> (from $${initErr.toFixed(3)}$)</div>
+          `;
+        } else if (currentMethod === 'newton') {
+          summaryHtml = `
+            <div><strong>Method:</strong> <span class="hi">Newton's Method ($s_0^N = -A^{-1}\\nabla f(x_0)$)</span></div>
+            <div><strong>Geometry:</strong> Direct quadratic model inverse</div>
+            <div><strong>Steps to $x^*$:</strong> <span class="hi">1 exact step</span> for all $\\kappa \\ge 1$</div>
+            <div><strong>Remaining error $\\|x_1 - x^*\\|$:</strong> <span class="hi">0.0000</span></div>
+          `;
+        } else {
+          const x1 = cgPts[1];
+          const cgSteps = cgPts.length - 1;
+          summaryHtml = `
+            <div><strong>Method:</strong> <span class="hi">Linear Conjugate Gradient (Alg. 10.3)</span></div>
+            <div><strong>Geometry:</strong> $A$-conjugate ($s_1^\\top A s_0 = 0$)</div>
+            <div><strong>CG rate bound:</strong> $\\frac{\\sqrt{\\kappa}-1}{\\sqrt{\\kappa}+1} = ${cgRate.toFixed(3)}$ vs. SD $${sdRate.toFixed(3)}$</div>
+            <div><strong>Steps to $x^*$:</strong> <span class="hi">${cgSteps} step${cgSteps > 1 ? 's' : ''}</span> ($x_1 = (${x1[0].toFixed(2)}, ${x1[1].toFixed(2)})^\\top$)</div>
+          `;
+        }
+
+        readout.innerHTML = summaryHtml;
+        if (window.NLOPT_APP && typeof window.NLOPT_APP.renderMath === 'function') {
+          window.NLOPT_APP.renderMath(readout);
+        }
+      }
+
+      slider.addEventListener('input', draw);
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMethod = btn.dataset.method;
+          draw();
+        });
+      });
+
+      draw();
+    });
+  </script>
+</body>
+</html>

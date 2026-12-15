@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reduced Script: Nonlinear Optimization (§§1–21)</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Concept Graph</a>
+      <a href="reduced-script.html" class="active">Reduced Script</a>
+      <a href="exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <div class="rs-layout" id="rs-layout">
+    <aside class="rs-sidebar no-print" id="rs-sidebar" aria-label="Reduced Script Table of Contents">
+      <div class="rs-sidebar-head">
+        <span class="rs-sidebar-title">Contents (§§1–21)</span>
+        <button type="button" class="rs-toggle-btn" id="rs-toggle-btn" aria-expanded="true" title="Toggle table of contents">◀</button>
+      </div>
+      <div class="rs-toc-body">
+        <a class="rs-toc-link rs-toc-quick" href="#proof-patterns-index" data-sec-id="proof-patterns-index" data-coverage="ALL">★ Master Proof Patterns Index</a>
+        <div class="rs-toc-filters" id="rs-coverage-filters">
+          <button type="button" class="filter-btn active" data-cov="ALL">All</button>
+          <button type="button" class="filter-btn" data-cov="Drilled">Drilled</button>
+          <button type="button" class="filter-btn" data-cov="Skipped in Part 1">Skipped in Part 1</button>
+          <button type="button" class="filter-btn" data-cov="Upcoming">Upcoming</button>
+        </div>
+        <div class="rs-toc-group">
+  <div class="rs-toc-group-title">Chapter 1: Introduction and Motivation</div>
+  <a class="rs-toc-link" href="#sec-1" data-sec-id="sec-1" data-coverage="Drilled">§1 Definitions, Notation &amp; Motivation</a><a class="rs-toc-link" href="#sec-3" data-sec-id="sec-3" data-coverage="Drilled">§3 Existence of Optimal Solution</a>
+</div><div class="rs-toc-group">
+  <div class="rs-toc-group-title">Chapter 2: Theory of Unconstrained Optimization</div>
+  <a class="rs-toc-link" href="#sec-4" data-sec-id="sec-4" data-coverage="Drilled">§4 Convex Optimization</a><a class="rs-toc-link" href="#sec-5" data-sec-id="sec-5" data-coverage="Drilled">§5 Unconstrained Optimality Conditions</a>
+</div><div class="rs-toc-group">
+  <div class="rs-toc-group-title">Chapter 3: Unconstrained Optimization Algorithms</div>
+  <a class="rs-toc-link" href="#sec-6" data-sec-id="sec-6" data-coverage="Drilled">§6 General Descent Algorithms</a><a class="rs-toc-link" href="#sec-7" data-sec-id="sec-7" data-coverage="Drilled">§7 Step Size Control</a><a class="rs-toc-link" href="#sec-8" data-sec-id="sec-8" data-coverage="Drilled">§8 Gradient &amp; Newton&#x27;s Method</a><a class="rs-toc-link" href="#sec-9" data-sec-id="sec-9" data-coverage="Drilled">§9 Quasi-Newton Algorithms</a><a class="rs-toc-link" href="#sec-10" data-sec-id="sec-10" data-coverage="Skipped in Part 1">§10 Conjugate Gradient Algorithms</a><a class="rs-toc-link" href="#sec-11" data-sec-id="sec-11" data-coverage="Drilled">§11 Trust-Region Algorithms</a><a class="rs-toc-link" href="#sec-12" data-sec-id="sec-12" data-coverage="Skipped in Part 1">§12 Derivative-Free Algorithms (Nelder–Mead)</a>
+</div><div class="rs-toc-group">
+  <div class="rs-toc-group-title">Chapter 4: Optimality Conditions (Constrained)</div>
+  <a class="rs-toc-link" href="#sec-13a" data-sec-id="sec-13a" data-coverage="Drilled">§13a Tangent Cones &amp; Constraint Qualifications</a><a class="rs-toc-link" href="#sec-13b" data-sec-id="sec-13b" data-coverage="Drilled">§13b KKT Conditions &amp; Lagrangian Duality</a><a class="rs-toc-link" href="#sec-14" data-sec-id="sec-14" data-coverage="Upcoming">§14 Sufficient Optimality Conditions (Constrained)</a><a class="rs-toc-link" href="#sec-15" data-sec-id="sec-15" data-coverage="Upcoming">§15 Linear-Quadratic Problems</a>
+</div><div class="rs-toc-group">
+  <div class="rs-toc-group-title">Chapter 5: Optimization Algorithms (Constrained)</div>
+  <a class="rs-toc-link" href="#sec-16" data-sec-id="sec-16" data-coverage="Upcoming">§16 Penalty Methods</a><a class="rs-toc-link" href="#sec-17" data-sec-id="sec-17" data-coverage="Upcoming">§17 Augmented Lagrangian Algorithms</a><a class="rs-toc-link" href="#sec-18" data-sec-id="sec-18" data-coverage="Upcoming">§18 Barrier Algorithms</a><a class="rs-toc-link" href="#sec-19" data-sec-id="sec-19" data-coverage="Upcoming">§19 SQP Algorithms</a><a class="rs-toc-link" href="#sec-20" data-sec-id="sec-20" data-coverage="Upcoming">§20 Active-Set Strategy I (Primal)</a><a class="rs-toc-link" href="#sec-21" data-sec-id="sec-21" data-coverage="Upcoming">§21 Active-Set Strategy II (PDAS &amp; Semismooth Newton)</a>
+</div>
+      </div>
+    </aside>
+
+    <main class="rs-main">
+      <h1 style="margin:0 0 8px;font-size:28px;letter-spacing:-0.02em;">Reduced Script: Nonlinear Optimization (§§1–21)</h1>
+      <div class="rs-intro"><div class="callout">
+<span class="callout-title">About This Reduced Script</span>
+<p>Canonical numbering, theorem statements, and page numbers strictly follow the <strong>January 26, 2026 English edition</strong> of <code>01 Lecture/lecture_notes_nlopt.pdf</code> (Prof. Dr. Paul Manns &amp; Christian Meyer, TU Dortmund, WS 2026/27). Earlier German-edition sheet citations are flagged with sheet-drift badges, and minor script typos are silently corrected with <code>[Script note]</code> callouts. Calibrated for a closed-book, handwritten written exam (<code>midterm1.md</code> &amp; Midterm 2). Jump straight to the <a href="#proof-patterns-index">Master Index: 18 Recurring Proof Techniques</a>.</p>
+</div>
+<hr /></div><h2 id="chapter-1" class="rs-chapter-header">Chapter 1: Introduction and Motivation</h2><section class="rs-section" data-sec-id="sec-1" data-coverage="Drilled" data-tier="Core (compact)">
+<div id="sec-1" class="rs-sec-header">
+  <span class="badge badge-sec">§1–§2</span> <h2>§1 Definitions, Notation &amp; Motivation</h2> <span class="badge badge-core">Core (compact)</span> <span class="badge badge-drilled">Drilled (Implicit Foundation, Sheets 00–08)</span> <a class="ref-pill topic" href="topics/foundations-linalg.html">Open Intuition &amp; Visual →</a>
+</div>
+<div id="sec-2" class="callout">
+<span class="callout-title">§2 Motivating Examples (Folded Summary, pp. 9–10)</span>
+<p>Two canonical problem classes motivate the entire course:</p>
+<ol>
+<li><strong>Nonlinear Regression / Least Squares (Example 2.1, p. 9):</strong> $\min_{x\in\mathbb{R}^n} \sum_{i=1}^N \|y_i - \sigma(u_i; x)\|^2$ — unconstrained smooth optimization (even when linear in parameters, models $\sigma$ are often nonlinear in $x$), later solved by Gauss–Newton (§9).</li>
+<li><strong>Markowitz Portfolio Optimization (Example 2.2, pp. 9–10):</strong> $\min_{x\in\mathbb{R}^n} x^\top \Sigma x$ s.t. $\sum_{i=1}^n x_i = 1$, $x \ge 0$, $\mu^\top x \ge \rho$ — a convex Quadratic Program (QP) because $x^\top \Sigma x = \mathbb{E}(\|(r-\mu)^\top x\|^2) \ge 0$ makes covariance $\Sigma$ positive semidefinite (§4, §15).</li>
+</ol>
+</div>
+<div class="callout note">
+<span class="callout-title">[Script note on Ex 2.2]</span>
+<p>On p. 10, the script writes that $x^\top \Sigma x \ge 0$ "ensures the positive definiteness of the covariance $\Sigma$." Mathematically, $x^\top \Sigma x \ge 0$ guarantees <strong>positive semidefiniteness</strong> (not strict positive definiteness, e.g., when two assets are perfectly correlated), which is still sufficient for convexity of the QP via <a href="#thm-4-4">Theorem 4.4(1)</a>.</p>
+</div>
+<article id="rem-1-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 1.2 &amp; Core Problem Notation (pp. 5–8)</strong>
+    <code class="script-item-id">#rem-1-2</code>
+  </div>
+<ul>
+<li><strong>General Optimization Problem (P):</strong> $\min_{x \in F} f(x)$ with objective $f : \mathbb{R}^n \to \mathbb{R}$ and feasible set $F \subseteq \mathbb{R}^n$ (unconstrained if $F = \mathbb{R}^n$).</li>
+<li><strong>Standard Nonlinear Program (NLP):</strong> $\min_{x \in \mathbb{R}^n} f(x)$ s.t. $h(x) = 0$, $g(x) \le 0$ with $h : \mathbb{R}^n \to \mathbb{R}^p$, $g : \mathbb{R}^n \to \mathbb{R}^m$.</li>
+<li><strong>LP &amp; QP:</strong> Linear Program if $f, g, h$ are affine; Quadratic Program (QP) if $f(x) = \frac{1}{2}x^\top A x + b^\top x + c$ ($A = A^\top$) and $g, h$ are affine.</li>
+<li><strong>Maximization to Minimization (Remark 1.2, p. 5):</strong> Minimization is WLOG because $\arg\max_{x \in F} f(x) = \arg\min_{x \in F} (-f(x))$ (remember to flip signs before writing KKT conditions!).</li>
+<li><strong>Calculus &amp; Norms:</strong> Gradient $\nabla f(x) = f'(x)^\top \in \mathbb{R}^n$; Hessian $\nabla^2 f(x) \in \mathbb{R}^{n\times n}$ (symmetric for $C^2$ $f$ by Schwarz's theorem); Euclidean norm $\|x\| = \sqrt{x^\top x}$; spectral matrix norm $\|A\| := \sup_{x\ne 0} \frac{\|Ax\|}{\|x\|}$ satisfying submultiplicativity $\|Ax\| \le \|A\|\|x\|$ and, for any invertible $A \in \mathbb{R}^{n\times n}$,
+<div class="math-block">$$\frac{\|A^{-1} x\|}{\|x\|} \ge \frac{1}{\|A\|} \qquad \forall x \neq 0. \tag{1.4}$$</div></li>
+</ul>
+<div class="callout trap">
+<span class="callout-title">Exam Trap — Inverse Norm Equality (Eq. 1.4)</span>
+<p>Inequality (1.4) gives $\|A^{-1}\| \ge 1/\|A\|$ for any invertible matrix, <strong>not</strong> equality! Equality fails whenever $\kappa(A) := \|A\|\|A^{-1}\| &gt; 1$.</p>
+</div>
+</article>
+<article id="lem-1-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 1.3 — Spectral Norm of a Symmetric Matrix (p. 7)</strong>
+    <code class="script-item-id">#lem-1-3</code>
+  </div>
+<p>Let $A \in \mathbb{R}^{n\times n}$ be <strong>symmetric</strong> ($A = A^\top$). Then its spectral norm equals its spectral radius:</p>
+<div class="math-block">$$\|A\| = \max_{1 \le i \le n} |\lambda_i(A)|.$$</div>
+<div class="callout trap">
+<span class="callout-title">Exam Trap — Symmetry Requirement in Lemma 1.3</span>
+<p>For non-symmetric matrices, $\|A\| = \sqrt{\lambda_{\max}(A^\top A)}$, <strong>not</strong> $\max_i |\lambda_i(A)|$.</p>
+</div>
+</article>
+<article id="lem-1-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 1.4 — Spectral Norm &amp; Inverse Norm for SPD Matrices (pp. 7–8)</strong>
+    <code class="script-item-id">#lem-1-4</code>
+  </div>
+<p>Let $A \in \mathbb{R}^{n\times n}$ be <strong>symmetric positive definite (SPD)</strong>. Then:</p>
+<div class="math-block">$$\|A\| = \lambda_{\max}(A), \qquad \|A^{-1}\| = \frac{1}{\lambda_{\min}(A)}.$$</div>
+</article>
+<article id="lem-1-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 1.5 — Rayleigh Quotient Bounds (p. 8)</strong>
+    <code class="script-item-id">#lem-1-5</code>
+  </div>
+<ol>
+<li>If $A \in \mathbb{R}^{n\times n}$ is symmetric, then for all $x \in \mathbb{R}^n$:
+<div class="math-block">$$\lambda_{\min}(A)\|x\|^2 \le x^\top A x \le \lambda_{\max}(A)\|x\|^2.$$</div></li>
+<li>If $A \in \mathbb{R}^{n\times n}$ is SPD, then $A^{-1}$ is SPD and for all $x \in \mathbb{R}^n$:
+<div class="math-block">$$\frac{1}{\lambda_{\max}(A)}\|x\|^2 \le x^\top A^{-1} x \le \frac{1}{\lambda_{\min}(A)}\|x\|^2.$$</div></li>
+</ol>
+<div class="callout note">
+<span class="callout-title">[Script note on Lem 1.5]</span>
+<p>In the proof on p. 8, the script writes "follows from $\lambda_{\max}(A) \ge 0$"; because $A$ is SPD, the exact bounds are $\lambda_{\max}(A) \ge \lambda_{\min}(A) &gt; 0$.</p>
+</div>
+<div id="pattern-spectral-rayleigh" class="callout proof">
+<span class="callout-title">Proof Pattern 1 (3 steps) — Spectral Diagonalization &amp; Rayleigh Bounds (<code>Lem 1.3–1.5</code>, Sheet 01 Ex 2)</span>
+<ol>
+<li><strong>Diagonalize:</strong> By the spectral theorem, write $A = Q^\top D Q$ with orthogonal $Q$ ($Q^\top Q = I$, $\|Qx\| = \|x\|$) and $D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$.</li>
+<li><strong>Substitute:</strong> Set $y = Qx$, so $x^\top A x = y^\top D y = \sum_{i=1}^n \lambda_i y_i^2$ and $\|Ax\|^2 = y^\top D^2 y = \sum_{i=1}^n \lambda_i^2 y_i^2$.</li>
+<li><strong>Sandwich &amp; Invert:</strong> Bound $\lambda_{\min} \sum y_i^2 \le \sum \lambda_i y_i^2 \le \lambda_{\max} \sum y_i^2$ (and use eigenvalues $1/\lambda_i$ for $A^{-1} = Q^\top D^{-1} Q$).</li>
+</ol>
+</div>
+</article>
+<article id="lem-1-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 1.6 — Mean Value Theorems (p. 8)</strong>
+    <code class="script-item-id">#lem-1-6</code>
+  </div>
+<p>For $x, s \in \mathbb{R}^n$:</p>
+<ol>
+<li><strong>1st-order scalar MVT ($f \in C^1(\mathbb{R}^n)$):</strong> $\exists t \in [0,1]$ s.t. $f(x+s) - f(x) = \nabla f(x+ts)^\top s$.</li>
+<li><strong>2nd-order scalar Taylor/MVT ($f \in C^2(\mathbb{R}^n)$):</strong> $\exists t \in [0,1]$ s.t. $f(x+s) - f(x) = \nabla f(x)^\top s + \frac{1}{2} s^\top \nabla^2 f(x+ts) s$.</li>
+<li><strong>Vector integral MVT ($F \in C^1(\mathbb{R}^n, \mathbb{R}^m)$):</strong> $F(x+s) - F(x) = \int_0^1 F'(x+ts)s\,dt$.</li>
+<li><strong>Gradient integral MVT ($f \in C^2(\mathbb{R}^n)$):</strong> $\nabla f(x+s) - \nabla f(x) = \int_0^1 \nabla^2 f(x+ts)s\,dt$.</li>
+</ol>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-3" data-coverage="Drilled" data-tier="Core">
+<div id="sec-3" class="rs-sec-header">
+  <span class="badge badge-sec">§3</span> <h2>Existence of Optimal Solution</h2> <span class="badge badge-core">Core</span> <span class="badge badge-drilled">Drilled (Sheet 00, Sheet 06 &amp; Midterm 1C)</span> <a class="ref-pill topic" href="topics/existence.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="def-3-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 3.1 — Feasible Point (p. 10)</strong>
+    <code class="script-item-id">#def-3-1</code>
+  </div>
+<p>A point $x \in \mathbb{R}^n$ is <strong>feasible</strong> for (P) if $x \in F$.</p>
+</article>
+<article id="def-3-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 3.2 — Global, Local &amp; Isolated Minimizers (p. 10)</strong>
+    <code class="script-item-id">#def-3-2</code>
+  </div>
+<p>Let $\emptyset \neq F \subset \mathbb{R}^n$ and $f : \mathbb{R}^n \to \mathbb{R}$. A point $x^* \in F$ is:</p>
+<ul>
+<li>a <strong>global minimizer</strong> if $f(x^*) \le f(x)$ for all $x \in F$ (<strong>strict / isolated global</strong> if $&lt;$ for $x \neq x^*$);</li>
+<li>a <strong>local minimizer</strong> if $\exists r &gt; 0$ s.t. $f(x^*) \le f(x)$ for all $x \in F \cap B_r(x^*)$ (<strong>isolated local</strong> if $&lt;$ for $x \in F \cap B_r(x^*) \setminus \{x^*\}$).</li>
+</ul>
+<div class="callout trap">
+<span class="callout-title">Exam Trap — "Isolated Local Minimizer" Terminology</span>
+<p>In this script, "isolated local minimizer" means <strong>strict</strong> local minimizer ($f(x^*) &lt; f(x)$ on $F \cap B_r(x^*) \setminus \{x^*\}$). It does <strong>not</strong> by itself mean $x^*$ is an isolated <em>stationary</em> point (that requires e.g. SOSC via Lemma 8.14).</p>
+</div>
+</article>
+<article id="def-3-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 3.3 — Sublevel Set (p. 10)</strong>
+    <code class="script-item-id">#def-3-3</code>
+  </div>
+<p>The <strong>sublevel set</strong> of $f$ at $z \in F$ is $N_f(z) := \{x \in F : f(x) \le f(z)\}$.</p>
+</article>
+<article id="def-3-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 3.4 — Lower Semi-Continuity (l.s.c.) (p. 11)</strong>
+    <code class="script-item-id">#def-3-4</code>
+  </div>
+<p>A function $f : \mathbb{R}^n \to \mathbb{R}$ is <strong>lower semi-continuous (l.s.c.)</strong> at $z \in \mathbb{R}^n$ if</p>
+<div class="math-block">$$\liminf_{x \to z} f(x) := \lim_{\rho \searrow 0} \inf_{\|x-z\| \le \rho} f(x) \ge f(z).$$</div>
+<p>It is l.s.c. on $\mathbb{R}^n$ if this holds for every $z \in \mathbb{R}^n$ (sequentially: $x_k \to z \implies \liminf_{k\to\infty} f(x_k) \ge f(z)$).</p>
+</article>
+<article id="ex-3-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Example 3.6 — Downward vs. Upward Jump (p. 11)</strong>
+    <code class="script-item-id">#ex-3-6</code>
+  </div>
+<p>The piecewise function $f(x) = -x$ ($x \le 0$) and $f(x) = x + 1$ ($x &gt; 0$) jumps <strong>downward</strong> at $0$ ($f(0) = 0 &lt; 1$) and <strong>is l.s.c.</strong>, attaining its minimum at $x=0$. Changing $f(0) = 1$ creates an <strong>upward</strong> jump, destroying l.s.c. and leaving $\inf f = 0$ unattained.</p>
+</article>
+<article id="rem-3-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 3.8 — Continuity Implies l.s.c. (p. 11)</strong>
+    <code class="script-item-id">#rem-3-8</code>
+  </div>
+<p>Every continuous function on $\mathbb{R}^n$ is lower semi-continuous.</p>
+</article>
+<article id="thm-3-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 3.9 — Generalized Weierstraß Existence Theorem (pp. 11–12)</strong>
+    <code class="script-item-id">#thm-3-9</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f : \mathbb{R}^n \to \mathbb{R}$ is l.s.c. on $F$, and there exists $z \in F$ such that the sublevel set $N_f(z)$ is <strong>compact</strong> (closed and bounded in $\mathbb{R}^n$).
+<strong>Conclusion:</strong> Problem (P) $\min_{x\in F} f(x)$ has at least one <strong>global minimizer</strong> $x^* \in N_f(z) \subseteq F$.</p>
+</article>
+<article id="rem-3-10" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 3.10 — Compact Feasible Set (p. 12)</strong>
+    <code class="script-item-id">#rem-3-10</code>
+  </div>
+<p>If $\emptyset \neq F \subset \mathbb{R}^n$ is itself <strong>compact</strong> and $f$ is l.s.c. on $F$, Theorem 3.9 yields a global minimizer directly without checking a sublevel set.</p>
+</article>
+<article id="def-3-11" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 3.11 — Radial Unboundedness (Coercivity) (p. 12)</strong>
+    <code class="script-item-id">#def-3-11</code>
+  </div>
+<p>A function $f : \mathbb{R}^n \to \mathbb{R}$ is <strong>radially unbounded</strong> on an unbounded set $M \subseteq \mathbb{R}^n$ if</p>
+<div class="math-block">$$\forall M_0 \in \mathbb{R}\;\exists R &gt; 0:\quad f(x) \ge M_0 \quad \forall x \in M \text{ with } \|x\| \ge R \qquad \text{(i.e., } f(x) \to \infty \text{ as } \|x\| \to \infty \text{ in } M\text{)}.$$</div>
+</article>
+<article id="thm-3-12" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 3.12 — Existence on Unbounded Closed Sets (pp. 12–13)</strong>
+    <code class="script-item-id">#thm-3-12</code>
+  </div>
+<p><strong>Hypotheses:</strong> $\emptyset \neq F \subset \mathbb{R}^n$ is <strong>closed</strong> (and unbounded), and $f$ is <strong>l.s.c.</strong> and <strong>radially unbounded</strong> on $F$.
+<strong>Conclusion:</strong> Problem (P) has at least one global minimizer.</p>
+<div id="pattern-radial-existence" class="callout proof">
+<span class="callout-title">Proof Pattern 2 (4 steps) — Existence via Radial Unboundedness &amp; Compact Sublevel Set (<code>Thm 3.12</code>, Sheet 00 Ex 2)</span>
+<ol>
+<li><strong>Pick anchor:</strong> Choose any $x_0 \in F$ and consider $N_f(x_0) = \{x \in F : f(x) \le f(x_0)\}$.</li>
+<li><strong>Boundedness:</strong> By radial unboundedness with $M_0 := f(x_0) + 1$, $\exists R &gt; 0$ s.t. $f(x) \ge M_0 &gt; f(x_0)$ for $\|x\| \ge R$, so $N_f(x_0) \subset B_R(0)$ is bounded.</li>
+<li><strong>Closedness:</strong> If $x_k \in N_f(x_0)$ converges to $\bar x$, closedness of $F$ gives $\bar x \in F$ and l.s.c. gives $f(\bar x) \le \liminf f(x_k) \le f(x_0)$, so $\bar x \in N_f(x_0)$.</li>
+<li><strong>Conclude:</strong> $N_f(x_0)$ is compact $\implies$ apply <a href="#thm-3-9">Theorem 3.9</a>. <em>(For quadratics, lower-bound via <a href="#lem-1-5">Lemma 1.5</a>: $q(x) \ge \frac{1}{2}\lambda_{\min}(A)\|x\|^2 - \|b\|\|x\| - |c| \to \infty$.)</em></li>
+</ol>
+</div>
+</article>
+<article id="ex-3-13" class="card script-item">
+  <div class="script-item-head">
+    <strong>Example 3.13 — Existence Counterexamples &amp; Non-Necessity (p. 13)</strong>
+    <code class="script-item-id">#ex-3-13</code>
+  </div>
+<ul>
+<li>Applying Theorem 3.12 to Example 3.6 on $F = \mathbb{R}$ gives global minimizer $x^* = 0$.</li>
+<li><strong>Radial unboundedness is sufficient, NOT necessary:</strong> $f(x) = \sin(x)$ on $\mathbb{R}$ has infinitely many global minimizers despite failing radial unboundedness.</li>
+<li><strong>Classic counterexamples (Midterm 1C Ex 1b, Sheet 00 Ex 2.2–2.3):</strong> $f(x) = e^x$ on $\mathbb{R}$ (strictly convex, bounded below by $0$, unattained); $f(x) = -x^2$ or $f(x)=x$ on $\mathbb{R}$ ($\inf = -\infty$, no minimum); $f(x) = \frac{x_1^2+x_2^2}{1+x_1^2+x_2^2} + (x_1-x_2)^2$ (bounded along $x_1=x_2$!).</li>
+</ul>
+<hr />
+</article>
+</section><h2 id="chapter-2" class="rs-chapter-header">Chapter 2: Theory of Unconstrained Optimization</h2><section class="rs-section" data-sec-id="sec-4" data-coverage="Drilled" data-tier="Core">
+<div id="sec-4" class="rs-sec-header">
+  <span class="badge badge-sec">§4</span> <h2>Convex Optimization</h2> <span class="badge badge-core">Core</span> <span class="badge badge-drilled">Drilled (Sheets 00, 01, 04 &amp; Midterm 1C)</span> <a class="ref-pill topic" href="topics/convexity-vi.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="def-4-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 4.1 — Convex Set (p. 17)</strong>
+    <code class="script-item-id">#def-4-1</code>
+  </div>
+<p>A set $C \subset \mathbb{R}^n$ is <strong>convex</strong> if $(1-\lambda)x + \lambda y \in C$ for all $x, y \in C$ and all $\lambda \in [0,1]$.</p>
+</article>
+<article id="def-4-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 4.2 — Convex &amp; Strictly Convex Functions (p. 17)</strong>
+    <code class="script-item-id">#def-4-2</code>
+  </div>
+<p>Let $C \subset \mathbb{R}^n$ be convex and $f : C \to \mathbb{R}$.</p>
+<ol>
+<li>$f$ is <strong>convex</strong> on $C$ if $f((1-\lambda)x + \lambda y) \le (1-\lambda)f(x) + \lambda f(y)$ for all $x, y \in C$ and $\lambda \in [0,1]$.</li>
+<li>$f$ is <strong>strictly convex</strong> on $C$ if $f((1-\lambda)x + \lambda y) &lt; (1-\lambda)f(x) + \lambda f(y)$ for all $x \neq y \in C$ and $\lambda \in (0,1)$.</li>
+</ol>
+<div class="callout note">
+<span class="callout-title">[Script note on Def 4.2(2)]</span>
+<p>The script prints $\lambda \in [0,1]$ in the strict convexity clause; the mathematically exact range is $\lambda \in (0,1)$ since $\lambda = 0, 1$ always give equality.</p>
+</div>
+</article>
+<article id="thm-4-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 4.3 — First-Order Characterization of Convexity (pp. 18–19)</strong>
+    <code class="script-item-id">#thm-4-3</code>
+  </div>
+<p><strong>Hypotheses:</strong> $C \subset \mathbb{R}^n$ convex, $f \in C^1(\mathbb{R}^n)$.
+<strong>Conclusion:</strong></p>
+<ol>
+<li>$f$ is <strong>convex</strong> on $C$ $\iff$ $f(y) - f(x) \ge \nabla f(x)^\top (y - x)$ for all $x, y \in C$.</li>
+<li>$f$ is <strong>strictly convex</strong> on $C$ $\iff$ $f(y) - f(x) &gt; \nabla f(x)^\top (y - x)$ for all $x, y \in C$ with $x \neq y$.</li>
+</ol>
+</article>
+<article id="thm-4-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 4.4 — Second-Order Characterization of Convexity (pp. 19–20)</strong>
+    <code class="script-item-id">#thm-4-4</code>
+  </div>
+<p><strong>Hypotheses:</strong> $C \subset \mathbb{R}^n$ open and convex, $f \in C^2(\mathbb{R}^n)$.
+<strong>Conclusion:</strong></p>
+<ol>
+<li>$f$ is <strong>convex</strong> on $C$ $\iff$ $\nabla^2 f(x) \succeq 0$ (positive semidefinite) for all $x \in C$.</li>
+<li>If $\nabla^2 f(x) \succ 0$ (positive definite) for all $x \in C$, then $f$ is <strong>strictly convex</strong> on $C$.</li>
+</ol>
+</article>
+<article id="rem-4-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 4.5 — Openness &amp; Converse Trap (p. 20)</strong>
+    <code class="script-item-id">#rem-4-5</code>
+  </div>
+<ol>
+<li>Openness of $C$ is <strong>not</strong> needed for Theorem 4.4(2) or for the $(\Leftarrow)$ direction of Theorem 4.4(1).</li>
+<li><strong>The converse of Theorem 4.4(2) is FALSE:</strong> $f(x) = x^4$ is strictly convex on $\mathbb{R}$, yet $f''(0) = 0$ (not positive definite at $0$).</li>
+</ol>
+</article>
+<article id="def-4-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 4.6 — Uniform (Strong) Convexity (p. 20)</strong>
+    <code class="script-item-id">#def-4-6</code>
+  </div>
+<p>A $C^2$ function $f$ is <strong>uniformly convex</strong> on convex $C$ if $\exists \mu &gt; 0$ such that</p>
+<div class="math-block">$$s^\top \nabla^2 f(x) s \ge \mu \|s\|^2 \qquad \forall s \in \mathbb{R}^n,\; \forall x \in C.$$</div>
+<p>Uniform convexity $\implies$ strict convexity, whereas the converse fails ($f(x) = x^4$).</p>
+</article>
+<article id="thm-4-7" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 4.7 — Local = Global, Solution Set &amp; Uniqueness (p. 20)</strong>
+    <code class="script-item-id">#thm-4-7</code>
+  </div>
+<p>Let $C \subset \mathbb{R}^n$ be convex and $f : C \to \mathbb{R}$ be convex:</p>
+<ol>
+<li>Every <strong>local minimizer</strong> of $\min_{x\in C} f(x)$ is a <strong>global minimizer</strong>.</li>
+<li>The set of global minimizers is <strong>convex</strong>.</li>
+<li>If $f$ is <strong>strictly convex</strong>, there is <strong>at most one</strong> global minimizer. <em>(Does not guarantee existence: $e^x$ on $\mathbb{R}$.)</em></li>
+</ol>
+</article>
+<article id="thm-4-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 4.8 — Necessary Variational Inequality (VI) (p. 21)</strong>
+    <code class="script-item-id">#thm-4-8</code>
+  </div>
+<p><strong>Hypotheses:</strong> $C \subset \mathbb{R}^n$ is <strong>convex</strong>, $x^* \in C$ is a <strong>local minimizer</strong> of $\min_{x\in C} f(x)$, and $f$ is differentiable at $x^*$. <em>(Does NOT require $f$ to be convex!)</em>
+<strong>Conclusion:</strong></p>
+<div class="math-block">$$\nabla f(x^*)^\top (x - x^*) \ge 0 \qquad \forall x \in C. \tag{VI}$$</div>
+<div class="callout trap">
+<span class="callout-title">Exam Trap — VI Necessity vs. Sufficiency (Midterm 1C Ex 2a)</span>
+<ul>
+<li><strong>Theorem 4.8</strong> requires <strong>$C$ convex</strong>, <strong>not</strong> $f$ convex! If (VI) fails at $x^* \in C$, then $x^*$ is <strong>not</strong> even a local minimizer.</li>
+<li><strong>Conversely</strong>, if $f$ is <strong>non-convex</strong>, satisfying (VI) does <strong>not</strong> imply $x^*$ is a local minimizer (e.g., local maximizer or saddle point on the boundary).</li>
+</ul>
+</div>
+</article>
+<article id="rem-4-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 4.9 — Directional Derivative Weakening (p. 21)</strong>
+    <code class="script-item-id">#rem-4-9</code>
+  </div>
+<p>Differentiability at $x^*$ in Theorem 4.8 can be weakened to existence of directional derivatives in all feasible directions $x - x^*$ ($x \in C$).</p>
+</article>
+<article id="thm-4-11" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 4.11 — Sufficiency of (VI) Under Convexity (p. 22)</strong>
+    <code class="script-item-id">#thm-4-11</code>
+  </div>
+<p><strong>Hypotheses:</strong> $C \subset \mathbb{R}^n$ convex, $f$ differentiable and <strong>convex</strong> on $C$.
+<strong>Conclusion:</strong> Every $x^* \in C$ satisfying (VI) is a <strong>global minimizer</strong> of $f$ on $C$.
+<em>(Note: Lemma 4.10, p. 21, bridges (VI) to arbitrary sets with $x^* \in \operatorname{int}(F)$, yielding $\nabla f(x^*) = 0$.)</em></p>
+<div id="pattern-convex-vi" class="callout proof">
+<span class="callout-title">Proof Pattern 3 (2–4 steps) — Convexity &amp; (VI) $\implies$ Global Min (<code>Thms 4.3, 4.4, 4.8, 4.11</code>, Sheet 01 Ex 1.3)</span>
+<ul>
+<li><strong>Necessity of (VI) (<code>Thm 4.8</code>):</strong> For $x \in C$ and small $t \in (0,1)$, convexity gives $x^* + t(x-x^*) \in C \cap B_r(x^*)$, so $0 \le \frac{f(x^*+t(x-x^*))-f(x^*)}{t} \xrightarrow{t\searrow 0} \nabla f(x^*)^\top(x-x^*)$.</li>
+<li><strong>Sufficiency of (VI) (<code>Thm 4.11</code>):</strong> For any $x \in C$, combine <a href="#thm-4-3">Theorem 4.3(1)</a> and (VI):
+<div class="math-block">$$f(x) - f(x^*) \stackrel{\text{Thm 4.3}}{\ge} \nabla f(x^*)^\top (x - x^*) \stackrel{\text{(VI)}}{\ge} 0 \implies f(x^*) \le f(x).$$</div></li>
+<li><strong>Convexity $\Leftarrow$ Tangent Inequality (<code>Thm 4.3</code> $\Leftarrow$):</strong> Set $z = (1-\lambda)x + \lambda y$ and sum $(1-\lambda)(f(x)-f(z)) + \lambda(f(y)-f(z)) \ge \nabla f(z)^\top((1-\lambda)x + \lambda y - z) = 0$.</li>
+</ul>
+</div>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-5" data-coverage="Drilled" data-tier="Core">
+<div id="sec-5" class="rs-sec-header">
+  <span class="badge badge-sec">§5</span> <h2>Unconstrained Optimality Conditions</h2> <span class="badge badge-core">Core</span> <span class="badge badge-drilled">Drilled (Sheets 01–02)</span> <a class="ref-pill topic" href="topics/unconstrained-opt.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="lem-5-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 5.1 — Subspace Variational Equality (p. 22)</strong>
+    <code class="script-item-id">#lem-5-1</code>
+  </div>
+<p>If $U \subseteq \mathbb{R}^n$ is a linear subspace, $x^* \in U$ is a local minimizer of $f$ on $U$, and $f$ is differentiable at $x^*$, then $\nabla f(x^*)^\top h = 0$ for all $h \in U$ (test <a href="#thm-4-8">Theorem 4.8</a> with $x = x^* \pm h$).</p>
+</article>
+<article id="thm-5-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 5.2 — First-Order Necessary Optimality Condition (FONC) (p. 22)</strong>
+    <code class="script-item-id">#thm-5-2</code>
+  </div>
+<p><strong>Hypotheses:</strong> $x^* \in \mathbb{R}^n$ is a local minimizer of $\min_{x\in\mathbb{R}^n} f(x)$ and $f$ is differentiable at $x^*$.
+<strong>Conclusion:</strong> $\nabla f(x^*) = 0$.</p>
+</article>
+<article id="def-5-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 5.3 — Stationary Point (p. 22)</strong>
+    <code class="script-item-id">#def-5-3</code>
+  </div>
+<p>Any point $x^* \in \mathbb{R}^n$ with $\nabla f(x^*) = 0$ is a <strong>stationary point</strong> of $f$.</p>
+</article>
+<article id="prop-5-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Proposition 5.4 — Second-Order Necessary Optimality Condition (SONC) (p. 23)</strong>
+    <code class="script-item-id">#prop-5-4</code>
+  </div>
+<p><strong>Hypotheses:</strong> $x^*$ is a local minimizer on $\mathbb{R}^n$ and $f \in C^2(B_\rho(x^*))$ for some $\rho &gt; 0$.
+<strong>Conclusion:</strong> $\nabla f(x^*) = 0$ and $\nabla^2 f(x^*) \succeq 0$ (positive semidefinite).</p>
+</article>
+<article id="thm-5-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 5.5 — Second-Order Sufficient Optimality Condition (SOSC) (pp. 23–24)</strong>
+    <code class="script-item-id">#thm-5-5</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^2(U)$ ($U \subseteq \mathbb{R}^n$ open), $\nabla f(x^*) = 0$, and $\nabla^2 f(x^*) \succ 0$ (positive definite).
+<strong>Conclusion:</strong> There exist $\varepsilon &gt; 0$ and $\mu &gt; 0$ such that</p>
+<div class="math-block">$$f(x) - f(x^*) \ge \frac{\mu}{4}\|x - x^*\|^2 \qquad \forall x \in B_\varepsilon(x^*). \tag{5.4}$$</div>
+<p>In particular, $x^*$ is an <strong>isolated local minimizer</strong> of $f$.</p>
+</article>
+<article id="rem-5-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 5.6 — Quadratic Growth Condition (p. 24)</strong>
+    <code class="script-item-id">#rem-5-6</code>
+  </div>
+<p>Inequality (5.4) is called the <strong>quadratic growth condition</strong>.</p>
+</article>
+<article id="cor-5-7" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 5.7 — Equivalence of SOSC &amp; Quadratic Growth (p. 24)</strong>
+    <code class="script-item-id">#cor-5-7</code>
+  </div>
+<p>For $f \in C^2$ near $x^*$, the quadratic growth condition (5.4) is <strong>equivalent</strong> to SOSC ($\nabla f(x^*) = 0$ and $\nabla^2 f(x^*) \succ 0$).</p>
+<div id="pattern-sonc-sosc-mvt" class="callout proof">
+<span class="callout-title">Proof Pattern 4 (4 steps) — 2nd-Order MVT for SONC &amp; Quadratic Growth Converse (<code>Prop 5.4, Cor 5.7</code>)</span>
+<ol>
+<li><strong>Perturb along unit direction:</strong> For any $s \in \mathbb{R}^n$ and small $t &gt; 0$, set $x = x^* + ts$.</li>
+<li><strong>Apply 2nd-order MVT (<a href="#lem-1-6">Lemma 1.6</a>):</strong> $\exists \tau_t \in [0,1]$ with $f(x^*+ts) - f(x^*) = t\nabla f(x^*)^\top s + \frac{t^2}{2}s^\top \nabla^2 f(x^* + \tau_t ts)s$.</li>
+<li><strong>Cancel $\nabla f(x^*) = 0$ &amp; divide by $t^2/2$:</strong> Obtain $s^\top \nabla^2 f(x^* + \tau_t ts)s \ge 0$ (for SONC) or $\ge \frac{\mu}{2}\|s\|^2$ (from (5.4) in Cor 5.7).</li>
+<li><strong>Pass $t \searrow 0$:</strong> By continuity of $\nabla^2 f$, conclude $s^\top \nabla^2 f(x^*) s \ge 0$ (Prop 5.4) or $\ge \frac{\mu}{2}\|s\|^2 &gt; 0$ for $s \neq 0$ (Cor 5.7).</li>
+</ol>
+</div>
+<div class="callout trap">
+<span class="callout-title">Exam Trap — Unconstrained Optimality Hierarchy Gaps</span>
+<ul>
+<li>Stationary ($\nabla f = 0$) $\not\implies$ local min (could be local max or saddle, e.g., $x_1^2 - 2x_2^2$).</li>
+<li>SONC ($\nabla f = 0, \nabla^2 f \succeq 0$) $\not\implies$ local min ($f(x) = x^3$ at $x = 0$).</li>
+<li>Isolated local min $\not\implies$ SOSC / quadratic growth ($f(x) = x^4$ at $x = 0$ has $f''(0) = 0$).</li>
+</ul>
+</div>
+<hr />
+</article>
+</section><h2 id="chapter-3" class="rs-chapter-header">Chapter 3: Unconstrained Optimization Algorithms</h2><section class="rs-section" data-sec-id="sec-6" data-coverage="Drilled" data-tier="Core">
+<div id="sec-6" class="rs-sec-header">
+  <span class="badge badge-sec">§6</span> <h2>General Descent Algorithms</h2> <span class="badge badge-core">Core</span> <span class="badge badge-drilled">Drilled (Sheet 02)</span> <a class="ref-pill topic" href="topics/general-descent.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="def-6-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 6.1 — Descent Direction (p. 25)</strong>
+    <code class="script-item-id">#def-6-1</code>
+  </div>
+<p>For $f$ differentiable at $x$, $s \in \mathbb{R}^n$ is a <strong>descent direction</strong> if $\nabla f(x)^\top s &lt; 0$.</p>
+</article>
+<article id="lem-6-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 6.2 — Local Descent Along a Descent Direction (p. 25)</strong>
+    <code class="script-item-id">#lem-6-2</code>
+  </div>
+<p>If $f$ is differentiable at $x$ and $\nabla f(x)^\top s &lt; 0$, then $\exists \bar\sigma &gt; 0$ such that $f(x + \sigma s) &lt; f(x)$ for all $\sigma \in (0, \bar\sigma]$.</p>
+</article>
+<article id="alg-6-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 6.3 — General Descent Algorithm (pp. 25–26)</strong>
+    <code class="script-item-id">#alg-6-3</code>
+  </div>
+<ol>
+<li>Choose $x_0 \in \mathbb{R}^n$, set $k = 0$.</li>
+<li><strong>While</strong> $\nabla f(x_k) \neq 0$:
+<ul>
+<li>Choose a descent direction $s_k \in \mathbb{R}^n$ ($\nabla f(x_k)^\top s_k &lt; 0$).</li>
+<li>Choose a step size $\sigma_k &gt; 0$ with $f(x_k + \sigma_k s_k) &lt; f(x_k)$.</li>
+<li>Update $x_{k+1} = x_k + \sigma_k s_k$, $k \leftarrow k + 1$.</li>
+</ul></li>
+</ol>
+</article>
+<article id="ex-6-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Example 6.5 — Canonical Descent Directions (p. 26)</strong>
+    <code class="script-item-id">#ex-6-5</code>
+  </div>
+<ol>
+<li><strong>Anti-gradient:</strong> $s = -\nabla f(x)$ ($\nabla f(x)^\top s = -\|\nabla f(x)\|^2 &lt; 0$).</li>
+<li><strong>SPD-scaled direction:</strong> $B s = -\nabla f(x)$ for SPD $B \implies \nabla f(x)^\top s = -\nabla f(x)^\top B^{-1} \nabla f(x) \le -\frac{1}{\lambda_{\max}(B)}\|\nabla f(x)\|^2 &lt; 0$.</li>
+<li><strong>Newton direction:</strong> $\nabla^2 f(x) s = -\nabla f(x)$ whenever $\nabla^2 f(x) \succ 0$.</li>
+</ol>
+</article>
+<article id="rem-6-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 6.6 — Practical Stopping Criterion (p. 26)</strong>
+    <code class="script-item-id">#rem-6-6</code>
+  </div>
+<p>In practice, $\nabla f(x_k) \neq 0$ is replaced by $\|\nabla f(x_k)\| &gt; \mathrm{TOL}$ (or relative residual).</p>
+</article>
+<article id="def-6-7" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 6.7 — Admissible Search Directions (p. 27)</strong>
+    <code class="script-item-id">#def-6-7</code>
+  </div>
+<p>A sequence $\{s_k\}$ of descent directions generated by a non-terminating Algorithm 6.3 is <strong>admissible</strong> if</p>
+<div class="math-block">$$\frac{\nabla f(x_k)^\top s_k}{\|s_k\|} \to 0 \implies \nabla f(x_k) \to 0.$$</div>
+</article>
+<article id="def-6-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 6.8 — Uniform Angle Condition (Gradient-Based Directions) (p. 27)</strong>
+    <code class="script-item-id">#def-6-8</code>
+  </div>
+<p>Search directions $\{s_k\}$ satisfy the <strong>uniform angle condition</strong> (are <strong>gradient-based</strong>) if $\exists c_0 &gt; 0$ such that</p>
+<div class="math-block">$$-\frac{\nabla f(x_k)^\top s_k}{\|s_k\|} \ge c_0 \|\nabla f(x_k)\| \qquad \forall k \in \mathbb{N}_0 \qquad \left(\text{i.e., } \cos\angle(-\nabla f(x_k), s_k) \ge c_0\right).$$</div>
+</article>
+<article id="lem-6-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 6.9 — Uniform Angle Implies Admissibility (p. 28)</strong>
+    <code class="script-item-id">#lem-6-9</code>
+  </div>
+<p>If $\{s_k\}$ satisfies the uniform angle condition (Definition 6.8) in a non-terminating Algorithm 6.3, then $\{s_k\}$ is admissible.</p>
+</article>
+<article id="ex-6-10" class="card script-item">
+  <div class="script-item-head">
+    <strong>Example 6.10 — Verifying Uniform Angle for Anti-Gradient &amp; SPD Matrices (p. 28)</strong>
+    <code class="script-item-id">#ex-6-10</code>
+  </div>
+<ol>
+<li>Anti-gradient $s_k = -\nabla f(x_k)$ satisfies Definition 6.8 with $c_0 = 1$.</li>
+<li>Scaled steps $B_k s_k = -\nabla f(x_k)$ with SPD $B_k$ satisfying $\lambda_{\min}(B_k) \ge \underline{\lambda} &gt; 0$ and $\|B_k\| \le \overline{\lambda}$ satisfy Definition 6.8 with $c_0 = \underline{\lambda}/\overline{\lambda}$.</li>
+</ol>
+<div id="pattern-spd-uniform-angle" class="callout proof">
+<span class="callout-title">Proof Pattern 5 (3 steps) — SPD Uniform Angle Verification (<code>Ex 6.10(2)</code>, Sheet 01 Ex 2)</span>
+<ol>
+<li><strong>Lower-bound inner product:</strong> $-\nabla f(x_k)^\top s_k = s_k^\top B_k s_k \ge \lambda_{\min}(B_k)\|s_k\|^2 \ge \underline{\lambda}\|s_k\|^2$ (<a href="#lem-1-5">Lemma 1.5</a>).</li>
+<li><strong>Upper-bound gradient:</strong> $\|\nabla f(x_k)\| = \|B_k s_k\| \le \|B_k\|\|s_k\| \le \overline{\lambda}\|s_k\|$.</li>
+<li><strong>Divide by $\|s_k\|$:</strong> $-\frac{\nabla f(x_k)^\top s_k}{\|s_k\|} \ge \underline{\lambda}\|s_k\| \ge \frac{\underline{\lambda}}{\overline{\lambda}}\|\nabla f(x_k)\|$, giving $c_0 = \underline{\lambda}/\overline{\lambda}$.</li>
+</ol>
+</div>
+</article>
+<article id="def-6-11" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 6.11 — Admissible Step Sizes (p. 28)</strong>
+    <code class="script-item-id">#def-6-11</code>
+  </div>
+<p>Step sizes $\{\sigma_k\}$ with $f(x_k + \sigma_k s_k) &lt; f(x_k)$ are <strong>admissible</strong> if</p>
+<div class="math-block">$$f(x_k) - f(x_k + \sigma_k s_k) \to 0 \implies \frac{\nabla f(x_k)^\top s_k}{\|s_k\|} \to 0.$$</div>
+</article>
+<article id="rem-6-12" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 6.12 — Efficient Step Sizes (p. 29)</strong>
+    <code class="script-item-id">#rem-6-12</code>
+  </div>
+<p>The stronger <strong>efficient step size</strong> condition $f(x_k) - f(x_k + \sigma_k s_k) \ge \theta \left(\frac{\nabla f(x_k)^\top s_k}{\|s_k\|}\right)^2$ ($\theta &gt; 0$) trivially implies admissibility.</p>
+</article>
+<article id="thm-6-13" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 6.13 — Global Convergence of General Descent (pp. 29–30)</strong>
+    <code class="script-item-id">#thm-6-13</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^1(\mathbb{R}^n)$, Algorithm 6.3 does not terminate finitely, $\{s_k\}$ is admissible, and $\{\sigma_k\}$ is admissible.
+<strong>Conclusion:</strong></p>
+<ol>
+<li>$f(x_{k+1}) &lt; f(x_k)$ for all $k \in \mathbb{N}_0$.</li>
+<li>Every accumulation point $x^*$ of $\{x_k\}$ is stationary ($\nabla f(x^*) = 0$).</li>
+<li>If $\{x_k\}$ admits an accumulation point, then $\lim_{k\to\infty} \nabla f(x_k) = 0$.</li>
+</ol>
+<div id="pattern-monotone-cauchy" class="callout proof">
+<span class="callout-title">Proof Pattern 6 (5 steps) — Monotone-Cauchy Stationarity Chain (<code>Thm 6.13</code>)</span>
+<ol>
+<li><strong>Monotonicity + cluster point:</strong> $f(x_{k+1}) &lt; f(x_k)$ and a subsequence $x_{k_\ell} \to x^*$ imply $f(x_{k_\ell}) \to f(x^*)$, hence the whole monotone sequence satisfies $f(x_k) \searrow f(x^*) &gt; -\infty$.</li>
+<li><strong>Cauchy difference:</strong> Therefore $f(x_k) - f(x_{k+1}) \to 0$.</li>
+<li><strong>Step admissibility (<a href="#def-6-11">Def 6.11</a>):</strong> $\implies \frac{\nabla f(x_k)^\top s_k}{\|s_k\|} \to 0$.</li>
+<li><strong>Direction admissibility (<a href="#def-6-7">Def 6.7</a>):</strong> $\implies \nabla f(x_k) \to 0$.</li>
+<li><strong>Continuity:</strong> $\nabla f(x^*) = \lim_{\ell\to\infty} \nabla f(x_{k_\ell}) = 0$.</li>
+</ol>
+</div>
+</article>
+<article id="thm-6-15" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 6.15 — Full Convergence Under Strict Convexity (pp. 30–31)</strong>
+    <code class="script-item-id">#thm-6-15</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^1(\mathbb{R}^n)$, $N_f(x_0)$ is <strong>convex and compact</strong>, $f$ is <strong>strictly convex</strong> on $N_f(x_0)$, and $\{s_k\}, \{\sigma_k\}$ are admissible.
+<strong>Conclusion:</strong> $f$ has a unique global minimizer $x^*$ on $N_f(x_0)$ and $x_k \to x^*$.</p>
+</article>
+<article id="rem-6-16" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 6.16 — Compactness &amp; Strict Convexity Caveats (p. 31)</strong>
+    <code class="script-item-id">#rem-6-16</code>
+  </div>
+<p>Compactness of $N_f(x_0)$ follows from radial unboundedness (<a href="#thm-3-12">Theorem 3.12</a>); Theorem 6.15 is restrictive because $x_0$ must already lie in a region where $N_f(x_0)$ is strictly convex.</p>
+<div class="callout trap">
+<span class="callout-title">Exam Traps — Descent &amp; Step-Size Failure Modes (Sheet 02 Ex 2 &amp; Ex 3)</span>
+<ul>
+<li><strong>Tangential drift:</strong> Descent alone ($\nabla f(x_k)^\top s_k &lt; 0$) is <strong>not</strong> enough! If $\angle(-\nabla f(x_k), s_k) \to \pi/2$, iterates spiral/creep along contours without reaching a stationary point.</li>
+<li><strong>Vanishing / overshooting steps:</strong> Strict decrease $f(x_{k+1}) &lt; f(x_k)$ alone is <strong>not</strong> enough! Tiny steps $\sigma_k = 2^{-(k+2)}$ stall before $x^*$.</li>
+<li><strong>Existence of cluster points:</strong> Theorem 6.13 does <strong>not</strong> guarantee an accumulation point exists (need compact $N_f(x_0)$) nor that accumulation points are local <em>minima</em> (only stationary).</li>
+</ul>
+</div>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-7" data-coverage="Drilled" data-tier="Core (trimmed)">
+<div id="sec-7" class="rs-sec-header">
+  <span class="badge badge-sec">§7</span> <h2>Step Size Control</h2> <span class="badge badge-core">Core (trimmed)</span> <span class="badge badge-drilled">Drilled (Sheet 03)</span> <a class="ref-pill topic" href="topics/step-size-control.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="alg-7-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 7.1 — Armijo Backtracking Line Search (p. 32)</strong>
+    <code class="script-item-id">#alg-7-1</code>
+  </div>
+<p><strong>Exact line search &amp; quadratic step approximations (pp. 31–32):</strong> Exact $\sigma_k^* = \arg\min_{\sigma \ge 0} f(x_k + \sigma s_k)$ satisfies $\varphi_k'(\sigma_k^*) = 0$. Quadratic model estimates give $\tilde\sigma_k = -\frac{\nabla f(x_k)^\top s_k}{s_k^\top \nabla^2 f(x_k) s_k}$ (fails if $s_k^\top \nabla^2 f(x_k) s_k \le 0$!) and Hessian-free $\hat\sigma_k = -\frac{\nabla f(x_k)^\top s_k}{2(f(x_k+s_k)-f(x_k)-\nabla f(x_k)^\top s_k)}$.</p>
+<p><strong>Backtracking Armijo Rule:</strong> Given $\beta, \gamma \in (0,1)$, $\sigma^{(0)} &gt; 0$, $x$, and descent direction $s$:</p>
+<ol>
+<li>Set $m = 0$.</li>
+<li><strong>While</strong> $f(x) - f(x + \sigma^{(m)} s) &lt; -\gamma \sigma^{(m)} \nabla f(x)^\top s$:
+<ul>
+<li>Set $\sigma^{(m+1)} = \beta \sigma^{(m)}$, $m \leftarrow m + 1$.</li>
+</ul></li>
+<li>Return $\sigma = \sigma^{(m)}$.</li>
+</ol>
+</article>
+<article id="rem-7-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 7.2 — Armijo Condition &amp; Typical Parameters (p. 32)</strong>
+    <code class="script-item-id">#rem-7-2</code>
+  </div>
+<p>Inequality $f(x) - f(x + \sigma s) \ge -\gamma \sigma \nabla f(x)^\top s$ (7.5) is the <strong>Armijo condition</strong> (typical: $\beta = 0.5$, $\gamma = 10^{-2}$).</p>
+</article>
+<article id="lem-7-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 7.3 — Finite Termination of Armijo (pp. 32–33)</strong>
+    <code class="script-item-id">#lem-7-3</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f$ differentiable at $x$, $\gamma \in (0,1)$, $\nabla f(x)^\top s &lt; 0$.
+<strong>Conclusion:</strong> $\exists \bar\sigma &gt; 0$ such that Armijo (7.5) holds for all $\sigma \in [0, \bar\sigma]$; thus Algorithm 7.1 terminates finitely.</p>
+<div id="pattern-armijo-unit-step" class="callout proof">
+<span class="callout-title">Proof Pattern 7 (4 steps) — Armijo Finite Termination &amp; $\gamma &lt; 1/2$ Unit Step (<code>Lem 7.3</code>, <code>Thm 8.15(2)</code>)</span>
+<ul>
+<li><strong>Finite termination (<code>Lem 7.3</code>):</strong> $\lim_{\sigma \searrow 0} \frac{f(x) - f(x+\sigma s)}{\sigma} = -\nabla f(x)^\top s &gt; -\gamma \nabla f(x)^\top s$ since $\gamma &lt; 1$; thus the ratio exceeds $-\gamma \nabla f(x)^\top s$ for all sufficiently small $\sigma &gt; 0$.</li>
+<li><strong>Why $\gamma &lt; 1/2$ accepts $\sigma_k = 1$ near $x^*$ (<code>Thm 8.15(2)</code>):</strong> Plug $\nabla f(x_k) = -\nabla^2 f(x_k) s_k^N$ into 2nd-order MVT (<a href="#lem-1-6">Lemma 1.6</a>) to obtain
+<div class="math-block">$$f(x_k) - f(x_k+s_k^N) + \gamma \nabla f(x_k)^\top s_k^N = \left(\tfrac{1}{2} - \gamma\right)(s_k^N)^\top \nabla^2 f(x_k) s_k^N + o(\|s_k^N\|^2) &gt; 0,$$</div>
+<p>using $\frac{1}{2} - \gamma &gt; 0$ and $\nabla^2 f(x^*) \succ 0$! <em>(If $\gamma \ge 1/2$, Armijo rejects $\sigma_k=1$ asymptotically.)</em></p></li>
+</ul>
+</div>
+</article>
+<article id="thm-7-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 7.4 — Admissibility of Armijo Step Sizes (pp. 33–35)</strong>
+    <code class="script-item-id">#thm-7-4</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^1(\mathbb{R}^n)$, $N_f(x_0)$ <strong>compact</strong>, constant $\beta, \gamma \in (0,1)$ and $\sigma^{(0)} &gt; 0$, and descent directions $\{s_k\}$ satisfy the <strong>non-vanishing step-length condition</strong></p>
+<div class="math-block">$$\|s_k\| \ge \varphi\!\left(-\frac{\nabla f(x_k)^\top s_k}{\|s_k\|}\right) \qquad \forall k \in \mathbb{N}_0 \tag{7.7}$$</div>
+<p>for some strictly increasing function $\varphi : [0, \infty) \to [0, \infty)$.
+<strong>Conclusion:</strong> Armijo backtracking produces <strong>admissible step sizes</strong> $\{\sigma_k\}$. <em>(Long technical proof cut.)</em></p>
+<div class="callout trap">
+<span class="callout-title">Exam Trap — Why Condition (7.7) Is Needed for Armijo</span>
+<p>If $\|s_k\| \to 0$ too fast while $-\nabla f(x_k)^\top s_k / \|s_k\| \not\to 0$, Armijo accepts $\sigma_k = \sigma^{(0)}$ immediately with tiny step $\sigma^{(0)}\|s_k\|$, breaking admissibility! Checking (7.7) via Cauchy–Schwarz: $\|s_k\| \ge c\|\nabla f(x_k)\| \ge c\frac{-\nabla f(x_k)^\top s_k}{\|s_k\|}$ gives $\varphi(t) = ct$.</p>
+</div>
+</article>
+<article id="rem-7-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 7.5 — Variable Initial Step Size (p. 35)</strong>
+    <code class="script-item-id">#rem-7-5</code>
+  </div>
+<p>$\sigma^{(0)}$ need not be constant — it suffices that $\sigma_k^{(0)} \ge \sigma_{\min} &gt; 0$, allowing $\sigma_k^{(0)} = \max\{\sigma_{\min}, \tilde\sigma_k\}$.</p>
+</article>
+<article id="lem-7-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 7.6 — Admissibility of Powell–Wolfe Step Sizes (pp. 35–36)</strong>
+    <code class="script-item-id">#lem-7-6</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^1(\mathbb{R}^n)$, $N_f(x_0)$ <strong>compact</strong>, $0 &lt; \gamma &lt; \theta &lt; 1$, and $\{\sigma_k\}$ satisfies both <strong>Armijo</strong> (7.5) and the <strong>curvature condition</strong>:</p>
+<div class="math-block">$$\nabla f(x_k + \sigma_k s_k)^\top s_k \ge \theta \nabla f(x_k)^\top s_k. \tag{7.17}$$</div>
+<p><strong>Conclusion:</strong> $\{\sigma_k\}$ is admissible for <strong>any</strong> descent directions $\{s_k\}$ (condition (7.7) is <strong>not</strong> needed!).</p>
+</article>
+<article id="alg-7-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 7.8 — Powell–Wolfe Line Search (Concept, p. 37)</strong>
+    <code class="script-item-id">#alg-7-8</code>
+  </div>
+<p>Two-phase bracket-and-bisect search requiring $0 &lt; \gamma &lt; \theta &lt; 1$:</p>
+<ol>
+<li><strong>Bracket:</strong> Find $[\sigma_-, \sigma_+]$ where $\sigma_-$ satisfies Armijo and $\sigma_+$ violates Armijo (halving or doubling from $\sigma^{(0)}$; requires $\inf_{\sigma &gt; 0} f(x + \sigma s) &gt; -\infty$).</li>
+<li><strong>Bisect:</strong> Repeatedly test midpoint $\sigma = \frac{1}{2}(\sigma_- + \sigma_+)$, updating $\sigma_-$ or $\sigma_+$, until $\sigma_-$ also satisfies curvature condition (7.17).</li>
+</ol>
+</article>
+<article id="rem-7-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 7.9 — Powell–Wolfe Cost &amp; Parameter Ordering (pp. 37–38)</strong>
+    <code class="script-item-id">#rem-7-9</code>
+  </div>
+<p>Powell–Wolfe costs extra function and gradient evaluations per step compared to Armijo (typical: $\gamma = 10^{-2}, \theta = 0.9$). <strong>Parameter trap:</strong> $0 &lt; \gamma &lt; \theta &lt; 1$ is strictly required; if $\theta \le \gamma$, no acceptable step need exist in the bracket! <em>(Auxiliaries <code>Lem 7.7</code>, <code>Lem 7.10</code>, <code>Rem 7.11</code> cut.)</em></p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-8" data-coverage="Drilled" data-tier="Core (trimmed)">
+<div id="sec-8" class="rs-sec-header">
+  <span class="badge badge-sec">§8</span> <h2>Gradient &amp; Newton's Method</h2> <span class="badge badge-core">Core (trimmed)</span> <span class="badge badge-drilled">Drilled (Sheets 04–05)</span> <a class="ref-pill topic" href="topics/gradient-newton.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="alg-8-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 8.1 — Gradient Method with Armijo Line Search (p. 39)</strong>
+    <code class="script-item-id">#alg-8-1</code>
+  </div>
+<p><a href="#alg-6-3">Algorithm 6.3</a> with $s_k = -\nabla f(x_k)$ and Armijo backtracking (<a href="#alg-7-1">Algorithm 7.1</a>).</p>
+</article>
+<article id="thm-8-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 8.2 — Global Convergence of Gradient + Armijo (p. 39)</strong>
+    <code class="script-item-id">#thm-8-2</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^1(\mathbb{R}^n)$, $N_f(x_0)$ compact, non-terminating Algorithm 8.1.
+<strong>Conclusion:</strong> Every accumulation point of $\{x_k\}$ is stationary. If $N_f(x_0)$ is also convex and $f$ is strictly convex on $N_f(x_0)$, then $x_k \to x^*$ (unique global minimizer).</p>
+<div class="callout note">
+<span class="callout-title">[Script note on Thm 8.2]</span>
+<p>The script statement omits compact $N_f(x_0)$ from the first sentence, even though its proof immediately invokes <a href="#thm-7-4">Theorem 7.4</a> which requires compact $N_f(x_0)$.</p>
+</div>
+</article>
+<article id="rem-8-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 8.3 — Zigzagging of Steepest Descent (p. 40)</strong>
+    <code class="script-item-id">#rem-8-3</code>
+  </div>
+<p>Exact-line-search gradient steps satisfy $\nabla f(x_{k+1})^\top s_k = 0 \implies s_{k+1}^\top s_k = 0$ (orthogonal zigzagging, linear convergence rate $\frac{\kappa-1}{\kappa+1}$), making it slow for ill-conditioned problems ($\kappa \gg 1$), though cheap and robust ($C^1$ only).</p>
+</article>
+<article id="alg-8-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 8.4 — Local Newton's Method (pp. 40–41)</strong>
+    <code class="script-item-id">#alg-8-4</code>
+  </div>
+<p>For $F(x) = 0$: solve $F'(x_k) s_k = -F(x_k)$ and set $x_{k+1} = x_k + s_k$ ($\sigma_k \equiv 1$). For optimization ($F = \nabla f$): solve $\nabla^2 f(x_k) s_k^N = -\nabla f(x_k)$ (minimizing the 2nd-order Taylor model $q_k(s)$ when $\nabla^2 f(x_k) \succ 0$).</p>
+</article>
+<article id="def-8-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 8.5 — Convergence Rates (p. 41)</strong>
+    <code class="script-item-id">#def-8-5</code>
+  </div>
+<p>Let $x_k \to x^*$ with $x_k \neq x^*$:</p>
+<ul>
+<li><strong>Linear:</strong> $\exists \gamma \in (0,1), \ell \in \mathbb{N}$ s.t. $\|x_{k+1} - x^*\| \le \gamma \|x_k - x^*\|$ for all $k \ge \ell$.</li>
+<li><strong>Superlinear:</strong> $\lim_{k\to\infty} \frac{\|x_{k+1} - x^*\|}{\|x_k - x^*\|} = 0$.</li>
+<li><strong>Quadratic:</strong> $\exists C &gt; 0, \ell \in \mathbb{N}$ s.t. $\|x_{k+1} - x^*\| \le C \|x_k - x^*\|^2$ for all $k \ge \ell$.</li>
+</ul>
+</article>
+<article id="rem-8-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 8.6 — Rate Hierarchy (p. 42)</strong>
+    <code class="script-item-id">#rem-8-6</code>
+  </div>
+<p>Quadratic $\implies$ superlinear $\implies$ linear (for any $\gamma \in (0,1)$). <em>(Counterexample to converse: $x_k = (1/4)^{2^k}$ for even $k$, $x_{k-1}/k$ for odd $k$ is superlinear but not quadratic, Sheet 05 Ex 1.)</em></p>
+</article>
+<article id="thm-8-7" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 8.7 — Local Convergence of Newton's Method (p. 42)</strong>
+    <code class="script-item-id">#thm-8-7</code>
+  </div>
+<p><strong>Hypotheses:</strong> $F \in C^1(\mathbb{R}^n, \mathbb{R}^n)$, $F(x^*) = 0$, and $F'(x^*)$ is <strong>regular (invertible)</strong>.
+<strong>Conclusion:</strong> $\exists \delta &gt; 0$ s.t. $\forall x_0 \in B_\delta(x^*)$, Algorithm 8.4 converges <strong>superlinearly</strong> to $x^*$ (or terminates finitely). If $F'$ is <strong>locally Lipschitz</strong> on $B_\delta(x^*)$, convergence is <strong>quadratic</strong>: $\|x_{k+1} - x^*\| \le \|F'(x^*)^{-1}\| L \|x_k - x^*\|^2$.</p>
+<div class="callout trap">
+<span class="callout-title">Exam Traps — Pure Newton Failure &amp; Singular Hessian (Sheet 04 Ex 1–2)</span>
+<ol>
+<li>Pure Newton (Alg 8.4) can diverge even on strictly convex functions ($f(x) = |x| - \arctan|x|$ for $|x_0| \ge 2$), or converge to a local <em>maximizer</em> or saddle point!</li>
+<li>If $F'(x^*)$ is <strong>singular</strong> (e.g., $f(x) = |x|^p, p &gt; 2$, $f''(0) = 0$), Newton converges only <strong>linearly</strong> with rate $\frac{p-2}{p-1}$ — no contradiction to Theorem 8.7!</li>
+</ol>
+</div>
+</article>
+<article id="alg-8-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 8.8 — Globalized Newton's Method (p. 43)</strong>
+    <code class="script-item-id">#alg-8-8</code>
+  </div>
+<p>Given $\gamma \in (0, 1/2)$, $\beta \in (0,1)$, $\sigma^{(0)} &gt; 0$, $\alpha \in (0,1)$, $0 &lt; \underline{\lambda} \le \overline{\lambda}$:</p>
+<ol>
+<li>If $\nabla^2 f(x_k)$ is invertible, solve $\nabla^2 f(x_k) s_k^N = -\nabla f(x_k)$.</li>
+<li><strong>Angle test:</strong> If $-\nabla f(x_k)^\top s_k^N \ge \alpha \|\nabla f(x_k)\| \|s_k^N\|$, set $s_k = s_k^N$; otherwise fall back to solving $B_k s_k = -\nabla f(x_k)$ with SPD $B_k$ satisfying $\lambda_{\min}(B_k) \ge \underline{\lambda}$ and $\|B_k\| \le \overline{\lambda}$.</li>
+<li>Compute $\sigma_k$ by Armijo backtracking (<a href="#alg-7-1">Algorithm 7.1</a>) and update $x_{k+1} = x_k + \sigma_k s_k$.</li>
+</ol>
+</article>
+<article id="rem-8-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 8.9 — Fallback Choices &amp; $\gamma &lt; 1/2$ (p. 44)</strong>
+    <code class="script-item-id">#rem-8-9</code>
+  </div>
+<p>Why $\gamma \in (0, 1/2)$? To allow $\sigma_k = 1$ locally (<a href="#pattern-armijo-unit-step">Pattern 7</a>). Valid SPD fallbacks include $B_k = I$ (anti-gradient) or the spectral shift $B_k = \nabla^2 f(x_k) + (\mu - \min\{0, \lambda_{\min}(\nabla^2 f(x_k))\})I$. The angle test ensures uniform angle constant $c_0 = \min\{\alpha, \underline{\lambda}/\overline{\lambda}\}$.</p>
+</article>
+<article id="thm-8-10" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 8.10 — Global Convergence of Globalized Newton (pp. 44–45)</strong>
+    <code class="script-item-id">#thm-8-10</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^2(\mathbb{R}^n)$, $N_f(x_0)$ compact, non-terminating Algorithm 8.8.
+<strong>Conclusion:</strong> $\{s_k\}$ and $\{\sigma_k\}$ are admissible (verifying (7.7) using $\max_{N_f(x_0)} \|\nabla^2 f\| \le C$ and $\|B_k\| \le \overline{\lambda}$), so Theorems 6.13 and 6.15 apply.</p>
+</article>
+<article id="rem-8-11" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 8.11 — "Globalization" $\neq$ Global Minimum (p. 45)</strong>
+    <code class="script-item-id">#rem-8-11</code>
+  </div>
+<p>"Globalization" means convergence from <strong>arbitrary (global) starting points $x_0$</strong> to a stationary point / local minimizer — it does <strong>not</strong> guarantee finding a <em>global</em> minimum!</p>
+</article>
+<article id="thm-8-15" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 8.15 — Fast Local Convergence of Globalized Newton (pp. 47–49)</strong>
+    <code class="script-item-id">#thm-8-15</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^2(\mathbb{R}^n)$, $N_f(x_0)$ compact, non-terminating Algorithm 8.8 has an accumulation point $x^*$ with $\nabla^2 f(x^*) \succ 0$, $\gamma \in (0, 1/2)$, $0 &lt; \alpha \le \bar\alpha := \frac{\lambda_{\min}(\nabla^2 f(x^*))}{4\|\nabla^2 f(x^*)\|}$.
+<strong>Conclusion:</strong></p>
+<ol>
+<li>$x^*$ is an isolated local minimizer and $x_k \to x^*$.</li>
+<li>If $\sigma^{(0)} = 1$, $\exists M$ s.t. $s_k = s_k^N$ and $\sigma_k = 1$ for all $k \ge M$, yielding superlinear (or quadratic if $\nabla^2 f$ is locally Lipschitz) convergence. <em>(Long proof &amp; <code>Lem 8.12–8.14</code> cut.)</em></li>
+</ol>
+</article>
+<article id="rem-8-16" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 8.16 — Removing the $\bar\alpha$ Restriction (p. 49)</strong>
+    <code class="script-item-id">#rem-8-16</code>
+  </div>
+<p>Replacing the angle test with $-\nabla f(x_k)^\top s_k^N \ge \min\{c_1, c_2\|\nabla f(x_k)\|^p\}\|\nabla f(x_k)\|\|s_k^N\|$ removes the unknown threshold $\alpha \le \bar\alpha$.</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-9" data-coverage="Drilled" data-tier="Core (trimmed)">
+<div id="sec-9" class="rs-sec-header">
+  <span class="badge badge-sec">§9</span> <h2>Quasi-Newton Algorithms</h2> <span class="badge badge-core">Core (trimmed)</span> <span class="badge badge-drilled">Drilled (Sheet 05)</span> <a class="ref-pill topic" href="topics/quasi-newton-bfgs.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="alg-9-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 9.1 — Globalized Newton-Type Algorithm (p. 50)</strong>
+    <code class="script-item-id">#alg-9-1</code>
+  </div>
+<p>Identical to <a href="#alg-8-8">Algorithm 8.8</a>, except $\nabla^2 f(x_k)$ is replaced by a symmetric invertible approximation $H_k \in \mathbb{R}^{n\times n}$ solving $H_k \hat s_k = -\nabla f(x_k)$, with angle test, SPD fallback $B_k$, and Armijo backtracking ($\gamma \in (0, 1/2)$).</p>
+<ul>
+<li><strong>Gauss–Newton for nonlinear least squares $f(x) = \frac{1}{2}\|F(x)\|^2$ (Sheet 05 Ex 2):</strong> Uses $H_k = F'(x_k)^\top F'(x_k)$ (neglecting $\sum_i F_i(x_k) \nabla^2 F_i(x_k)$, which vanishes as $F(x_k) \to 0$).</li>
+</ul>
+</article>
+<article id="rem-9-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 9.2 — Variable Metric Algorithms (p. 50)</strong>
+    <code class="script-item-id">#rem-9-2</code>
+  </div>
+<p>$H_k$ is chosen symmetric (matching Schwarz's theorem) and ideally SPD; also called <strong>variable metric algorithms</strong>.</p>
+</article>
+<article id="thm-9-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 9.3 — Dennis–Moré Theorem (pp. 51–54)</strong>
+    <code class="script-item-id">#thm-9-3</code>
+  </div>
+<p><strong>Hypotheses:</strong> $F \in C^1(\mathbb{R}^n, \mathbb{R}^n)$, $F(x^*) = 0$, $F'(x^*)$ invertible, $\{M_k\}$ invertible, and $x_{k+1} = x_k - M_k^{-1} F(x_k) \to x^*$.
+<strong>Conclusion:</strong></p>
+<ol>
+<li>If the <strong>Dennis–Moré condition</strong> holds:
+<div class="math-block">$$\lim_{k\to\infty} \frac{\|(M_k - F'(x^*))(x_{k+1} - x_k)\|}{\|x_{k+1} - x_k\|} = 0, \tag{9.3}$$</div>
+<p>then $x_k \to x^*$ <strong>superlinearly</strong>.</p></li>
+<li>If $F'$ is locally Lipschitz around $x^*$ and $\|(M_k - F'(x^*))(x_{k+1} - x_k)\| \le C\|x_{k+1} - x_k\|^2$ (9.4), then $x_k \to x^*$ <strong>quadratically</strong>. <em>(Long proof cut.)</em></li>
+</ol>
+</article>
+<article id="cor-9-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 9.4 — Proof of Theorem 8.7 (pp. 51–52)</strong>
+    <code class="script-item-id">#cor-9-4</code>
+  </div>
+<p>Sets $M_k = F'(x_k)$ and proves local contraction on $B_\delta(x^*)$, then invokes Theorem 9.3 to deduce <a href="#thm-8-7">Theorem 8.7</a>.</p>
+</article>
+<article id="rem-9-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 9.5 — Optimization Form of Dennis–Moré (p. 52)</strong>
+    <code class="script-item-id">#rem-9-5</code>
+  </div>
+<p>Setting $F = \nabla f$, $M_k = H_k$, and $\hat s_k = x_{k+1} - x_k$ gives the optimization Dennis–Moré condition $\frac{\|(H_k - \nabla^2 f(x^*))\hat s_k\|}{\|\hat s_k\|} \to 0$ (9.6).</p>
+</article>
+<article id="rem-9-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 9.6 — Key Properties &amp; Equivalence (p. 54)</strong>
+    <code class="script-item-id">#rem-9-6</code>
+  </div>
+<ol>
+<li>Dennis–Moré (9.3) is <strong>necessary and sufficient</strong> for superlinear convergence (converse holds, Sheet 05 Ex 3).</li>
+<li>Condition (9.4) $\implies$ (9.3).</li>
+<li><strong>Classic trap:</strong> $\|H_k - \nabla^2 f(x_k)\| \to 0$ is <strong>sufficient but NOT necessary</strong> — $H_k$ only needs to match $\nabla^2 f(x^*)$ <strong>along the step direction</strong> $\hat s_k$! <em>(Also by Lemma 9.7, replacing $F'(x^*)$ with $F'(x_k)$ in (9.3) is equivalent when $x_k \to x^*$.)</em></li>
+</ol>
+</article>
+<article id="thm-9-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 9.8 — Global &amp; Local Convergence of Newton-Type Methods (p. 55) <span class="sheet-drift">Sheet 05 Ex 2.4 cites Theorem 9.7</span></strong>
+    <code class="script-item-id">#thm-9-8</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^2(\mathbb{R}^n)$, $N_f(x_0)$ compact, non-terminating Algorithm 9.1 with $\{\|H_k\|\}$ bounded.
+<strong>Conclusion:</strong></p>
+<ol>
+<li>$\{s_k\}$ and $\{\sigma_k\}$ are admissible (Theorems 6.13 &amp; 6.15 apply).</li>
+<li>If Dennis–Moré (9.6) holds, $\sigma^{(0)} = 1$, and an accumulation point $x^*$ satisfies $\nabla^2 f(x^*) \succ 0$, then for $0 &lt; \alpha \le \bar\alpha$, $x_k \to x^*$ <strong>superlinearly</strong> (and <strong>quadratically</strong> under (9.7) + locally Lipschitz $\nabla^2 f$).</li>
+</ol>
+<div class="callout note">
+<span class="callout-title">[Script note on Thm 9.8(2)]</span>
+<p>Quadratic convergence in part (2) additionally requires $\nabla^2 f$ to be <strong>locally Lipschitz continuous</strong> near $x^*$ (carried over from <a href="#thm-9-3">Theorem 9.3(2)</a>).</p>
+</div>
+</article>
+<article id="rem-9-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 9.9 — Why SPD Approximations $H_k$ (p. 56)</strong>
+    <code class="script-item-id">#rem-9-9</code>
+  </div>
+<p>At a strict local minimizer $\nabla^2 f(x^*) \succ 0$, choosing $H_k$ SPD guarantees $s_k = \hat s_k$ is a descent direction and aligns with local curvature.</p>
+</article>
+<article id="lem-9-10" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 9.10 — BFGS &amp; Inverse BFGS Update (pp. 56–58)</strong>
+    <code class="script-item-id">#lem-9-10</code>
+  </div>
+<p>With step $d_k := x_{k+1} - x_k$ and gradient difference $y_k := \nabla f(x_{k+1}) - \nabla f(x_k)$, the <strong>Quasi-Newton (secant) equation</strong> is $H_{k+1} d_k = y_k$ (9.17). The rank-2 <strong>BFGS update</strong> is:</p>
+<div class="math-block">$$H_{k+1} = H_k - \frac{H_k d_k (H_k d_k)^\top}{d_k^\top H_k d_k} + \frac{y_k y_k^\top}{y_k^\top d_k}. \tag{9.21}$$</div>
+<p>If $H_k$ is <strong>SPD</strong> and the <strong>curvature condition</strong> $y_k^\top d_k &gt; 0$ (9.22) holds, then $H_{k+1}$ is SPD and its inverse is:</p>
+<div class="math-block">$$H_{k+1}^{-1} = H_k^{-1} + \frac{(d_k - H_k^{-1} y_k) d_k^\top + d_k (d_k - H_k^{-1} y_k)^\top}{y_k^\top d_k} - \frac{(d_k - H_k^{-1} y_k)^\top y_k}{(y_k^\top d_k)^2} d_k d_k^\top. \tag{9.23}$$</div>
+</article>
+<article id="alg-9-11" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 9.11 — Globalized BFGS Algorithm (p. 58)</strong>
+    <code class="script-item-id">#alg-9-11</code>
+  </div>
+<p>Identical to <a href="#alg-9-1">Algorithm 9.1</a>, except it updates $H_k^{-1}$ directly via (9.23), computes $\hat s_k = -H_k^{-1}\nabla f(x_k)$ without solving a linear system, and uses <strong>Powell–Wolfe line search</strong> (<a href="#alg-7-8">Algorithm 7.8</a>) with $\gamma \in (0, 1/2)$, $\theta \in (\gamma, 1)$.</p>
+</article>
+<article id="rem-9-12" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 9.12 — Initialization &amp; Restarts (p. 58)</strong>
+    <code class="script-item-id">#rem-9-12</code>
+  </div>
+<p>Standard initialization is $H_0 = I$ (starts with an anti-gradient step); occasional restarts or sliding windows are used in practice.</p>
+</article>
+<article id="lem-9-13" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 9.13 — Powell–Wolfe Guarantees $y_k^\top d_k &gt; 0$ &amp; SPD BFGS Matrices (p. 59)</strong>
+    <code class="script-item-id">#lem-9-13</code>
+  </div>
+<p><strong>Hypotheses:</strong> $H_0^{-1}$ SPD, Algorithm 9.11 uses Powell–Wolfe step sizes ($\theta &lt; 1$).
+<strong>Conclusion:</strong> $y_k^\top d_k &gt; 0$ and $H_k$ is SPD for all $k \in \mathbb{N}_0$.</p>
+<div id="pattern-powell-wolfe-bfgs" class="callout proof">
+<span class="callout-title">Proof Pattern 8 (3 steps) — Powell–Wolfe $\implies y_k^\top d_k &gt; 0$ (<code>Lem 9.13</code>)</span>
+<ol>
+<li><strong>Expand $y_k^\top d_k$:</strong> $y_k^\top d_k = (\nabla f(x_{k+1}) - \nabla f(x_k))^\top (\sigma_k s_k) = \sigma_k \nabla f(x_k + \sigma_k s_k)^\top s_k - \sigma_k \nabla f(x_k)^\top s_k$.</li>
+<li><strong>Apply Powell–Wolfe curvature (7.17):</strong> $\nabla f(x_k + \sigma_k s_k)^\top s_k \ge \theta \nabla f(x_k)^\top s_k$, giving
+<div class="math-block">$$y_k^\top d_k \ge \sigma_k (\theta - 1) \nabla f(x_k)^\top s_k &gt; 0 \qquad (\text{since } \sigma_k &gt; 0,\; \theta &lt; 1,\; \nabla f(x_k)^\top s_k &lt; 0).$$</div></li>
+<li><strong>Induct with <a href="#lem-9-10">Lemma 9.10</a>:</strong> $H_k$ SPD and $y_k^\top d_k &gt; 0 \implies H_{k+1}$ is SPD. <em>(Armijo alone does NOT guarantee $y_k^\top d_k &gt; 0$!)</em></li>
+</ol>
+</div>
+</article>
+<article id="lem-9-14" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 9.14 — Quasi-Newton + $\|H_{k+1}-H_k\|\to 0 \implies$ Dennis–Moré (pp. 59–60)</strong>
+    <code class="script-item-id">#lem-9-14</code>
+  </div>
+<p>If $f \in C^2$, $H_{k+1} d_k = y_k$, $\|H_{k+1} - H_k\| \to 0$, and $x_k \to x^*$, then Dennis–Moré holds and $x_{k+1} = x_k - H_k^{-1}\nabla f(x_k)$ converges superlinearly.</p>
+</article>
+<article id="rem-9-15" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 9.15 — Applicability Beyond BFGS (p. 60)</strong>
+    <code class="script-item-id">#rem-9-15</code>
+  </div>
+<p>Lemma 9.14 holds for any Quasi-Newton update satisfying the secant equation; BFGS satisfies $\|H_{k+1} - H_k\| \to 0$ when $\{\|H_k\|\}$ stays bounded.</p>
+</article>
+<article id="rem-9-16" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 9.16 — Limited-Memory BFGS (L-BFGS) Trade-Off (p. 60)</strong>
+    <code class="script-item-id">#rem-9-16</code>
+  </div>
+<p>Full BFGS matrices $H_k, H_k^{-1}$ become dense even when $\nabla^2 f$ is sparse. Writing $H_{k+1}^{-1} = V_k^\top H_k^{-1} V_k + \rho_k d_k d_k^\top$ ($V_k = I - \rho_k y_k d_k^\top$, $\rho_k = 1/(y_k^\top d_k)$) and keeping only the last $m+1$ pairs $(y_j, d_j)$ ($m \in \{3, \dots, 9\}$) drops memory/time to $O(mn)$ matrix-free — <strong>at the cost of losing superlinear convergence in general</strong>.</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-10" data-coverage="Skipped in Part 1" data-tier="Compressed">
+<div id="sec-10" class="rs-sec-header">
+  <span class="badge badge-sec">§10</span> <h2>Conjugate Gradient Algorithms</h2> <span class="badge badge-compressed">Compressed</span> <span class="badge badge-skipped">Skipped in Part 1</span> <a class="ref-pill topic" href="topics/conjugate-gradient.html">Open Intuition &amp; Visual →</a>
+</div>
+<div class="callout">
+<span class="callout-title">Compressed Section Takeaway (pp. 61–66)</span>
+<p><strong>What it does:</strong> Solves large SPD quadratic problems $\min_{x\in\mathbb{R}^n} \frac{1}{2}x^\top A x + b^\top x + c$ ($Ax = -b$) using $O(n)$ memory and matrix-vector products $As_k$ by generating mutually <strong>$A$-conjugate</strong> directions $s_i^\top A s_j = 0$ ($i \neq j$, which are linearly independent via <code>Lem 10.1</code>).
+<strong>Key trade-off:</strong> Linear CG terminates in $\le n$ steps in exact arithmetic (<a href="#thm-10-5">Theorem 10.5</a>) and achieves iterative bound $\|x_k - x^*\| \le 2\sqrt{\kappa}\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k \|x_0 - x^*\|$ — strictly faster than steepest descent's $\frac{\kappa-1}{\kappa+1}$! For general $C^1$ functions, <strong>Fletcher–Reeves</strong> ($\beta_k^{\mathrm{FR}} = \frac{\|\nabla f(x_{k+1})\|^2}{\|\nabla f(x_k)\|^2}$) has stronger global convergence theory, while <strong>Polak–Ribière</strong> ($\beta_k^{\mathrm{PR}} = \frac{(\nabla f(x_{k+1})-\nabla f(x_k))^\top \nabla f(x_{k+1})}{\|\nabla f(x_k)\|^2}$) performs better practically (both agree on quadratics since $g_{k+1}^\top g_k = 0$). <em>(<code>Lem 10.2</code> induction cut.)</em></p>
+</div>
+<article id="alg-10-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 10.3 — Linear Conjugate Gradient Algorithm (p. 64)</strong>
+    <code class="script-item-id">#alg-10-3</code>
+  </div>
+<p>Given SPD $A$, $x_0$, $g_0 = Ax_0 + b$, $s_0 = -g_0$: for $k = 0, 1, \dots$ while $g_k \neq 0$:</p>
+<div class="math-block">$$\sigma_k = \frac{\|g_k\|^2}{s_k^\top A s_k}, \quad x_{k+1} = x_k + \sigma_k s_k, \quad g_{k+1} = g_k + \sigma_k A s_k, \quad \beta_k = \frac{\|g_{k+1}\|^2}{\|g_k\|^2}, \quad s_{k+1} = -g_{k+1} + \beta_k s_k.$$</div>
+<p><em>(Satisfies $g_k^\top s_k = -\|g_k\|^2 &lt; 0$ and expanding orthogonality $g_{k+1}^\top s_j = 0$ for all $j \le k$.)</em></p>
+</article>
+<article id="thm-10-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 10.5 — Finite Termination of Linear CG (p. 64)</strong>
+    <code class="script-item-id">#thm-10-5</code>
+  </div>
+<p>For SPD $A \in \mathbb{R}^{n\times n}$, <a href="#alg-10-3">Algorithm 10.3</a> finds the unique global minimizer $x^* = -A^{-1}b$ in at most $n$ iterations (in exact arithmetic).</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-11" data-coverage="Drilled" data-tier="Core">
+<div id="sec-11" class="rs-sec-header">
+  <span class="badge badge-sec">§11</span> <h2>Trust-Region Algorithms</h2> <span class="badge badge-core">Core</span> <span class="badge badge-drilled">Drilled (Sheets 06–07)</span> <a class="ref-pill topic" href="topics/trust-region.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="tr-subproblem" class="card script-item">
+  <div class="script-item-head">
+    <strong>Exact Trust-Region Subproblem &amp; Auxiliary $\tilde q$ Optimality (pp. 66–68, Sheet 06 Ex 1–2)</strong>
+    <code class="script-item-id">#tr-subproblem</code>
+  </div>
+<p>Minimize the quadratic model $q_k(s) := f(x_k) + \nabla f(x_k)^\top s + \frac{1}{2} s^\top H_k s$ ($H_k = H_k^\top$, $\|H_k\| \le C_H$) over the trust region:</p>
+<div class="math-block">$$\min_{s \in \mathbb{R}^n} q_k(s) \quad \text{s.t.} \quad \|s\| \le \Delta_k. \tag{11.2}$$</div>
+<p>With $c := \nabla f(x_k)$ and $H := H_k$, a point $\bar s$ is a <strong>global minimizer</strong> of (11.2) if (and in fact iff) $\exists \lambda \ge 0$ such that:</p>
+<div class="math-block">$$(H + \lambda I)\bar s = -c, \qquad \lambda(\|\bar s\| - \Delta_k) = 0, \qquad \|\bar s\| \le \Delta_k, \qquad H + \lambda I \succeq 0.$$</div>
+<div id="pattern-aux-qtilde" class="callout proof">
+<span class="callout-title">Proof Pattern 9 (3 steps) — Auxiliary Convex Quadratic $\tilde q$ (<code>TR Optimality</code>, Sheet 06 Ex 1.2)</span>
+<ol>
+<li><strong>Define penalized model:</strong> Set $\tilde q(s) := q(s) + \frac{\lambda}{2}\|s\|^2$. Since $\nabla^2 \tilde q = H + \lambda I \succeq 0$ and $\nabla \tilde q(\bar s) = (H + \lambda I)\bar s + c = 0$, $\bar s$ globally minimizes $\tilde q$ on $\mathbb{R}^n$ (<a href="#thm-4-4">Thm 4.4</a> + <a href="#thm-4-11">Thm 4.11</a>).</li>
+<li><strong>Write global optimality:</strong> For all $s \in \mathbb{R}^n$, $q(s) + \frac{\lambda}{2}\|s\|^2 \ge q(\bar s) + \frac{\lambda}{2}\|\bar s\|^2$.</li>
+<li><strong>Use complementarity:</strong> For any $\|s\| \le \Delta_k$, $\lambda(\|\bar s\|^2 - \|s\|^2) = \lambda(\Delta_k^2 - \|s\|^2) \ge 0$ since $\lambda \ge 0$ and $\lambda(\|\bar s\| - \Delta_k) = 0$, whence $q(s) \ge q(\bar s)$.</li>
+</ol>
+</div>
+</article>
+<article id="alg-11-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 11.1 — Trust-Region Algorithm (p. 68)</strong>
+    <code class="script-item-id">#alg-11-1</code>
+  </div>
+<p>Given $\Delta_{\min} &gt; 0$, $0 &lt; \eta_1 \ll \eta_2 &lt; 1$, $0 &lt; \beta_1 &lt; 1 &lt; \beta_2$, $\Delta_0 \ge \Delta_{\min}$:</p>
+<ol>
+<li>Compute an approximate solution $s_k$ to (11.2) with $\|s_k\| \le \Delta_k$.</li>
+<li>Compute the reduction ratio $\rho_k := \frac{\mathrm{ared}_k}{\mathrm{pred}_k} = \frac{f(x_k) - f(x_k + s_k)}{f(x_k) - q_k(s_k)}$.</li>
+<li><strong>Update:</strong>
+<ul>
+<li>If $\rho_k &lt; \eta_1$ (<strong>null step</strong>): $x_{k+1} = x_k$, $\Delta_{k+1} = \beta_1 \Delta_k$.</li>
+<li>If $\eta_1 \le \rho_k &lt; \eta_2$ (<strong>successful</strong>): $x_{k+1} = x_k + s_k$, $\Delta_{k+1} = \max\{\Delta_{\min}, \Delta_k\}$.</li>
+<li>If $\rho_k \ge \eta_2$ (<strong>very successful</strong>): $x_{k+1} = x_k + s_k$, $\Delta_{k+1} = \max\{\Delta_{\min}, \beta_2 \Delta_k\}$.</li>
+</ul></li>
+</ol>
+</article>
+<article id="rem-11-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 11.2 — Line-Search vs. Trust-Region Philosophy (p. 68)</strong>
+    <code class="script-item-id">#rem-11-2</code>
+  </div>
+<p>Line search chooses the <strong>direction first</strong> and then the step size; trust-region chooses the <strong>step bound $\Delta_k$ first</strong> and then optimizes direction and length simultaneously inside $B_{\Delta_k}(0)$ (typical: $\eta_1 = 10^{-3}, \eta_2 = 0.9, \beta_1 = 0.5, \beta_2 = 2$).</p>
+</article>
+<article id="def-11-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 11.3 — Generalized Cauchy Decrease Condition (p. 69)</strong>
+    <code class="script-item-id">#def-11-3</code>
+  </div>
+<p>Step $s_k$ ($\|s_k\| \le \Delta_k$) satisfies <strong>generalized Cauchy decrease</strong> with constant $\mu \in (0,1]$ if ($\|H_k\| \le C_H$):</p>
+<div class="math-block">$$\mathrm{pred}_k = f(x_k) - q_k(s_k) \ge \frac{\mu}{2}\|\nabla f(x_k)\| \min\left\{\Delta_k,\, \frac{\|\nabla f(x_k)\|}{C_H}\right\}. \tag{11.5}$$</div>
+</article>
+<article id="lem-11-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 11.4 — Global TR Minimizer Satisfies Cauchy Decrease ($\mu = 1$) (p. 69)</strong>
+    <code class="script-item-id">#lem-11-4</code>
+  </div>
+<p>If $s_k$ is a global solution of (11.2) with $\|H_k\| \le C_H$, then $s_k$ satisfies (11.5) with $\mu = 1$.</p>
+<div id="pattern-cauchy-decrease" class="callout proof">
+<span class="callout-title">Proof Pattern 9b (3 steps) — Generalized Cauchy Decrease (<code>Lem 11.4</code>, <code>Lem 11.14</code>)</span>
+<ol>
+<li><strong>Test scaled anti-gradient:</strong> Compare $\tilde s = -\frac{\Delta_k}{\|\nabla f(x_k)\|}\nabla f(x_k)$ (when $\Delta_k C_H \le \|\nabla f(x_k)\|$) vs. $\hat s = -\frac{1}{C_H}\nabla f(x_k)$ (when $\Delta_k C_H &gt; \|\nabla f(x_k)\|$); both satisfy $\|s\| \le \Delta_k$.</li>
+<li><strong>Bound quadratic term:</strong> Using $s^\top H_k s \le C_H \|s\|^2$, plug into $f(x_k) - q_k(s) = -\nabla f(x_k)^\top s - \frac{1}{2} s^\top H_k s$.</li>
+<li><strong>Conclude $\mu = 1$:</strong> Both cases yield $f(x_k) - q_k(s_k) \ge f(x_k) - q_k(s) \ge \frac{1}{2}\|\nabla f(x_k)\|\min\left\{\Delta_k, \frac{\|\nabla f(x_k)\|}{C_H}\right\}$.</li>
+</ol>
+</div>
+</article>
+<article id="def-11-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 11.5 — Successful Iteration vs. Null Step (p. 69)</strong>
+    <code class="script-item-id">#def-11-5</code>
+  </div>
+<p>Iteration $k$ is <strong>successful</strong> if $\rho_k \ge \eta_1$ (then $x_{k+1} = x_k + s_k$); otherwise it is a <strong>null step</strong> ($x_{k+1} = x_k$).</p>
+</article>
+<article id="thm-11-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 11.9 — Global Convergence of Trust-Region (p. 72)</strong>
+    <code class="script-item-id">#thm-11-9</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^1(\mathbb{R}^n)$, non-terminating Algorithm 11.1, $\|H_k\| \le C_H$, $\|s_k\| \le \Delta_k$, and generalized Cauchy decrease (11.5). <em>(Does NOT require compact $N_f(x_0)$!)</em>
+<strong>Conclusion:</strong> Every accumulation point of $\{x_k\}$ is stationary ($\nabla f(x^*) = 0$). <em>(Auxiliaries <code>Lem 11.6–11.8</code> cut.)</em></p>
+</article>
+<article id="alg-11-10" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 11.10 — Trust-Region-Newton Step (p. 72)</strong>
+    <code class="script-item-id">#alg-11-10</code>
+  </div>
+<p>In step 1 of Algorithm 11.1 (with $H_k = \nabla^2 f(x_k)$):</p>
+<ul>
+<li>If $\lambda_{\min}(\nabla^2 f(x_k)) &gt; 0$ <strong>and</strong> $\|s_k^N\| \le \Delta_k$, take $s_k = s_k^N$ ($= -\nabla^2 f(x_k)^{-1}\nabla f(x_k)$).</li>
+<li>Otherwise, compute any $s_k$ with $\|s_k\| \le \Delta_k$ satisfying Cauchy decrease (11.5).</li>
+</ul>
+<div class="callout trap">
+<span class="callout-title">Exam Trap — Invertible $\neq$ Positive Definite in Alg 11.10</span>
+<p>Unlike Globalized Newton (<a href="#alg-8-8">Algorithm 8.8</a>), Trust-Region-Newton <strong>must check $\lambda_{\min}(\nabla^2 f(x_k)) &gt; 0$</strong>, not merely invertibility! If $\nabla^2 f(x_k)$ is invertible but indefinite, $s_k^N$ is a saddle/maximizer of $q_k$, not a minimizer, breaking Cauchy decrease.</p>
+</div>
+</article>
+<article id="cor-11-11" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 11.11 — Global Convergence of TR-Newton (p. 73) <span class="sheet-drift">Sheet 07 Ex 2.4 cites Theorem 11.11</span></strong>
+    <code class="script-item-id">#cor-11-11</code>
+  </div>
+<p>Algorithm 11.10 satisfies Cauchy decrease (11.5), so <a href="#thm-11-9">Theorem 11.9</a> applies whenever $\{\|\nabla^2 f(x_k)\|\}$ is bounded (e.g., compact $N_f(x_0)$).</p>
+</article>
+<article id="thm-11-12" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 11.12 — Fast Local Convergence of TR-Newton (p. 73)</strong>
+    <code class="script-item-id">#thm-11-12</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f \in C^2(\mathbb{R}^n)$, $N_f(x_0)$ <strong>compact</strong>, accumulation point $x^*$ of Algorithm 11.10 satisfies $\nabla^2 f(x^*) \succ 0$.
+<strong>Conclusion:</strong> $x_k \to x^*$ <strong>superlinearly</strong> (and <strong>quadratically</strong> if $\nabla^2 f$ is locally Lipschitz near $x^*$). <em>(Note: converges to a local min/stationary point, not necessarily a global minimum — Sheet 07 Ex 2.5.)</em></p>
+</article>
+<article id="def-11-13" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 11.13 — Cauchy Point (p. 74) <span class="sheet-drift">Sheet 07 Ex 1 cites (11.11)</span></strong>
+    <code class="script-item-id">#def-11-13</code>
+  </div>
+<p>With $g_k := \nabla f(x_k) \neq 0$, the <strong>Cauchy point</strong> $s_k^C := -\frac{t^*}{\|g_k\|} g_k$ solves the 1D subproblem $\min_{t \in [0,\Delta_k]} q_k\left(-t \frac{g_k}{\|g_k\|}\right)$ (11.15), giving closed form:</p>
+<div class="math-block">$$t^* = \begin{cases} \min\left\{\Delta_k,\; \dfrac{\|g_k\|^3}{g_k^\top H_k g_k}\right\} &amp; \text{if } g_k^\top H_k g_k &gt; 0, \\[8pt] \Delta_k &amp; \text{if } g_k^\top H_k g_k \le 0. \end{cases}$$</div>
+</article>
+<article id="lem-11-14" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 11.14 — Cauchy Point Satisfies Cauchy Decrease (p. 74)</strong>
+    <code class="script-item-id">#lem-11-14</code>
+  </div>
+<p>For any symmetric $H_k$ with $\|H_k\| \le C_H$, the Cauchy point $s_k^C$ satisfies (11.5) with $\mu = 1$.</p>
+</article>
+<article id="alg-11-15" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 11.15 — Dogleg Algorithm (pp. 74–75) <span class="sheet-drift">Sheet 07 Ex 2.1 cites Algorithm 11.14</span></strong>
+    <code class="script-item-id">#alg-11-15</code>
+  </div>
+<p>Concrete implementation of Algorithm 11.10 with $H_k = \nabla^2 f(x_k)$:</p>
+<ol>
+<li><strong>Case 1 ($\nabla^2 f(x_k) \succ 0$ and $\|s_k^N\| \le \Delta_k$):</strong> Return full Newton step $s_k = s_k^N$.</li>
+<li><strong>Case 2 ($\nabla^2 f(x_k) \succ 0$ and $\|s_k^N\| &gt; \Delta_k$):</strong> Compute Cauchy point $s_k^C$ and minimize $q_k$ along the dogleg segment $s_k^D(t) = s_k^C + t(s_k^N - s_k^C)$ ($t \in [0,1]$) subject to $\|s_k^D(t)\| \le \Delta_k$ (11.17).</li>
+<li><strong>Case 3 ($\nabla^2 f(x_k) \not\succ 0$):</strong> Return Cauchy point $s_k = s_k^C$.</li>
+</ol>
+</article>
+<article id="lem-11-16" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 11.16 — Dogleg Satisfies Cauchy Decrease (pp. 75–76)</strong>
+    <code class="script-item-id">#lem-11-16</code>
+  </div>
+<p>The dogleg step $s_k$ satisfies (11.5) with $\mu = 1$ (proved in Case 2 via convexity of $q_k$: $q_k(s_k^D(\bar t)) \le (1-\bar t)q_k(s_k^C) + \bar t q_k(s_k^N) \le q_k(s_k^C)$). Hence Corollary 11.11 and Theorem 11.12 apply.</p>
+</article>
+<article id="lem-11-17" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 11.17 — Dogleg Boundary Formula (p. 76) <span class="sheet-drift">Sheet 07 Ex 2.1 cites Lemma 11.16 &amp; (11.13)</span></strong>
+    <code class="script-item-id">#lem-11-17</code>
+  </div>
+<p>In Dogleg Case 2 ($\nabla f(x_k) \neq 0$, $\nabla^2 f(x_k) \succ 0$, $\|s_k^N\| &gt; \Delta_k$), $t \mapsto q_k(s_k^D(t))$ is strictly convex with unconstrained minimum at $t=1$, hence strictly decreasing on $[0,1]$. Thus the optimal dogleg point lies on the <strong>boundary</strong> $\|s_k^D(\bar t)\| = \Delta_k$, where $\bar t \in [0,1]$ solves the scalar quadratic:</p>
+<div class="math-block">$$\|s_k^N - s_k^C\|^2 \bar t^2 + 2 (s_k^C)^\top (s_k^N - s_k^C) \bar t + \|s_k^C\|^2 - \Delta_k^2 = 0.$$</div>
+</article>
+<article id="rem-11-18" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 11.18 — Alternative Subproblem Solvers (p. 76)</strong>
+    <code class="script-item-id">#rem-11-18</code>
+  </div>
+<p>Large-scale alternatives include <strong>Steihaug-CG</strong> (truncating CG <a href="#alg-10-3">Algorithm 10.3</a> at $\|s\| \le \Delta_k$) and exact penalty methods (§16).</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-12" data-coverage="Skipped in Part 1" data-tier="Compressed">
+<div id="sec-12" class="rs-sec-header">
+  <span class="badge badge-sec">§12</span> <h2>Derivative-Free Algorithms (Nelder–Mead)</h2> <span class="badge badge-compressed">Compressed</span> <span class="badge badge-skipped">Skipped in Part 1</span> <a class="ref-pill topic" href="topics/nelder-mead.html">Open Intuition &amp; Visual →</a>
+</div>
+<div class="callout">
+<span class="callout-title">Compressed Section Takeaway (pp. 77–79)</span>
+<p><strong>What it does:</strong> Minimizes $f : \mathbb{R}^n \to \mathbb{R}$ using only function evaluations on a geometric simplex (no derivatives!).
+<strong>Key trade-offs:</strong> Easy to implement and derivative-free, but slow, restricted to low dimensions $n$, lacks general convergence guarantees (can fail on smooth functions for $n \ge 2$). When $f$ is differentiable in complex code, prefer <strong>Automatic Differentiation (AD)</strong> (<code>Rem 12.5</code>).
+<strong>Exam Trap:</strong> The Nelder–Mead <strong>simplex</strong> algorithm has <strong>nothing</strong> to do with the Dantzig <strong>simplex</strong> algorithm for Linear Programming!</p>
+</div>
+<article id="def-12-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 12.1 — $n$-Dimensional Simplex (p. 77)</strong>
+    <code class="script-item-id">#def-12-1</code>
+  </div>
+<p>An <strong>$n$-dimensional simplex</strong> $S = \operatorname{conv}\{x_0, \dots, x_n\}$ is the convex hull of $n+1$ affinely independent points ($x_1 - x_0, \dots, x_n - x_0$ linearly independent).</p>
+</article>
+<article id="alg-12-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 12.2 — Nelder–Mead Simplex Algorithm (pp. 77–78)</strong>
+    <code class="script-item-id">#alg-12-2</code>
+  </div>
+<p>Given $0 &lt; \alpha &lt; 1 &lt; \beta$, $0 &lt; \gamma \le 1$ (typical: $\alpha = 0.5, \beta = 2, \gamma = 1$), let $x_{k,m}$ be the worst vertex, $x_{k,\ell}$ the best, $\bar f$ the second-worst value, and $s_k = \frac{1}{n}\sum_{i \neq m} x_{k,i}$ the opposite face's barycenter:</p>
+<ol>
+<li><strong>Reflection:</strong> $r_k = s_k + \gamma(s_k - x_{k,m})$.</li>
+<li><strong>Expansion</strong> (if $f(r_k) &lt; f(x_{k,\ell})$): test $e_k = s_k + \beta(r_k - s_k)$; replace $x_{k,m}$ with better of $e_k, r_k$.</li>
+<li><strong>Accept reflection</strong> (if $f(x_{k,\ell}) \le f(r_k) \le \bar f$): replace $x_{k,m}$ with $r_k$.</li>
+<li><strong>Outer contraction</strong> (if $\bar f &lt; f(r_k) \le f(x_{k,m})$): $c_k = s_k + \alpha(r_k - s_k)$; accept if $f(c_k) &lt; f(x_{k,m})$.</li>
+<li><strong>Inner contraction</strong> (if $f(r_k) &gt; f(x_{k,m})$): $c_k = s_k + \alpha(x_{k,m} - s_k)$; accept if $f(c_k) &lt; f(x_{k,m})$.</li>
+<li><strong>Total shrink</strong> (if contraction fails): $x_{k+1,i} = \frac{1}{2}(x_{k,i} + x_{k,\ell})$ for all $i \neq \ell$. Stop when $|S_k| \le \mathrm{TOL}$.</li>
+</ol>
+<hr />
+</article>
+</section><h2 id="chapter-4" class="rs-chapter-header">Chapter 4: Optimality Conditions (Constrained)</h2><section class="rs-section" data-sec-id="sec-13a" data-coverage="Drilled" data-tier="Core">
+<div id="sec-13a" class="rs-sec-header">
+  <span class="badge badge-sec">§13a</span> <h2>Tangent Cones &amp; Constraint Qualifications</h2> <span class="badge badge-core">Core</span> <span class="badge badge-drilled">Drilled (Sheet 08)</span> <a class="ref-pill topic" href="topics/cones-cqs.html">Open Intuition &amp; Visual →</a>
+</div>
+<div id="sec-13" class="callout">
+<span class="callout-title">§13 Overview: Constrained Setup (pp. 83–100)</span>
+<p>General constrained problem: $\min_{x \in \mathcal{F}} f(x)$ (13.1), and standard nonlinear program <strong>(NLP)</strong>: $\min_{x \in \mathbb{R}^n} f(x)$ s.t. $h(x) = 0$, $g(x) \le 0$ (13.2) with differentiable $f : \mathbb{R}^n \to \mathbb{R}$, $h : \mathbb{R}^n \to \mathbb{R}^p$, $g : \mathbb{R}^n \to \mathbb{R}^m$. Section §13 is split into <strong>§13a (Tangent Cones &amp; CQs)</strong> and <strong><a href="#sec-13b">§13b (KKT Conditions &amp; Lagrangian Duality)</a></strong>.</p>
+</div>
+<article id="def-13-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.1 — Cone (p. 83)</strong>
+    <code class="script-item-id">#def-13-1</code>
+  </div>
+<p>$K \subset \mathbb{R}^n$ is a <strong>cone</strong> if $x \in K \implies \lambda x \in K$ for all $\lambda &gt; 0$.</p>
+</article>
+<article id="def-13-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.2 — Tangent Cone $T(M; x)$ (p. 83)</strong>
+    <code class="script-item-id">#def-13-2</code>
+  </div>
+<p>For $\emptyset \neq M \subset \mathbb{R}^n$ and $x \in M$, $s \in \mathbb{R}^n$ belongs to the <strong>tangent cone</strong> $T(M; x)$ iff there exist sequences $\{x_k\} \subset M$ and $\{t_k\} \subset (0, \infty)$ such that</p>
+<div class="math-block">$$x_k \to x, \qquad t_k \searrow 0, \qquad \lim_{k\to\infty} \frac{x_k - x}{t_k} = s.$$</div>
+</article>
+<article id="prop-13-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Proposition 13.3 — $T(M; x)$ Is a Cone (p. 84)</strong>
+    <code class="script-item-id">#prop-13-3</code>
+  </div>
+<p>For $\emptyset \neq M \subset \mathbb{R}^n$ and $x \in M$, $T(M; x)$ is a cone (rescale $\tilde t_k = t_k / \lambda$).</p>
+</article>
+<article id="thm-13-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 13.4 — Primal Necessary Optimality Condition (pp. 84–85)</strong>
+    <code class="script-item-id">#thm-13-4</code>
+  </div>
+<p><strong>Hypotheses:</strong> $x^* \in \mathcal{F}$ is a local minimizer of $\min_{x \in \mathcal{F}} f(x)$ and $f$ is differentiable at $x^*$. <em>(<strong>No CQ needed!</strong>)</em>
+<strong>Conclusion:</strong></p>
+<div class="math-block">$$\nabla f(x^*)^\top s \ge 0 \qquad \forall s \in T(\mathcal{F}; x^*).$$</div>
+<div id="pattern-tangent-taylor" class="callout proof">
+<span class="callout-title">Proof Pattern 10 (4 steps) — Tangent-Sequence Taylor Limit (<code>Thm 13.4</code>, <code>Lem 13.25</code>)</span>
+<ol>
+<li><strong>Take tangent sequence:</strong> For any $s \in T(\mathcal{F}; x^*)$, pick $x_k \in \mathcal{F}$ with $x_k \to x^*$, $t_k \searrow 0$, and $\frac{x_k - x^*}{t_k} \to s$.</li>
+<li><strong>Expand Taylor remainder:</strong> For differentiable $f$ (or $g_i, h_j$ in <a href="#lem-13-25">Lemma 13.25</a>):
+<div class="math-block">$$f(x_k) - f(x^*) = \nabla f(x^*)^\top (x_k - x^*) + o(\|x_k - x^*\|).$$</div></li>
+<li><strong>Divide by $t_k &gt; 0$:</strong> For large $k$, $x_k \in \mathcal{F} \cap B_r(x^*) \implies f(x_k) - f(x^*) \ge 0$, while $\frac{\|x_k - x^*\|}{t_k} \to \|s\|$ stays bounded so $\frac{o(\|x_k - x^*\|)}{t_k} \to 0$.</li>
+<li><strong>Pass $k \to \infty$:</strong> Deduce $\nabla f(x^*)^\top s \ge 0$ (and analogously $\nabla g_i(x^*)^\top s \le 0$ for $i \in A(x^*)$, $\nabla h_j(x^*)^\top s = 0$ in <code>Lem 13.25</code>).</li>
+</ol>
+</div>
+</article>
+<article id="def-13-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.5 — Dual (Negative Polar) Cone $K^*$ (p. 85)</strong>
+    <code class="script-item-id">#def-13-5</code>
+  </div>
+<p>The <strong>dual cone</strong> of $K \subset \mathbb{R}^n$ is $K^* := \{d \in \mathbb{R}^n : d^\top s \le 0\;\forall s \in K\}$. Thus Theorem 13.4 reads $-\nabla f(x^*) \in T(\mathcal{F}; x^*)^*$.</p>
+</article>
+<article id="def-13-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.6 — Conic Hull $K(C; x)$ (p. 86)</strong>
+    <code class="script-item-id">#def-13-6</code>
+  </div>
+<p>For nonempty $C \subset \mathbb{R}^n$ and $x \in C$, $K(C; x) := \{\alpha(z - x) : z \in C,\; \alpha &gt; 0\}$.</p>
+</article>
+<article id="lem-13-7" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 13.7 — Tangent Cone of a Convex Set (p. 86) <span class="sheet-drift">Sheet 08 Ex 2.2(b) cites Lemma 13.6</span></strong>
+    <code class="script-item-id">#lem-13-7</code>
+  </div>
+<p>If $C \subset \mathbb{R}^n$ is <strong>convex</strong> and $x \in C$, then $T(C; x) = \overline{K(C; x)}$. <em>(For non-convex $M$, only $T(M; x) \subseteq \overline{K(M; x)}$ holds in general — Sheet 08 Ex 2.2.)</em></p>
+</article>
+<article id="cor-13-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 13.8 — Equivalence of Primal Condition and (VI) (pp. 86–87)</strong>
+    <code class="script-item-id">#cor-13-8</code>
+  </div>
+<p>If $\mathcal{F}$ is convex and $f$ is differentiable at $x^* \in \mathcal{F}$, then $\nabla f(x^*)^\top s \ge 0\;\forall s \in T(\mathcal{F}; x^*)$ $\iff$ (VI) $\nabla f(x^*)^\top (x - x^*) \ge 0\;\forall x \in \mathcal{F}$.</p>
+</article>
+<article id="def-13-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.9 — Active &amp; Inactive Index Sets (p. 87)</strong>
+    <code class="script-item-id">#def-13-9</code>
+  </div>
+<p>For $x \in \mathcal{F}$: <strong>active set</strong> $A(x) := \{i \in \{1,\dots,m\} : g_i(x) = 0\}$; <strong>inactive set</strong> $I(x) := \{i \in \{1,\dots,m\} : g_i(x) &lt; 0\}$. For $J \subseteq \{1,\dots,m\}$, $g_J$ and $g'_J(x)$ restrict to indices in $J$.</p>
+</article>
+<article id="def-13-10" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.10 — Linearization Cone $L(\mathcal{F}; x)$ (p. 87)</strong>
+    <code class="script-item-id">#def-13-10</code>
+  </div>
+<p>The <strong>linearization cone</strong> of (NLP) at $x \in \mathcal{F}$ is</p>
+<div class="math-block">$$L(\mathcal{F}; x) := \{s \in \mathbb{R}^n : g'_{A(x)}(x) s \le 0,\; h'(x) s = 0\}.$$</div>
+</article>
+<article id="def-13-11" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.11 — Abadie Constraint Qualification (ACQ) (p. 88)</strong>
+    <code class="script-item-id">#def-13-11</code>
+  </div>
+<p>(NLP) satisfies the <strong>Abadie Constraint Qualification (ACQ)</strong> at $x \in \mathcal{F}$ (called a <strong>regular point</strong>) if</p>
+<div class="math-block">$$T(\mathcal{F}; x) = L(\mathcal{F}; x).$$</div>
+</article>
+<article id="rem-13-12" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 13.12 — Representation Dependence of ACQ (p. 88)</strong>
+    <code class="script-item-id">#rem-13-12</code>
+  </div>
+<p>ACQ depends only on the constraints (not $f$), <strong>and</strong> depends critically on the explicit algebraic representation $(g, h)$ of $\mathcal{F}$.</p>
+</article>
+<article id="thm-13-13" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 13.13 — Linearized Primal Necessary Condition (p. 88)</strong>
+    <code class="script-item-id">#thm-13-13</code>
+  </div>
+<p>If $x^*$ is a local minimizer of (NLP) satisfying ACQ, then $\nabla f(x^*)^\top s \ge 0$ for all $s \in L(\mathcal{F}; x^*)$, i.e., $-\nabla f(x^*) \in L(\mathcal{F}; x^*)^*$.</p>
+</article>
+<article id="ex-13-22" class="card script-item">
+  <div class="script-item-head">
+    <strong>Example 13.22 — Cusp Counterexample: Failure of ACQ &amp; KKT (p. 92)</strong>
+    <code class="script-item-id">#ex-13-22</code>
+  </div>
+<p>For $\mathcal{F} = \{x \in \mathbb{R}^2 : -x_1^3 + x_2 \le 0,\; -x_2 \le 0\}$ at $x^* = (0,0)^\top$:</p>
+<div class="math-block">$$T(\mathcal{F}; 0) = \{s \in \mathbb{R}^2 : s_1 \ge 0,\; s_2 = 0\} \subsetneq \{s \in \mathbb{R}^2 : s_2 = 0\} = L(\mathcal{F}; 0).$$</div>
+<p>ACQ fails! Minimizing $f(x) = x_1$ has global minimizer $x^* = 0$ where $-\nabla f(0) = (-1, 0)^\top \notin L(\mathcal{F}; 0)^*$ — <strong>KKT fails</strong>.</p>
+</article>
+<article id="ex-13-23" class="card script-item">
+  <div class="script-item-head">
+    <strong>Example 13.23 — Equality-Constraint ACQ Failure (p. 92)</strong>
+    <code class="script-item-id">#ex-13-23</code>
+  </div>
+<p>For $\mathcal{F} = \{x \in \mathbb{R}^2 : x_2^2 = 0\}$ at $x = (0,0)^\top$: $T(\mathcal{F}; 0) = \{s_2 = 0\} \subsetneq \mathbb{R}^2 = L(\mathcal{F}; 0)$ (ACQ fails).</p>
+</article>
+<article id="rem-13-24" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 13.24 — Algebraic Reformulation Restores ACQ (p. 92)</strong>
+    <code class="script-item-id">#rem-13-24</code>
+  </div>
+<p>Rewriting $x_2^2 = 0$ as $x_2 = 0$ keeps $\mathcal{F}$ and $T(\mathcal{F}; 0)$ identical while turning $\tilde L(\mathcal{F}; 0) = \{s_2 = 0\} = T(\mathcal{F}; 0)$, restoring ACQ!</p>
+</article>
+<article id="lem-13-25" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 13.25 — Universal Inclusion $T(\mathcal{F}; x) \subseteq L(\mathcal{F}; x)$ (p. 93)</strong>
+    <code class="script-item-id">#lem-13-25</code>
+  </div>
+<p>If $g, h$ are differentiable at $x \in \mathcal{F}$, then $T(\mathcal{F}; x) \subseteq L(\mathcal{F}; x)$ <strong>always holds</strong> (<a href="#pattern-tangent-taylor">Pattern 10</a>). Hence proving ACQ reduces to showing $L(\mathcal{F}; x) \subseteq T(\mathcal{F}; x)$, and disproving ACQ means finding $s \in L(\mathcal{F}; x) \setminus T(\mathcal{F}; x)$.</p>
+</article>
+<article id="thm-13-26" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 13.26 — Affine Constraint Qualification (pp. 93–94)</strong>
+    <code class="script-item-id">#thm-13-26</code>
+  </div>
+<p>If $h$ and $g_{A(x)}$ are <strong>affine</strong>, then ACQ holds at $x \in \mathcal{F}$. <em>(Does NOT require linearly independent gradients!)</em></p>
+<div id="pattern-straight-line-cq" class="callout proof">
+<span class="callout-title">Proof Pattern 11 (4 steps) — Straight-Line CQ &amp; Slater (<code>Thm 13.26</code>, <code>Thm 13.31</code>, <code>Cor 13.34</code>)</span>
+<ol>
+<li><strong>Pick $s \in L(\mathcal{F}; x)$:</strong> Goal is $s \in T(\mathcal{F}; x)$ via $x_k = x + \frac{1}{k} s$ (for affine constraints) or $x_k = x + \frac{1}{k}(s + \alpha d)$ (for Slater/MFCQ with $\alpha \searrow 0$).</li>
+<li><strong>Check active &amp; equality constraints:</strong> By affinity ($g_i(x + t s) = g_i(x) + t \nabla g_i(x)^\top s \le 0$) or strict derivative ($\nabla g_i(x)^\top (s + \alpha d) &lt; 0$), $x_k$ stays feasible for $A(x)$ and $h$ for large $k$.</li>
+<li><strong>Check inactive constraints:</strong> For $i \in I(x)$, $g_i(x) &lt; 0$ and continuity of $g_i$ ensure $g_i(x_k) &lt; 0$ for all sufficiently large $k$.</li>
+<li><strong>Slater bridge (<code>Cor 13.34</code>):</strong> If $g_i$ is convex and $g_i(v) &lt; 0$, set $d = v - x$; then $\nabla g_i(x)^\top d \le g_i(v) - g_i(x) &lt; 0$ (<a href="#thm-4-3">Thm 4.3</a>).</li>
+</ol>
+</div>
+</article>
+<article id="rem-13-27" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 13.27 — Polyhedral Feasible Sets (p. 94)</strong>
+    <code class="script-item-id">#rem-13-27</code>
+  </div>
+<p>If all constraints are affine, ACQ holds at every $x \in \mathcal{F}$, so KKT is always necessary.</p>
+</article>
+<article id="thm-13-29" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 13.29 — Equality CQ (pp. 95–96)</strong>
+    <code class="script-item-id">#thm-13-29</code>
+  </div>
+<p>If $\mathcal{F} = \{x : h(x) = 0\}$, $h \in C^1$, and $\nabla h_1(x), \dots, \nabla h_p(x)$ are linearly independent, then ACQ holds at $x$. <em>(IFT <code>Thm 13.28</code>, <code>Lem 13.30</code>, and long proof cut.)</em></p>
+</article>
+<article id="thm-13-31" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 13.31 — Pure Inequality CQ (pp. 97–98)</strong>
+    <code class="script-item-id">#thm-13-31</code>
+  </div>
+<p>If $\mathcal{F} = \{x : g(x) \le 0\}$, $g$ differentiable at $x$, and $\exists d \in \mathbb{R}^n$ with $\nabla g_i(x)^\top d &lt; 0$ for all $i \in A(x)$, then ACQ holds at $x$.</p>
+</article>
+<article id="cor-13-32" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 13.32 — Sharpened Mixed Affine / Non-Affine CQ (p. 98)</strong>
+    <code class="script-item-id">#cor-13-32</code>
+  </div>
+<p>Only $\nabla g_i(x)^\top d \le 0$ is needed for affine active $g_i$ ($i \in A_{\mathrm{lin}}(x)$), and $\nabla g_i(x)^\top d &lt; 0$ for $i \in A(x) \setminus A_{\mathrm{lin}}(x)$, to imply ACQ.</p>
+</article>
+<article id="cor-13-33" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 13.33 — Linearized Slater Condition (p. 98)</strong>
+    <code class="script-item-id">#cor-13-33</code>
+  </div>
+<p>If $\exists d \in \mathbb{R}^n$ with $g(x) + g'(x) d &lt; 0$, then ACQ holds at $x$.</p>
+</article>
+<article id="cor-13-34" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 13.34 — Slater Condition (Convex Inequalities) (p. 98)</strong>
+    <code class="script-item-id">#cor-13-34</code>
+  </div>
+<p>If $g_i$ ($i \in A(x)$) are convex and differentiable at $x$, and $\exists v \in \mathbb{R}^n$ with $g_i(v) &lt; 0$ for all $i \in A(x)$, then ACQ holds at $x$ (<a href="#pattern-straight-line-cq">Pattern 11</a>).</p>
+</article>
+<article id="rem-13-35" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 13.35 — Global Slater Condition (p. 98)</strong>
+    <code class="script-item-id">#rem-13-35</code>
+  </div>
+<p>The stronger global condition $\exists v \in \mathbb{R}^n$ with $g(v) &lt; 0$ (13.29) is commonly called <strong>the</strong> Slater condition.</p>
+</article>
+<article id="def-13-36" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.36 — Mangasarian–Fromovitz CQ (MFCQ) (p. 99)</strong>
+    <code class="script-item-id">#def-13-36</code>
+  </div>
+<p>(NLP) satisfies <strong>MFCQ</strong> at $x \in \mathcal{F}$ if:</p>
+<ol>
+<li>$\nabla h_1(x), \dots, \nabla h_p(x)$ are linearly independent (or $h$ is affine), <strong>and</strong></li>
+<li>$\exists d \in \mathbb{R}^n$ such that $h'(x) d = 0$ and $\nabla g_i(x)^\top d &lt; 0$ for all $i \in A(x)$.</li>
+</ol>
+</article>
+<article id="thm-13-37" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 13.37 — MFCQ $\implies$ ACQ $\implies$ KKT (p. 99)</strong>
+    <code class="script-item-id">#thm-13-37</code>
+  </div>
+<p>MFCQ at $x \in \mathcal{F}$ implies ACQ at $x$. Hence at a local minimizer $x^*$ satisfying MFCQ, KKT holds (multipliers exist, though not necessarily unique).</p>
+</article>
+<article id="def-13-38" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.38 — Linear Independence CQ (LICQ) (p. 99)</strong>
+    <code class="script-item-id">#def-13-38</code>
+  </div>
+<p>(NLP) satisfies <strong>LICQ</strong> at $x \in \mathcal{F}$ if all active constraint gradients</p>
+<div class="math-block">$$\{\nabla h_1(x), \dots, \nabla h_p(x)\} \cup \{\nabla g_j(x) : j \in A(x)\}$$</div>
+<p>are <strong>linearly independent</strong> in $\mathbb{R}^n$.</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-13b" data-coverage="Drilled" data-tier="Core">
+<div id="sec-13b" class="rs-sec-header">
+  <span class="badge badge-sec">§13b</span> <h2>KKT Conditions &amp; Lagrangian Duality</h2> <span class="badge badge-core">Core</span> <span class="badge badge-drilled">Drilled (Sheet 08)</span> <a class="ref-pill topic" href="topics/kkt-conditions.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="lem-13-14" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 13.14 — Farkas' Lemma (pp. 88–89)</strong>
+    <code class="script-item-id">#lem-13-14</code>
+  </div>
+<p>For $A \in \mathbb{R}^{n \times m}$, $B \in \mathbb{R}^{n \times p}$, $b \in \mathbb{R}^n$:</p>
+<div class="math-block">$$\bigl(A^\top s \le 0,\; B^\top s = 0 \implies b^\top s \le 0\bigr) \iff \bigl(\exists u \in \mathbb{R}^m,\; v \in \mathbb{R}^p:\; u \ge 0,\; b = Au + Bv\bigr).$$</div>
+</article>
+<article id="lem-13-15" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 13.15 — Explicit Dual of the Linearization Cone (p. 89)</strong>
+    <code class="script-item-id">#lem-13-15</code>
+  </div>
+<p>By Farkas' Lemma (<a href="#lem-13-14">Lemma 13.14</a>):</p>
+<div class="math-block">$$L(\mathcal{F}; x)^* = \left\{ \sum_{i=1}^p \mu_i \nabla h_i(x) + \sum_{j \in A(x)} \lambda_j \nabla g_j(x) : \mu \in \mathbb{R}^p,\; \lambda_j \ge 0\;\forall j \in A(x) \right\}.$$</div>
+</article>
+<article id="thm-13-16" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 13.16 — Karush–Kuhn–Tucker (KKT) Conditions (pp. 89–90)</strong>
+    <code class="script-item-id">#thm-13-16</code>
+  </div>
+<p><strong>Hypotheses:</strong> $x^* \in \mathcal{F}$ is a local minimizer of (NLP) ($f, g, h$ differentiable at $x^*$) satisfying <strong>ACQ</strong> (<a href="#def-13-11">Def 13.11</a>).
+<strong>Conclusion:</strong> There exist <strong>Lagrange multipliers</strong> $\lambda^* \in \mathbb{R}^m$, $\mu^* \in \mathbb{R}^p$ such that:</p>
+<ol>
+<li><strong>Primal feasibility:</strong> $h(x^*) = 0$, $g(x^*) \le 0$.</li>
+<li><strong>Stationarity:</strong> $\nabla f(x^*) + g'(x^*)^\top \lambda^* + h'(x^*)^\top \mu^* = 0$.</li>
+<li><strong>Dual feasibility &amp; complementarity:</strong> $\lambda^* \ge 0$ and $(\lambda^*)^\top g(x^*) = 0$ (equivalently $\lambda_i^* g_i(x^*) = 0\;\forall i$, forcing $\lambda^*_{I(x^*)} = 0$).</li>
+</ol>
+</article>
+<article id="def-13-17" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.17 — Lagrange Multipliers &amp; KKT Stationary Point (p. 89)</strong>
+    <code class="script-item-id">#def-13-17</code>
+  </div>
+<p>Vectors $(\lambda^*, \mu^*)$ satisfying Theorem 13.16 are <strong>Lagrange multipliers</strong>; $x^*$ satisfying KKT (13.8) is a <strong>stationary point</strong> of (NLP).</p>
+</article>
+<article id="rem-13-18" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 13.18 — Guignard Constraint Qualification (GCQ) (p. 90)</strong>
+    <code class="script-item-id">#rem-13-18</code>
+  </div>
+<p>Theorem 13.16 only requires $T(\mathcal{F}; x^*)^* = L(\mathcal{F}; x^*)^*$ (<strong>GCQ</strong>), which is strictly weaker than ACQ.
+<strong>CQ Hierarchy:</strong> $\text{LICQ} \implies \text{MFCQ} \implies \text{ACQ} \implies \text{GCQ} \implies \text{KKT necessary at local min}$ (and $\text{Affine} \implies \text{ACQ}$ directly!).</p>
+</article>
+<article id="rem-13-19" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 13.19 — Componentwise Complementarity Notation (p. 90)</strong>
+    <code class="script-item-id">#rem-13-19</code>
+  </div>
+<p>Since $\lambda^* \ge 0$ and $g(x^*) \le 0$, $(\lambda^*)^\top g(x^*) = 0 \iff \lambda_i^* g_i(x^*) = 0\;\forall i \in \{1,\dots,m\}$, written shorthand as $0 \le \lambda^* \perp g(x^*) \le 0$.</p>
+</article>
+<article id="def-13-20" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 13.20 — Lagrangian Function (p. 91)</strong>
+    <code class="script-item-id">#def-13-20</code>
+  </div>
+<p>The <strong>Lagrangian</strong> of (NLP) is $\mathcal{L}(x, \lambda, \mu) := f(x) + \lambda^\top g(x) + \mu^\top h(x)$. KKT reads compactly: $\nabla_x \mathcal{L}(x^*, \lambda^*, \mu^*) = 0$, $\nabla_\mu \mathcal{L} = 0$, $\nabla_\lambda \mathcal{L} \le 0$, $\lambda^* \ge 0$, $(\lambda^*)^\top \nabla_\lambda \mathcal{L} = 0$.</p>
+</article>
+<article id="rem-13-21" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 13.21 — Complementarity via $\max$ (p. 91)</strong>
+    <code class="script-item-id">#rem-13-21</code>
+  </div>
+<p>$0 \ge a \perp b \le 0 \iff \max\{a, b\} = 0$. Thus complementarity becomes the nonsmooth equation $\max\{-\lambda^*, g(x^*)\} = 0$ (or $-\rho\lambda^* + \max\{0, g(x^*) + \rho\lambda^*\} = 0$, §21).</p>
+</article>
+<article id="thm-13-39" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 13.39 — LICQ $\implies$ MFCQ + Unique Multipliers (p. 100)</strong>
+    <code class="script-item-id">#thm-13-39</code>
+  </div>
+<p>If (NLP) satisfies <strong>LICQ</strong> (<a href="#def-13-38">Def 13.38</a>) at $x \in \mathcal{F}$, then MFCQ (hence ACQ) holds at $x$. If $x^*$ is a local minimizer with LICQ, Lagrange multipliers $(\lambda^*, \mu^*)$ exist and are <strong>unique</strong>.</p>
+<div id="pattern-licq-uniqueness" class="callout proof">
+<span class="callout-title">Proof Pattern 12 (3 steps) — LICQ $\implies$ MFCQ &amp; Unique Multipliers (<code>Thm 13.39</code>)</span>
+<ol>
+<li><strong>Row matrix:</strong> Stack active gradients as rows of $M := \begin{pmatrix} h'(x) \\ g'_{A(x)}(x) \end{pmatrix} \in \mathbb{R}^{(p+|A(x)|)\times n}$. By LICQ, $M$ has full row rank (so $M$ is surjective and $M^\top$ is injective).</li>
+<li><strong>MFCQ direction:</strong> Surjectivity of $M$ solves $Md = (0, -\mathbf{1})^\top$, giving $h'(x)d = 0$ and $\nabla g_i(x)^\top d = -1 &lt; 0\;\forall i \in A(x)$.</li>
+<li><strong>Uniqueness:</strong> Complementarity forces $\lambda^*_{I(x^*)} = 0$, leaving $M^\top \begin{pmatrix}\mu^* \\ \lambda^*_{A(x^*)}\end{pmatrix} = -\nabla f(x^*)$, which has a unique solution by injectivity of $M^\top$.</li>
+</ol>
+</div>
+</article>
+<article id="rem-13-40" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 13.40 — A Posteriori Verification of CQs (p. 100)</strong>
+    <code class="script-item-id">#rem-13-40</code>
+  </div>
+<p>Except for global Slater (13.29) and affine constraints, CQs depend on $x$ and can only be verified <em>a posteriori</em> at KKT candidates.</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-14" data-coverage="Upcoming" data-tier="Core">
+<div id="sec-14" class="rs-sec-header">
+  <span class="badge badge-sec">§14</span> <h2>Sufficient Optimality Conditions (Constrained)</h2> <span class="badge badge-core">Core</span> <span class="badge badge-upcoming">Upcoming (Part 2)</span> <a class="ref-pill topic" href="topics/constrained-sosc.html">Open Intuition &amp; Visual →</a>
+</div>
+<article id="thm-14-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 14.1 — KKT Sufficiency for Convex Problems (No CQ!) (p. 101)</strong>
+    <code class="script-item-id">#thm-14-1</code>
+  </div>
+<p><strong>Hypotheses:</strong> Problem (14.1) has $h(x) = Hx - a$ <strong>affine</strong>, $f$ and $g_1, \dots, g_m$ <strong>convex and differentiable</strong>, and $(x^*, \lambda^*, \mu^*)$ is a KKT triple. <em>(<strong>No ACQ/Slater/LICQ needed!</strong>)</em>
+<strong>Conclusion:</strong> $x^*$ is a <strong>global minimizer</strong> of (14.1).</p>
+<div id="pattern-convex-kkt" class="callout proof">
+<span class="callout-title">Proof Pattern 13 (4 steps) — Convex KKT Sufficiency (<code>Thm 14.1</code>)</span>
+<ol>
+<li><strong>Convexity of $g_i$:</strong> For any feasible $x \in \mathcal{F}$, $g_i(x) - g_i(x^*) \ge \nabla g_i(x^*)^\top (x - x^*)$ (<a href="#thm-4-3">Thm 4.3</a>).</li>
+<li><strong>Multiply by $\lambda_i^* \ge 0$:</strong> Use $\lambda_i^* g_i(x^*) = 0$ and $g_i(x) \le 0$ to get $\lambda_i^* \nabla g_i(x^*)^\top (x - x^*) \le \lambda_i^* g_i(x) \le 0$.</li>
+<li><strong>Affine $h$:</strong> $H(x - x^*) = h(x) - h(x^*) = 0 \implies (\mu^*)^\top h'(x^*)(x - x^*) = 0$.</li>
+<li><strong>Combine with $f$ &amp; stationarity:</strong> $f(x) - f(x^*) \ge \nabla f(x^*)^\top (x - x^*) = -\sum \lambda_i^* \nabla g_i(x^*)^\top (x - x^*) - (\mu^*)^\top h'(x^*)(x - x^*) \ge 0$.</li>
+</ol>
+</div>
+</article>
+<article id="rem-14-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 14.2 — Convexity on $\mathcal{F}$ / $C$ Suffices (p. 101)</strong>
+    <code class="script-item-id">#rem-14-2</code>
+  </div>
+<p>Theorem 14.1 remains valid if $f$ is convex only on a convex set $C \supseteq \mathcal{F}$ (not all of $\mathbb{R}^n$).</p>
+</article>
+<article id="def-14-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 14.3 — Critical Cone $\mathcal{K}(\mathcal{F}; x, \lambda)$ (p. 102)</strong>
+    <code class="script-item-id">#def-14-3</code>
+  </div>
+<p>For $x \in \mathcal{F}$ and $\lambda \ge 0$, the <strong>critical cone</strong> is</p>
+<div class="math-block">$$\mathcal{K}(\mathcal{F}; x, \lambda) := \{s \in \mathbb{R}^n : h'(x)s = 0,\; \nabla g_i(x)^\top s = 0 \text{ if } i \in A(x),\lambda_i &gt; 0,\; \nabla g_i(x)^\top s \le 0 \text{ if } i \in A(x),\lambda_i = 0\}.$$</div>
+<p>It is a closed cone satisfying $\mathcal{K}(\mathcal{F}; x, \lambda) \subseteq L(\mathcal{F}; x)$.</p>
+</article>
+<article id="lem-14-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 14.4 — Lagrangian Lower-Bound Property at KKT (pp. 102–103)</strong>
+    <code class="script-item-id">#lem-14-4</code>
+  </div>
+<p>At any KKT triple $(x^*, \lambda^*, \mu^*)$ of (NLP): $\mathcal{L}(x^*, \lambda^*, \mu^*) = f(x^*)$ and $\mathcal{L}(x, \lambda^*, \mu^*) \le f(x)$ for all $x \in \mathcal{F}$.</p>
+</article>
+<article id="thm-14-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 14.5 — Constrained SOSC &amp; Quadratic Growth (pp. 103–105)</strong>
+    <code class="script-item-id">#thm-14-5</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f, g, h \in C^2(\mathbb{R}^n)$, $(x^*, \lambda^*, \mu^*)$ is a KKT triple of (NLP), and $\exists \alpha &gt; 0$ such that</p>
+<div class="math-block">$$s^\top \nabla_{xx}^2 \mathcal{L}(x^*, \lambda^*, \mu^*) s \ge \alpha \|s\|^2 \qquad \forall s \in \mathcal{K}(\mathcal{F}; x^*, \lambda^*). \tag{14.4}$$</div>
+<p><em>(<strong>No CQ required!</strong>)</em>
+<strong>Conclusion:</strong> For every $\beta \in (0, \alpha)$, $\exists \rho &gt; 0$ such that $f(x) \ge f(x^*) + \frac{\beta}{2}\|x - x^*\|^2$ for all $x \in \mathcal{F} \cap B_\rho(x^*)$; hence $x^*$ is an <strong>isolated local minimizer</strong>. <em>(Long proof cut.)</em></p>
+<div class="callout trap">
+<span class="callout-title">Exam Traps — Constrained SOSC &amp; CQ Asymmetry</span>
+<ol>
+<li><strong>CQ asymmetry:</strong> Neither Theorem 14.1 nor Theorem 14.5 needs ANY CQ! CQs are for <em>necessity</em> (KKT/SONC), not <em>sufficiency</em>.</li>
+<li><strong>Constraint curvature matters:</strong> SOSC tests $\nabla_{xx}^2 \mathcal{L} = \nabla^2 f + \sum \lambda_i^* \nabla^2 g_i + \sum \mu_j^* \nabla^2 h_j$, <strong>not</strong> $\nabla^2 f$ alone!</li>
+<li><strong>Critical cone $\mathcal{K}$ vs. $\mathbb{R}^n$:</strong> Even if $\nabla^2 f(x^*) \prec 0$ (concave!), $\mathcal{K} = \{0\}$ (e.g., strongly active vertex) makes SOSC hold vacuously.</li>
+</ol>
+</div>
+</article>
+<article id="cor-14-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 14.6 — Equivalent Formulations of SOSC (pp. 105–106)</strong>
+    <code class="script-item-id">#cor-14-6</code>
+  </div>
+<p>At a KKT triple $(x^*, \lambda^*, \mu^*)$, coercivity (14.4) is equivalent to:</p>
+<ol>
+<li><strong>Strict positivity on $\mathcal{K} \setminus \{0\}$:</strong> $s^\top \nabla_{xx}^2 \mathcal{L}(x^*, \lambda^*, \mu^*) s &gt; 0$ for all $s \in \mathcal{K}(\mathcal{F}; x^*, \lambda^*) \setminus \{0\}$.</li>
+<li><strong>Coercivity on zero-slope linearization cone:</strong> $s^\top \nabla_{xx}^2 \mathcal{L} s \ge \alpha \|s\|^2$ for all $s \in \{s \in L(\mathcal{F}; x^*) : \nabla f(x^*)^\top s = 0\}$ (because KKT forces $\mathcal{K} = \{s \in L : \nabla f(x^*)^\top s = 0\}$!).</li>
+</ol>
+<div id="pattern-unit-sphere-compactness" class="callout proof">
+<span class="callout-title">Proof Pattern 14 (4 steps) — Unit-Sphere Compactness Equivalence (<code>Cor 14.6(1)</code>)</span>
+<ol>
+<li><strong>Negate coercivity:</strong> Suppose $s^\top A s &gt; 0$ on closed cone $\mathcal{K} \setminus \{0\}$ (here $A = \nabla_{xx}^2 \mathcal{L}$), yet $\forall k\;\exists s_k \in \mathcal{K} \setminus \{0\}$ with $s_k^\top A s_k &lt; \frac{1}{k}\|s_k\|^2$.</li>
+<li><strong>Normalize to unit sphere:</strong> Set $y_k := s_k / \|s_k\| \in \mathcal{K} \cap \mathbb{S}^{n-1}$, so $y_k^\top A y_k &lt; \frac{1}{k}$.</li>
+<li><strong>Extract limit:</strong> Since the unit sphere $\mathbb{S}^{n-1}$ is compact and $\mathcal{K}$ is closed, a subsequence satisfies $y_{k_\ell} \to \bar y \in \mathcal{K}$ with $\|\bar y\| = 1$.</li>
+<li><strong>Contradict:</strong> Passing $\ell \to \infty$ gives $\bar y^\top A \bar y \le 0$ for $\bar y \in \mathcal{K} \setminus \{0\}$, contradiction!</li>
+</ol>
+</div>
+</article>
+<article id="rem-14-7" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 14.7 — Constrained SONC (p. 106)</strong>
+    <code class="script-item-id">#rem-14-7</code>
+  </div>
+<p>Under <strong>LICQ</strong>, a local minimizer $x^*$ satisfies <strong>SONC</strong>: $s^\top \nabla_{xx}^2 \mathcal{L}(x^*, \lambda^*, \mu^*) s \ge 0$ for all $s \in \mathcal{K}(\mathcal{F}; x^*, \lambda^*)$.</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-15" data-coverage="Upcoming" data-tier="Core">
+<div id="sec-15" class="rs-sec-header">
+  <span class="badge badge-sec">§15</span> <h2>Linear-Quadratic Problems</h2> <span class="badge badge-core">Core</span> <span class="badge badge-upcoming">Upcoming (Part 2 / Midterm 2)</span> <a class="ref-pill topic" href="topics/linear-quadratic.html">Open Intuition &amp; Visual →</a>
+</div>
+<p>General QP (15.1): $\min_{x \in \mathbb{R}^n} q(x) := \frac{1}{2} x^\top Q x + q^\top x + c$ s.t. $Ax = b$, $Gx \le r$ ($Q = Q^\top \in \mathbb{R}^{n\times n}$, $A \in \mathbb{R}^{p\times n}$, $G \in \mathbb{R}^{m\times n}$).</p>
+<article id="thm-15-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 15.1 — Necessary KKT Conditions for QP (p. 107)</strong>
+    <code class="script-item-id">#thm-15-1</code>
+  </div>
+<p>Every local minimizer $x^*$ of (15.1) automatically satisfies ACQ (<a href="#thm-13-26">Thm 13.26</a>) and thus admits multipliers $(\lambda^*, \mu^*)$ solving:</p>
+<div class="math-block">$$Qx^* + q + G^\top \lambda^* + A^\top \mu^* = 0, \quad Ax^* = b, \quad Gx^* \le r, \quad \lambda^* \ge 0, \quad (Gx^* - r)^\top \lambda^* = 0. \tag{15.3}$$</div>
+<p>If LICQ holds ($\operatorname{Rg}(A; G_{A(x^*)}) = p + |A(x^*)|$, eq. 15.2), $(\lambda^*, \mu^*)$ is unique.</p>
+</article>
+<article id="thm-15-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 15.2 — Sufficient Conditions (SSCQa/SSCQb) for QP (p. 107)</strong>
+    <code class="script-item-id">#thm-15-2</code>
+  </div>
+<p>If $(x^*, \lambda^*, \mu^*)$ satisfies KKT (15.3) and $s^\top Q s &gt; 0$ for all nonzero $s \in \mathcal{K}(\mathcal{F}; x^*, \lambda^*)$ (equivalently $s^\top Q s \ge \alpha \|s\|^2$ on $\mathcal{K}$), then $x^*$ is an isolated local minimizer of (15.1) with quadratic growth.</p>
+<div class="callout note">
+<span class="callout-title">[Script note on Thm 15.2]</span>
+<p>On p. 107, the script cites "(10.1)" and "(5.4)"; these are minor numbering typos from an earlier edition and mean <strong>(15.1)</strong> (the QP) and <strong>(14.5)</strong> (or Theorem 14.5 SOSC).</p>
+</div>
+</article>
+<article id="thm-15-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 15.3 — Strictly Convex QP on $\ker(A)$: Existence, Uniqueness &amp; KKT Equivalence (p. 108)</strong>
+    <code class="script-item-id">#thm-15-3</code>
+  </div>
+<p><strong>Hypotheses:</strong> $\exists \alpha &gt; 0$ such that</p>
+<div class="math-block">$$s^\top Q s \ge \alpha \|s\|^2 \qquad \forall s \in \ker(A). \tag{15.5}$$</div>
+<p><strong>Conclusion:</strong> (15.1) is <strong>strictly convex on $\mathcal{F}$</strong>. If $\mathcal{F} \neq \emptyset$, then (15.1) has a <strong>unique global minimizer</strong>, and KKT (15.3) is both necessary and sufficient.</p>
+<div id="pattern-ker-a-coercivity" class="callout proof">
+<span class="callout-title">Proof Pattern 15 (3 steps) — $\ker(A)$-Coercivity for QPs (<code>Thm 15.3</code>)</span>
+<ol>
+<li><strong>Strict convexity on $\mathcal{F}$:</strong> For any $x \neq y \in \mathcal{F}$, $y - x \in \ker(A)$, so Taylor expansion gives $q(y) - q(x) = \nabla q(x)^\top (y - x) + \frac{1}{2}(y - x)^\top Q (y - x) &gt; \nabla q(x)^\top (y - x)$ (<a href="#thm-4-3">Thm 4.3(2)</a>).</li>
+<li><strong>Radial unboundedness on $\mathcal{F}$:</strong> Pick $x_0 \in \mathcal{F}$; since $x - x_0 \in \ker(A)$ for all $x \in \mathcal{F}$,
+<div class="math-block">$$q(x) = \tfrac{1}{2}(x - x_0)^\top Q (x - x_0) + (Qx_0 + q)^\top (x - x_0) + q(x_0) \ge \tfrac{\alpha}{2}\|x - x_0\|^2 - \|Qx_0 + q\|\|x - x_0\| + q(x_0) \to \infty.$$</div></li>
+<li><strong>Conclude:</strong> Closedness of $\mathcal{F}$ + <a href="#thm-3-12">Thm 3.12</a> gives existence; strict convexity (<a href="#thm-4-7">Thm 4.7</a>) gives uniqueness; <a href="#thm-15-1">Thm 15.1</a> + <a href="#thm-4-11">Thm 4.11</a> give KKT $\iff$ global min.</li>
+</ol>
+</div>
+<div class="callout trap">
+<span class="callout-title">Exam Trap — $Q$ Need NOT Be Positive Definite on $\mathbb{R}^n$!</span>
+<p>Even an <strong>indefinite</strong> matrix $Q$ yields a strictly convex QP with a unique global minimizer whenever $s^\top Q s &gt; 0$ on $\ker(A)$!</p>
+</div>
+</article>
+<article id="cor-15-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 15.4 — Equality-Constrained QP &amp; Saddle-Point KKT System (p. 109)</strong>
+    <code class="script-item-id">#cor-15-4</code>
+  </div>
+<p>For $\min q(x)$ s.t. $Ax = b$ (15.6):</p>
+<ol>
+<li>Any local minimizer $x^*$ admits $\mu^* \in \mathbb{R}^p$ solving the <strong>linear KKT saddle-point system</strong>:
+<div class="math-block">$$\begin{pmatrix} Q &amp; A^\top \\ A &amp; 0 \end{pmatrix} \begin{pmatrix} x^* \\ \mu^* \end{pmatrix} = \begin{pmatrix} -q \\ b \end{pmatrix}, \tag{15.7}$$</div>
+<p>with unique $\mu^*$ if $\operatorname{Rg}(A) = p$.</p></li>
+<li>Under (15.5) ($Q$ coercive on $\ker(A)$), (15.7) is sufficient, and $\mathcal{F} \neq \emptyset$ guarantees a unique global minimizer.</li>
+</ol>
+<hr />
+</article>
+</section><h2 id="chapter-5" class="rs-chapter-header">Chapter 5: Optimization Algorithms (Constrained)</h2><section class="rs-section" data-sec-id="sec-16" data-coverage="Upcoming" data-tier="Core">
+<div id="sec-16" class="rs-sec-header">
+  <span class="badge badge-sec">§16</span> <h2>Penalty Methods</h2> <span class="badge badge-core">Core</span> <span class="badge badge-upcoming">Upcoming (Part 2)</span> <a class="ref-pill topic" href="topics/penalty-methods.html">Open Intuition &amp; Visual →</a>
+</div>
+<p>Replaces $\min_{x \in \mathcal{F}} f(x)$ with unconstrained surrogates $\min_{x \in \mathbb{R}^n} P_\rho(x) := f(x) + \rho S(x)$ (16.3), where $S(x) = 0$ on $\mathcal{F}$ and $S(x) &gt; 0$ on $\mathbb{R}^n \setminus \mathcal{F}$.</p>
+<article id="ex-16-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Example 16.1 — Quadratic ($S_2$) &amp; $\ell_1$ ($S_1$) Penalty Terms (pp. 112–113)</strong>
+    <code class="script-item-id">#ex-16-1</code>
+  </div>
+<ul>
+<li><strong>Quadratic penalty ($C^1$):</strong> $S_2(x) = \frac{1}{2}(\|g(x)_+\|^2 + \|h(x)\|^2)$, where $(g_+(x))_i = \max\{0, g_i(x)\}$.</li>
+<li><strong>$\ell_1$-penalty (continuous, non-differentiable on $\partial\mathcal{F}$):</strong> $S_1(x) = \|g(x)_+\|_1 + \|h(x)\|_1$.</li>
+</ul>
+</article>
+<article id="rem-16-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 16.2 — Indicator Function View (p. 113)</strong>
+    <code class="script-item-id">#rem-16-2</code>
+  </div>
+<p>$P_\rho(x)$ approximates $f(x) + I_{\mathcal{F}}(x)$ ($0$ on $\mathcal{F}$, $+\infty$ outside).</p>
+</article>
+<article id="alg-16-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 16.3 — Penalty Algorithm (p. 113)</strong>
+    <code class="script-item-id">#alg-16-3</code>
+  </div>
+<p>Given $\rho_0 &gt; 0$: while $x_k \notin \mathcal{F}$, compute global minimizer $x_k$ of $\min_{x \in \mathbb{R}^n} P_{\rho_k}(x)$ (warm-started at $x_{k-1}$) and increase $\rho_{k+1} &gt; \rho_k$ with $\rho_k \to \infty$.</p>
+</article>
+<article id="rem-16-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 16.4 — Practical Considerations (p. 113)</strong>
+    <code class="script-item-id">#rem-16-4</code>
+  </div>
+<p>In practice, subproblems are solved to stationarity; if $x_k \in \mathcal{F}$ occurs, $x_k$ is already globally optimal for (NLP); growing $\rho_k$ trades fast feasibility against ill-conditioning.</p>
+</article>
+<article id="rem-16-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 16.5 — Smooth Penalties Never Terminate Finitely at Boundary Minima (p. 114)</strong>
+    <code class="script-item-id">#rem-16-5</code>
+  </div>
+<p>If $S$ is differentiable everywhere, $x_k \in \mathcal{F}$ minimizes $S \implies \nabla S(x_k) = 0$, so $0 = \nabla P_{\rho_k}(x_k) = \nabla f(x_k)$. Since constrained boundary solutions rarely have $\nabla f(x_k) = 0$, smooth penalties approach $\mathcal{F}$ from <strong>outside</strong> and require $\rho_k \to \infty$.</p>
+</article>
+<article id="thm-16-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 16.6 — Global Convergence of Penalty Algorithm (pp. 114–115)</strong>
+    <code class="script-item-id">#thm-16-6</code>
+  </div>
+<p><strong>Hypotheses:</strong> $\mathcal{F} \neq \emptyset$, $S$ continuous, $\rho_k \to \infty$, each $P_{\rho_k}$ solved globally.
+<strong>Conclusion:</strong> Every accumulation point $x^*$ of $\{x_k\}$ is a <strong>global minimizer</strong> of (NLP).</p>
+<div id="pattern-two-step-monotonicity" class="callout proof">
+<span class="callout-title">Proof Pattern 16 (4 steps) — Two-Step Optimality Monotonicity (<code>Thm 16.6</code>, <code>Thm 18.6</code>)</span>
+<ol>
+<li><strong>Add two optimality inequalities:</strong> Write $P_{\rho_k}(x_k) \le P_{\rho_k}(x_{k+1})$ and $P_{\rho_{k+1}}(x_{k+1}) \le P_{\rho_{k+1}}(x_k)$, add them to cancel $f(x_k) + f(x_{k+1})$, and divide by $\rho_{k+1} - \rho_k &gt; 0$ to obtain <strong>$S(x_{k+1}) \le S(x_k)$</strong> (and <strong>$f(x_k) \le f(x_{k+1})$</strong>; in Barrier <code>Thm 18.6</code>, $\tau_{k+1} &lt; \tau_k$ gives $b(x_k) \le b(x_{k+1})$ and $f(x_{k+1}) \le f(x_k)$).</li>
+<li><strong>Compare with feasible $x \in \mathcal{F}$:</strong> $f(x_k) + \rho_k S(x_k) \le f(x)$ since $S(x) = 0$.</li>
+<li><strong>Prove feasibility of cluster point $x_{k_\ell} \to x^*$:</strong> Since $f(x_{k_\ell}) \ge f(x_0)$ is bounded below and $\rho_k \to \infty$, $0 \le S(x_{k_\ell}) \le \frac{f(x) - f(x_0)}{\rho_{k_\ell}} \to 0$, so $S(x^*) = 0 \implies x^* \in \mathcal{F}$.</li>
+<li><strong>Global optimality:</strong> $f(x^*) = \lim_\ell f(x_{k_\ell}) \le \lim_\ell P_{\rho_{k_\ell}}(x_{k_\ell}) \le f(x)$ for all $x \in \mathcal{F}$.</li>
+</ol>
+</div>
+</article>
+<article id="rem-16-7" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 16.7 — Ill-Conditioning of Quadratic Penalty ($\kappa = O(\rho)$) (pp. 115–116)</strong>
+    <code class="script-item-id">#rem-16-7</code>
+  </div>
+<p>For $h(x) = Ax + b$ ($p &lt; n$), $\nabla^2 P_\rho(x) = \nabla^2 f(x) + \rho A^\top A$. Testing Rayleigh quotients (<a href="#lem-1-5">Lemma 1.5</a>) on $v_0 \in \ker(A)$ ($\lambda_{\min} \le C_0$) and $e \notin \ker(A)$ ($\lambda_{\max} \ge C_1 + \rho C_2$) gives $\kappa(\nabla^2 P_\rho) = O(\rho) \to \infty$!</p>
+</article>
+<article id="def-16-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 16.8 — Exact Penalty Function (p. 116)</strong>
+    <code class="script-item-id">#def-16-8</code>
+  </div>
+<p>$P_\rho$ is <strong>exact</strong> at local minimizer $x^*$ if $\exists \bar\rho &lt; \infty$ such that $x^*$ is a local minimizer of $\min_{x \in \mathbb{R}^n} P_\rho(x)$ for <strong>all</strong> $\rho \ge \bar\rho$.</p>
+</article>
+<article id="lem-16-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 16.9 — KKT Point Minimizes Lagrangian (Convex Case) (p. 116)</strong>
+    <code class="script-item-id">#lem-16-9</code>
+  </div>
+<p>If $(x^*, \lambda^*, \mu^*)$ is a KKT triple and $f, g_i$ are convex ($h$ affine), then $\mathcal{L}^*(x) := \mathcal{L}(x, \lambda^*, \mu^*)$ is convex and $x^*$ globally minimizes $\mathcal{L}^*$ on $\mathbb{R}^n$.</p>
+</article>
+<article id="thm-16-10" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 16.10 — Exactness of $\ell_1$-Penalty (Convex Case) (p. 117)</strong>
+    <code class="script-item-id">#thm-16-10</code>
+  </div>
+<p><strong>Hypotheses:</strong> $f, g_i \in C^1$ convex, $h$ affine, $(x^*, \lambda^*, \mu^*)$ KKT triple.
+<strong>Conclusion:</strong> $x^*$ globally minimizes $P_{1,\rho}(x) = f(x) + \rho(\|g(x)_+\|_1 + \|h(x)\|_1)$ on $\mathbb{R}^n$ for all finite</p>
+<div class="math-block">$$\rho \ge \bar\rho := \max\left\{\max_{1 \le i \le m} \lambda_i^*,\; \max_{1 \le j \le p} |\mu_j^*|\right\} = \|(\lambda^*, \mu^*)\|_\infty. \tag{16.11}$$</div>
+<div class="callout note">
+<span class="callout-title">[Script note on Thm 16.10]</span>
+<p>On p. 116, the script prints a stray $\frac{1}{2}$ before $\|h(x)\|_1$ in the definition of $P_{1,\rho}$; both <a href="#ex-16-1">Example 16.1</a> and the proof of Theorem 16.10 use $P_{1,\rho}(x) = f(x) + \rho(\|g(x)_+\|_1 + \|h(x)\|_1)$ without $\frac{1}{2}$.</p>
+</div>
+<div id="pattern-l1-saddle-chain" class="callout proof">
+<span class="callout-title">Proof Pattern 17 (3 steps) — Exact $\ell_1$-Penalty Chain &amp; Saddle-Point Regularity (<code>Thm 16.10</code>, <code>Lem 19.4</code>)</span>
+<ul>
+<li><strong>Exact $\ell_1$ chain (<code>Thm 16.10</code>):</strong> Using <a href="#lem-14-4">Lemma 14.4</a>, <a href="#lem-16-9">Lemma 16.9</a>, and $\rho \ge \bar\rho$:
+<div class="math-block">$$P_{1,\rho}(x^*) = f(x^*) = \mathcal{L}^*(x^*) \le \mathcal{L}^*(x) \le f(x) + \bar\rho(\|g(x)_+\|_1 + \|h(x)\|_1) \le P_{1,\rho}(x) \quad \forall x \in \mathbb{R}^n.$$</div></li>
+<li><strong>Saddle-point regularity (<code>Lem 19.4</code>):</strong> To show $\begin{pmatrix} Q &amp; A^\top \\ A &amp; 0 \end{pmatrix}$ is invertible when $\operatorname{Rg}(A) = m$ and $Q$ is coercive on $\ker(A)$, interpret $S \begin{pmatrix} x \\ \mu \end{pmatrix} = \begin{pmatrix} -q \\ b \end{pmatrix}$ as the KKT system of $\min_{Ax=b} \frac{1}{2}x^\top Q x + q^\top x$ — uniquely solvable for every RHS by <a href="#cor-15-4">Corollary 15.4</a>!</li>
+</ul>
+</div>
+</article>
+<article id="rem-16-11" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 16.11 — Smoothness vs. Exactness Trade-Off (p. 117)</strong>
+    <code class="script-item-id">#rem-16-11</code>
+  </div>
+<p>$P_{1,\rho}$ avoids $\rho \to \infty$ and ill-conditioning, at the price of <strong>non-differentiability</strong> on $\partial\mathcal{F}$.</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-17" data-coverage="Upcoming" data-tier="Core (compact)">
+<div id="sec-17" class="rs-sec-header">
+  <span class="badge badge-sec">§17</span> <h2>Augmented Lagrangian Algorithms</h2> <span class="badge badge-core">Core (compact)</span> <span class="badge badge-upcoming">Upcoming (Part 2)</span> <a class="ref-pill topic" href="topics/augmented-lagrangian.html">Open Intuition &amp; Visual →</a>
+</div>
+<p>For purely equality-constrained (NLP) $\min f(x)$ s.t. $h(x) = 0$, define the <strong>Augmented Lagrangian</strong> (note factor of $1$, not $1/2$, on $\rho\|h\|^2$!):</p>
+<div class="math-block">$$\mathcal{L}_A(x, \mu, \rho) := f(x) + \sum_{i=1}^p \mu_i h_i(x) + \rho \|h(x)\|^2.$$</div>
+<article id="thm-17-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 17.1 — Stationary-Point Limit of Quadratic Penalty (pp. 117–118)</strong>
+    <code class="script-item-id">#thm-17-1</code>
+  </div>
+<p>Solving $f(x) + \rho_k \|h(x)\|^2$ to $\|\nabla P_{\rho_k}(x_k)\| \le \tau_k$ with $\rho_k \to \infty, \tau_k \to 0$: infeasible cluster points are stationary for $\|h(x)\|^2$; feasible cluster points under <strong>LICQ</strong> are KKT points with $2\rho_{k_n} h_i(x_{k_n}) \to \mu_i^*$.</p>
+</article>
+<article id="alg-17-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 17.2 — Augmented Lagrangian Algorithm (p. 118)</strong>
+    <code class="script-item-id">#alg-17-2</code>
+  </div>
+<ol>
+<li>Minimize $\mathcal{L}_A(\cdot, \mu^k, \rho_k)$ up to $\|\nabla_x \mathcal{L}_A(x_k, \mu^k, \rho_k)\| \le \tau_k$.</li>
+<li><strong>Multiplier update:</strong> $\mu_i^{k+1} = \mu_i^k + 2\rho_k h_i(x_k)$ (17.1) <em>(matching $\nabla_x \mathcal{L}_A = \nabla f + \sum(\mu_i^k + 2\rho_k h_i)\nabla h_i = 0$ against KKT!)</em>.</li>
+<li>Update $\rho_{k+1} \ge \rho_k$, $\tau_{k+1} \le \tau_k$.</li>
+</ol>
+<div class="callout">
+<span class="callout-title">Why $\rho_k \not\to \infty$ (Key Exam Insight)</span>
+<p>Rearranging (17.1) gives $h_i(x_k) = \frac{1}{2\rho_k}(\mu_i^{k+1} - \mu_i^k)$. Thus feasibility $h(x_k) \to 0$ holds as $\mu^k \to \mu^*$ <strong>without</strong> driving $\rho_k \to \infty$, avoiding both smooth-penalty ill-conditioning and $\ell_1$ non-smoothness! <em>(Watch the factor of $2$ in $2\rho_k h_i(x_k)$.)</em></p>
+</div>
+</article>
+<article id="thm-17-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 17.3 — Exactness of $\mathcal{L}_A$ at $\mu^*$ for Finite $\rho$ (p. 119)</strong>
+    <code class="script-item-id">#thm-17-3</code>
+  </div>
+<p>If $x^*$ is a local minimizer satisfying <strong>LICQ</strong> + <strong>SOSC</strong> (14.4) with multiplier $\mu^*$, then $\exists \bar\rho &gt; 0$ s.t. for all $\rho \ge \bar\rho$, $x^*$ is an isolated local minimizer of $\mathcal{L}_A(\cdot, \mu^*, \rho)$.</p>
+</article>
+<article id="thm-17-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 17.4 — Local Error Bounds &amp; Linear Multiplier Convergence (p. 119)</strong>
+    <code class="script-item-id">#thm-17-4</code>
+  </div>
+<p>Under LICQ + SOSC and $\rho_k \ge \bar\rho$ with $\frac{\|\mu^k - \mu^*\|}{2\rho_k} \le \delta$: (1) unique local subproblem minimizer $x_k \in B_\varepsilon(x^*)$ satisfies $\|x_k - x^*\| \le M \frac{\|\mu^k - \mu^*\|}{2\rho_k}$; (2) $\|\mu^{k+1} - \mu^*\| \le M \frac{\|\mu^k - \mu^*\|}{2\rho_k}$; (3) $\nabla_{xx}^2 \mathcal{L}_A(x_k, \mu^k, \rho_k) \succ 0$ and $\nabla h_i(x_k)$ linearly independent.</p>
+</article>
+<article id="rem-17-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 17.5 — Practical Takeaway of Theorem 17.4 (p. 119)</strong>
+    <code class="script-item-id">#rem-17-5</code>
+  </div>
+<p>Choosing fixed $\rho_k \ge \max\{\bar\rho, M/2 + \eta\}$ yields <strong>linear convergence</strong> $\mu^k \to \mu^*$ without $\rho_k \to \infty$.</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-18" data-coverage="Upcoming" data-tier="Core">
+<div id="sec-18" class="rs-sec-header">
+  <span class="badge badge-sec">§18</span> <h2>Barrier Algorithms</h2> <span class="badge badge-core">Core</span> <span class="badge badge-upcoming">Upcoming (Part 2)</span> <a class="ref-pill topic" href="topics/barrier-methods.html">Open Intuition &amp; Visual →</a>
+</div>
+<p>For convex inequality-constrained (NLPU): $\min f(x)$ s.t. $g(x) \le 0$ ($f, g_i$ convex &amp; $C^1$, eq. 18.1). Solves open-domain barrier subproblems $(BP_\tau)$: $\min_{x \in \mathcal{F}_0} B_\tau(x) := f(x) + \tau b(x)$ with $\tau \searrow 0$ on the <strong>strict interior</strong> $\mathcal{F}_0 := \{x \in \mathbb{R}^n : g(x) &lt; 0\}$.</p>
+<article id="lem-18-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 18.1 — Strict Interior vs. Topological Interior (pp. 120–121)</strong>
+    <code class="script-item-id">#lem-18-1</code>
+  </div>
+<p>If $g_i$ are convex &amp; differentiable and $\mathcal{F}_0 \neq \emptyset$ (Slater!), then $\operatorname{int}(\mathcal{F}) = \mathcal{F}_0$ and $\overline{\mathcal{F}_0} = \mathcal{F}$.</p>
+<div class="callout trap">
+<span class="callout-title">Exam Trap — Necessity of $\mathcal{F}_0 \neq \emptyset$ (p. 121 Counterexample)</span>
+<p>$g(x) = (x+1)^2$ ($x &lt; -1$), $0$ ($x \in [-1,1]$), $(x-1)^2$ ($x &gt; 1$) is convex $C^1$ with $\mathcal{F} = [-1,1]$ and $\operatorname{int}(\mathcal{F}) = (-1,1) \neq \emptyset$, yet $\mathcal{F}_0 = \emptyset$! Barrier methods require <strong>$\mathcal{F}_0 \neq \emptyset$</strong> (cannot handle equality constraints $h(x) = 0$ directly!).</p>
+</div>
+</article>
+<article id="def-18-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 18.2 — Barrier Function &amp; Log-Barrier (p. 121)</strong>
+    <code class="script-item-id">#def-18-2</code>
+  </div>
+<p>$b : \mathcal{F}_0 \to \mathbb{R}$ satisfies $x_k \to x \in \partial\mathcal{F} \implies b(x_k) \to +\infty$. Standard form (18.5): $b(x) = \sum_{i=1}^m c(-g_i(x))$ with $c : (0,\infty) \to \mathbb{R}$ smooth, strictly convex, decreasing, $\lim_{t \searrow 0} c(t) = \infty$. Flagship: <strong>log-barrier</strong> $b(x) = -\sum_{i=1}^m \ln(-g_i(x))$.</p>
+</article>
+<article id="thm-18-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 18.3 — Existence &amp; Stationarity for $(BP_\tau)$ (pp. 121–122)</strong>
+    <code class="script-item-id">#thm-18-3</code>
+  </div>
+<p><strong>Hypotheses:</strong> Convex (18.1), standard barrier (18.5), $\mathcal{F}$ <strong>compact</strong>, $\mathcal{F}_0 \neq \emptyset$, $\tau &gt; 0$.
+<strong>Conclusion:</strong> A minimizer $x_\tau \in \mathcal{F}_0$ of $(BP_\tau)$ exists (closedness of $N_{B_\tau}(\tilde x)$ inside open $\mathcal{F}_0$ follows from barrier blow-up on $\partial\mathcal{F}$), and $x_\tau$ solves $(BP_\tau) \iff \nabla B_\tau(x_\tau) = \nabla f(x_\tau) - \tau \sum_{i=1}^m c'(-g_i(x_\tau))\nabla g_i(x_\tau) = 0$ (18.6).</p>
+</article>
+<article id="alg-18-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 18.4 — Generic Barrier Algorithm (p. 122)</strong>
+    <code class="script-item-id">#alg-18-4</code>
+  </div>
+<p>Start $\tau_0 &gt; 0$; while not optimal, solve $(BP_{\tau_k})$ for $x_k \in \mathcal{F}_0$ and decrease $0 &lt; \tau_{k+1} &lt; \tau_k$ ($\tau_k \searrow 0$).</p>
+</article>
+<article id="rem-18-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 18.5 — Stopping Criterion &amp; Ill-Conditioning (p. 123)</strong>
+    <code class="script-item-id">#rem-18-5</code>
+  </div>
+<p>Small $\tau_k$ causes $\kappa(\nabla^2 B_\tau) = O(1/\tau)$ ill-conditioning (just like penalty); log-barrier stopping criterion $|m\tau_k| \le \mathrm{TOL}$ tracks the duality/complementarity gap directly.</p>
+</article>
+<article id="thm-18-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 18.6 — Global Convergence of Barrier Algorithm (pp. 124–125)</strong>
+    <code class="script-item-id">#thm-18-6</code>
+  </div>
+<p>Under Theorem 18.3 hypotheses and $\tau_k \searrow 0$: $f(x_k) \searrow \min_{x \in \mathcal{F}} f(x)$ monotonically from above (via <a href="#pattern-two-step-monotonicity">Pattern 16</a> + $\overline{\mathcal{F}_0} = \mathcal{F}$), and every accumulation point of $\{x_k\}$ globally solves (NLPU).</p>
+<div class="callout note">
+<span class="callout-title">[Script note on Thm 18.6]</span>
+<p>In the proof on p. 124, the script prints a stray minus sign in $b(x) = \sum -c(-g_i(x))$ instead of $+c(-g_i(x))$; on p. 125, it prints $\nabla B_\tau(x) - \sum \frac{\tau}{g_i}\nabla g_i = 0$ instead of $\nabla f(x) - \sum \frac{\tau}{g_i}\nabla g_i = 0$.</p>
+</div>
+</article>
+<article id="central-path" class="card script-item">
+  <div class="script-item-head">
+    <strong>Central Path, Perturbed Complementarity &amp; Primal-Dual Fix (pp. 123–125)</strong>
+    <code class="script-item-id">#central-path</code>
+  </div>
+<p>For the <strong>log-barrier</strong>, defining $\lambda_i^\tau := -\frac{\tau}{g_i(x_\tau)} &gt; 0$ rewrites $\nabla B_\tau(x_\tau) = 0$ as the <strong>central path</strong> equations:</p>
+<div class="math-block">$$\nabla f(x_\tau) + g'(x_\tau)^\top \lambda^\tau = 0, \qquad g(x_\tau) &lt; 0, \qquad \lambda^\tau &gt; 0, \qquad (\lambda^\tau)^\top g(x_\tau) = -m\tau.$$</div>
+<p>Solving the <strong>primal-dual system</strong> $\nabla f(x) + \sum \lambda_i \nabla g_i(x) = 0$, $\lambda_i g_i(x) = -\tau$ by Newton's method avoids the $O(1/\tau)$ ill-conditioning of $\nabla^2 B_\tau$.</p>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-19" data-coverage="Upcoming" data-tier="Core (trimmed)">
+<div id="sec-19" class="rs-sec-header">
+  <span class="badge badge-sec">§19</span> <h2>SQP Algorithms</h2> <span class="badge badge-core">Core (trimmed)</span> <span class="badge badge-upcoming">Upcoming (Part 2)</span> <a class="ref-pill topic" href="topics/sqp-algorithms.html">Open Intuition &amp; Visual →</a>
+</div>
+<p>Standing assumption: $f, g, h \in C^2(\mathbb{R}^n)$. Sequential Quadratic Programming (SQP) solves (NLP) by iteratively solving the <strong>SQP quadratic subproblem</strong> (19.7):</p>
+<div class="math-block">$$\min_{s \in \mathbb{R}^n} q_k(s) := \tfrac{1}{2} s^\top H_k s + \nabla f(x_k)^\top s + f(x_k) \quad \text{s.t.} \quad g(x_k) + g'(x_k)s \le 0,\; h(x_k) + h'(x_k)s = 0. \tag{19.7}$$</div>
+<article id="alg-19-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 19.1 — Local SQP Algorithm (p. 127)</strong>
+    <code class="script-item-id">#alg-19-1</code>
+  </div>
+<p>From $(x_0, \lambda^0, \mu^0)$: while not KKT, solve (19.7) with exact Lagrangian Hessian $H_k = \nabla_{xx}^2 \mathcal{L}(x_k, \lambda^k, \mu^k)$ for local solution $s_k$ and multipliers $(\lambda^{k+1}, \mu^{k+1})$; set $x_{k+1} = x_k + s_k$.</p>
+</article>
+<article id="def-19-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 19.2 — Strict Complementarity (pp. 127–128)</strong>
+    <code class="script-item-id">#def-19-2</code>
+  </div>
+<p>KKT triple $(x^*, \lambda^*, \mu^*)$ satisfies <strong>strict complementarity</strong> if $\lambda_i^* &gt; 0$ for <strong>every</strong> active constraint $i \in A(x^*)$ (no weakly active constraint with $g_i(x^*) = 0 = \lambda_i^*$). This turns $\mathcal{K}(\mathcal{F}; x^*, \lambda^*) = \ker(h'(x^*); g'_{A(x^*)}(x^*))$ into a linear subspace.</p>
+</article>
+<article id="assump-19-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Assumption 19.3 — Standard Local SQP Regularity Assumptions (p. 128)</strong>
+    <code class="script-item-id">#assump-19-3</code>
+  </div>
+<p>KKT triple $(x^*, \lambda^*, \mu^*)$ satisfies: (1) <strong>LICQ</strong>, (2) <strong>SOSC</strong> (14.4), and (3) <strong>strict complementarity</strong> (Def 19.2).</p>
+</article>
+<article id="lem-19-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 19.4 — Regularity of Saddle-Point Matrices (p. 128)</strong>
+    <code class="script-item-id">#lem-19-4</code>
+  </div>
+<p>If $\operatorname{Rg}(A) = m$ and $Q = Q^\top$ is coercive on $\ker(A)$, then $S = \begin{pmatrix} Q &amp; A^\top \\ A &amp; 0 \end{pmatrix}$ is nonsingular (<a href="#pattern-l1-saddle-chain">Pattern 17</a>).</p>
+</article>
+<article id="thm-19-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 19.8 — Local Superlinear/Quadratic Convergence of SQP (pp. 129–132)</strong>
+    <code class="script-item-id">#thm-19-8</code>
+  </div>
+<p><strong>Hypotheses:</strong> Assumption 19.3 holds at $(x^*, \lambda^*, \mu^*)$.
+<strong>Conclusion:</strong> $\exists r &gt; 0$ s.t. for $(x_0, \lambda^0, \mu^0) \in B_r(x^*, \lambda^*, \mu^*)$, there exists a sequence of isolated local solutions $\{s_k\}$ to (19.7) with unique multipliers $(\lambda^{k+1}, \mu^{k+1})$, and $(x_k, \lambda^k, \mu^k) \to (x^*, \lambda^*, \mu^*)$ <strong>superlinearly</strong> (and <strong>quadratically</strong> if $\nabla^2 f, \nabla^2 g, \nabla^2 h$ are locally Lipschitz). <em>(Intuition: locally equivalent to Newton's method on the active-set equality KKT system! Long proof and <code>Lem 19.5, Rem 19.6, Lem 19.7, Lem 19.11, Lem 19.14</code> cut.)</em></p>
+</article>
+<article id="rem-19-9" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 19.9 — Non-Convexity of SQP Subproblems (p. 130)</strong>
+    <code class="script-item-id">#rem-19-9</code>
+  </div>
+<p>Because SOSC only holds on $\mathcal{K}$ (not $\mathbb{R}^n$), exact $\nabla_{xx}^2 \mathcal{L}$ can be indefinite outside $\mathcal{K}$, so (19.7) need not be convex or uniquely solvable globally.</p>
+</article>
+<article id="rem-19-10" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 19.10 — Locally Unique Solution in $B_r(0)$ (p. 132)</strong>
+    <code class="script-item-id">#rem-19-10</code>
+  </div>
+<p>There exists a locally unique solution $s_k$ in $B_r(0)$ matching the active-KKT Newton step.</p>
+</article>
+<article id="def-19-12" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 19.12 — Merit Function (p. 134)</strong>
+    <code class="script-item-id">#def-19-12</code>
+  </div>
+<p>$\phi : \mathbb{R}^n \to \mathbb{R}$ is a <strong>merit function</strong> for (NLP) if (1) every local min of (NLP) is a local min of $\phi$, and (2) the SQP step $s_k$ is a descent direction of $\phi$ at $x_k$. Canonical choice: exact $\ell_1$-penalty $P_{1,\rho}$.</p>
+</article>
+<article id="def-19-13" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 19.13 — Directional Derivative &amp; Generalized Descent (p. 134)</strong>
+    <code class="script-item-id">#def-19-13</code>
+  </div>
+<p>$f'(x; s) := \lim_{t \searrow 0} \frac{f(x + ts) - f(x)}{t}$; $s$ is a descent direction if $f'(x; s) &lt; 0$ (needed since $P_{1,\rho}$ is nonsmooth).</p>
+</article>
+<article id="lem-19-15" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 19.15 — SQP Step Is a Descent Direction of $P_{1,\rho}$ (pp. 135–136)</strong>
+    <code class="script-item-id">#lem-19-15</code>
+  </div>
+<p>If $(s, \lambda^s, \mu^s)$ is a KKT triple of SQP subproblem (19.7) and $\rho \ge \bar\rho := \max\{\max_i \lambda_i^s, \max_j |\mu_j^s|\}$ (19.30), then $P'_{1,\rho}(x_k; s) \le -s^\top H_k s$ ($&lt; 0$ whenever $s \neq 0$ and $H_k \succ 0$).</p>
+</article>
+<article id="alg-19-16" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 19.16 — Globalized SQP Algorithm (pp. 136–137)</strong>
+    <code class="script-item-id">#alg-19-16</code>
+  </div>
+<p>At each step: solve (19.7) (modifying $H_k$ if $s_k^\top H_k s_k \le 0$); update $\rho_k = \max\{\rho_{k-1}, \alpha + \max_{i,j}\{\lambda_i^{k+1}, |\mu_j^{k+1}|\}\}$; perform Armijo backtracking on $P_{1,\rho_k}$ using $P'_{1,\rho_k}(x_k; s_k)$; update $H_k$ (e.g. BFGS).</p>
+<div class="callout trap">
+<span class="callout-title">Exam Traps — Practical SQP Pitfalls (p. 137)</span>
+<ol>
+<li><strong>Infeasible SQP subproblem:</strong> Linearized constraints $g(x_k) + g'(x_k)s \le 0, h(x_k) + h'(x_k)s = 0$ can be <strong>empty</strong> (requires slack relaxation).</li>
+<li><strong>Maratos effect:</strong> Near curved constraints, a full step $\sigma_k = 1$ can <em>increase</em> $P_{1,\rho}$ due to 2nd-order constraint curvature, causing Armijo to reject $\sigma_k = 1$ and ruin fast local convergence!</li>
+<li><strong>BFGS for SQP:</strong> Must use the <strong>Lagrangian gradient difference</strong> $y_k = \nabla_x \mathcal{L}(x_{k+1}, \lambda^k, \mu^k) - \nabla_x \mathcal{L}(x_k, \lambda^k, \mu^k)$ with <em>fixed</em> multipliers $(\lambda^k, \mu^k)$, NOT $\nabla f(x_{k+1}) - \nabla f(x_k)$!</li>
+</ol>
+</div>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-20" data-coverage="Upcoming" data-tier="Core">
+<div id="sec-20" class="rs-sec-header">
+  <span class="badge badge-sec">§20</span> <h2>Active-Set Strategy I (Primal)</h2> <span class="badge badge-core">Core</span> <span class="badge badge-upcoming">Upcoming (Part 2)</span> <a class="ref-pill topic" href="topics/active-set-1.html">Open Intuition &amp; Visual →</a>
+</div>
+<p>Solves convex QP (Q): $\min q(x) = \frac{1}{2}x^\top Q x + q^\top x + c$ s.t. $Ax = b$, $Gx \le r$ while maintaining <strong>feasible iterates</strong> and changing <strong>at most one active index per iteration</strong>.</p>
+<article id="assump-20-1" class="card script-item">
+  <div class="script-item-head">
+    <strong>Assumption 20.1 — Standing Convex-QP Regularity (p. 138)</strong>
+    <code class="script-item-id">#assump-20-1</code>
+  </div>
+<p>$Q = Q^\top$ is coercive (PD) on $\ker(A)$, and $\operatorname{Rg}(A; G) = p + m$ (full row rank of all constraints combined). Implies $\mathcal{F} \neq \emptyset$, unique global minimizer $x^*$, and unique multipliers $(\lambda^*, \mu^*)$.</p>
+</article>
+<article id="prop-20-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Proposition 20.2 — Known Optimal Active Set $\implies$ Single Saddle-Point Solve (pp. 138–139)</strong>
+    <code class="script-item-id">#prop-20-2</code>
+  </div>
+<p>With $A^* = A(x^*)$, $(x^*, \lambda_{A^*}^*, \mu^*)$ is the unique solution of the equality KKT system:</p>
+<div class="math-block">$$\begin{pmatrix} Q &amp; G_{A^*}^\top &amp; A^\top \\ G_{A^*} &amp; 0 &amp; 0 \\ A &amp; 0 &amp; 0 \end{pmatrix} \begin{pmatrix} x \\ \lambda_{A^*} \\ \mu \end{pmatrix} = \begin{pmatrix} -q \\ r_{A^*} \\ b \end{pmatrix}. \tag{20.4}$$</div>
+</article>
+<article id="alg-20-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 20.3 — Primal Active-Set Algorithm (Strategy I) (pp. 140–141)</strong>
+    <code class="script-item-id">#alg-20-3</code>
+  </div>
+<p>Start <strong>feasible</strong> $x_0 \in \mathcal{F}$, $A_0 = A(x_0)$. In iteration $k$:</p>
+<ol>
+<li>Set $I_k = \{1,\dots,m\} \setminus A_k$ and solve equality QP $(Q_k)$ ($\min q(x)$ s.t. $Ax = b, G_{A_k} x = r_{A_k}$) for $(\bar x_k, \nu^{k+1}, \mu^{k+1})$; set $\lambda^{k+1}_{A_k} = \nu^{k+1}$, $\lambda^{k+1}_{I_k} = 0$.</li>
+<li><strong>Case 1 ($\bar x_k \in \mathcal{F}$ and $\lambda^{k+1} \ge 0$):</strong> Stop — optimal!</li>
+<li><strong>Case 2 (Inactivation: $\bar x_k \in \mathcal{F}$ and $\lambda^{k+1} \not\ge 0$):</strong> Pick $\ell \in A_k$ with $\lambda_\ell^{k+1} &lt; 0$ (most negative), set $x_{k+1} = \bar x_k$ and $A_{k+1} = A_k \setminus \{\ell\}$.</li>
+<li><strong>Case 3 (Activation: $\bar x_k \notin \mathcal{F}$):</strong> Move to the first blocking constraint $j \in I_k$:
+<div class="math-block">$$\sigma_k = \min\left\{ \frac{r_i - g_i^\top x_k}{g_i^\top (\bar x_k - x_k)} : i \in I_k,\; g_i^\top \bar x_k &gt; r_i \right\}, \qquad x_{k+1} = x_k + \sigma_k(\bar x_k - x_k), \qquad A_{k+1} = A_k \cup \{j\}. \tag{20.6}$$</div></li>
+</ol>
+<div class="callout note">
+<span class="callout-title">[Script note on Alg 20.3]</span>
+<p>In step 10 of Algorithm 20.3 (p. 140), the script prints $\lambda_\ell^k &lt; 0$; this is a typo for <strong>$\lambda_\ell^{k+1} &lt; 0$</strong> (the newly computed multiplier from step 4).</p>
+</div>
+</article>
+<article id="rem-20-4" class="card script-item">
+  <div class="script-item-head">
+    <strong>Remark 20.4 — Termination &amp; First-Step Shortcut (p. 141)</strong>
+    <code class="script-item-id">#rem-20-4</code>
+  </div>
+<p>In iteration $k = 0$, if $x_0$ already solves $(Q_0)$, $\bar x_0 = x_0$ and only the multipliers need to be computed.</p>
+</article>
+<article id="lem-20-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 20.5 — Feasibility &amp; Working-Set Invariant (p. 141)</strong>
+    <code class="script-item-id">#lem-20-5</code>
+  </div>
+<p>For all $k \ge 0$: $x_k \in \mathcal{F}$ and $A_k \subseteq A(x_k)$. <em>(Note: $A_k$ can be a strict subset of $A(x_k)$, causing $\sigma_k = 0$ blocking steps at degenerate points!)</em></p>
+</article>
+<article id="lem-20-6" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 20.6 — Monotone Strict Objective Decrease (p. 141)</strong>
+    <code class="script-item-id">#lem-20-6</code>
+  </div>
+<p>$q(x_{k+1}) \le q(x_k)$ for all $k$, with strict decrease $q(x_{k+1}) &lt; q(x_k)$ whenever $x_{k+1} \neq x_k$.</p>
+</article>
+<article id="lem-20-7" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 20.7 — Stagnation Lemma (pp. 141–142)</strong>
+    <code class="script-item-id">#lem-20-7</code>
+  </div>
+<p>If Algorithm 20.3 generates infinitely many iterates, then $\exists N \in \mathbb{N}$ such that $x_k = x_N$ for all $k \ge N$ (by pigeonhole over the $2^m$ subsets $A_k$ and strict descent of Lemma 20.6).</p>
+</article>
+<article id="lem-20-8" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 20.8 — Two Consecutive Inactivations Strictly Move $x_k$ (p. 142)</strong>
+    <code class="script-item-id">#lem-20-8</code>
+  </div>
+<p>If steps $k$ and $k+1$ are both inactivation steps, then $x_{k+2} \neq x_{k+1}$. Hence once frozen ($x_k = x_N$), inactivation alternates with zero-step ($\sigma_k = 0$) activation (<strong>cycling</strong> at degenerate points; prevented by anti-cycling rules). Direct solvers exploit <strong>incremental LU updates</strong> since $A_k$ changes by one row at a time.</p>
+<div id="pattern-neg-mult-semismooth" class="callout proof">
+<span class="callout-title">Proof Pattern 18 (3–5 steps) — Negative-Multiplier Descent &amp; Semismooth Newton (<code>Lem 20.8</code>, <code>Thm 21.10</code>)</span>
+<ul>
+<li><strong>Negative-multiplier descent (<code>Lem 20.8</code>):</strong> Using $\operatorname{Rg}(A; G) = p + m$, pick $d$ with $Ad = 0$, $G_{A_k \setminus \{\ell\}} d = 0$, and $g_\ell^\top d = -1$ (moving strictly inside constraint $\ell$). Dotting with KKT stationarity gives $\nabla q(x_{k+1})^\top d = -\lambda_\ell^{k+1} g_\ell^\top d = \lambda_\ell^{k+1} &lt; 0$, so $x_{k+1} + \varepsilon d$ is feasible for $(Q_{k+1})$ with strictly smaller $q$.</li>
+<li><strong>Semismooth Newton in 5 lines (<code>Thm 21.10</code>):</strong> Shrink $U_1(x^*)$ so $\|F(x) - F(x^*) - J(x - x^*)\| \le \frac{1}{2M}\|x - x^*\|$; then $\|x_{k+1} - x^*\| = \|J_k^{-1}(J_k(x_k - x^*) - F(x_k) + F(x^*))\| \le M \cdot \frac{1}{2M}\|x_k - x^*\| = \frac{1}{2}\|x_k - x^*\|$ (linear invariance), and dividing by $\|x_k - x^*\|$ sends the ratio to $0$ by semismoothness (21.8)!</li>
+</ul>
+</div>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="sec-21" data-coverage="Upcoming" data-tier="Compressed">
+<div id="sec-21" class="rs-sec-header">
+  <span class="badge badge-sec">§21</span> <h2>Active-Set Strategy II (PDAS &amp; Semismooth Newton)</h2> <span class="badge badge-compressed">Compressed</span> <span class="badge badge-upcoming">Upcoming (Part 2)</span> <a class="ref-pill topic" href="topics/active-set-2-pdas.html">Open Intuition &amp; Visual →</a>
+</div>
+<div class="callout">
+<span class="callout-title">Compressed Section Takeaway (pp. 143–156)</span>
+<p><strong>What it does:</strong> Solves convex QP (Q) under Assumption 20.1 without requiring a feasible start $x_0$, flipping <strong>arbitrarily many</strong> active indices per step via the <strong>primal-dual rule</strong> $A_{k+1} = \{i : (Gx_{k+1})_i + \rho \lambda_i^{k+1} &gt; r_i\}$ ($\rho &gt; 0$).
+<strong>Key insight:</strong> <a href="#alg-21-2">Algorithm 21.2</a> is <strong>algebraically identical</strong> to the <strong>semismooth Newton method</strong> applied to the $\max$-KKT system $F(x, \lambda, \mu) = 0$ (<a href="#cor-21-14">Corollary 21.14</a>), yielding <strong>local superlinear convergence</strong> (usually only a handful of large linear solves). <em>(<code>Lem 21.8, 21.11, 21.12</code> and <code>Rem 21.17–21.18</code> cut.)</em></p>
+</div>
+<article id="alg-21-2" class="card script-item">
+  <div class="script-item-head">
+    <strong>Algorithm 21.2 — Primal-Dual Active-Set Algorithm (PDAS / Strategy II) (p. 144)</strong>
+    <code class="script-item-id">#alg-21-2</code>
+  </div>
+<p>Pick any $A_0 \subset \{1,\dots,m\}$ ($\rho &gt; 0$). Repeat: solve the saddle-point system (20.4) on $A_k$ for $(x_{k+1}, \lambda^{k+1}_{A_k}, \mu^{k+1})$, set $\lambda^{k+1}_{I_k} = 0$, and update $A_{k+1} = \{i : (Gx_{k+1})_i + \rho\lambda_i^{k+1} &gt; r_i\}$ (21.4); stop when $A_{k-1} = A_k$.</p>
+<div class="callout note">
+<span class="callout-title">[Script note on Alg 21.2]</span>
+<p>On p. 144, the sentence introducing Algorithm 21.2 prints "the same as in Algorithm 17.2"; it means <strong>Algorithm 20.3</strong> (Active-Set Strategy I).</p>
+</div>
+</article>
+<article id="lem-21-3" class="card script-item">
+  <div class="script-item-head">
+    <strong>Lemma 21.3 — Exact Termination Criterion (p. 145)</strong>
+    <code class="script-item-id">#lem-21-3</code>
+  </div>
+<p>If $A_{k-1} = A_k$ in Algorithm 21.2, then $(x_k, \lambda^k, \mu^k)$ is a KKT triple (the unique global solution under Assumption 20.1). <em>(Intermediate iterates $x_k$ are generally <strong>infeasible</strong> until termination!)</em></p>
+</article>
+<article id="def-21-5" class="card script-item">
+  <div class="script-item-head">
+    <strong>Definition 21.5 — Semi-Smoothness &amp; Newton-Derivative $\partial F$ (p. 146)</strong>
+    <code class="script-item-id">#def-21-5</code>
+  </div>
+<p>$F : \mathbb{R}^n \to \mathbb{R}^m$ is <strong>semi-smooth</strong> at $x$ iff $\exists r &gt; 0$ and $\partial F : B_r(x) \to 2^{\mathbb{R}^{m\times n}}$ ($\partial F(\xi) \neq \emptyset$) s.t.</p>
+<div class="math-block">$$\lim_{h \to 0} \sup_{J \in \partial F(x+h)} \frac{\|F(x+h) - F(x) - Jh\|}{\|h\|} = 0. \tag{21.8}$$</div>
+<p><strong>Exam Trap:</strong> $J \in \partial F(x+h)$ is evaluated at the <strong>perturbed point $x+h$</strong>, not at $x$!</p>
+</article>
+<article id="thm-21-10" class="card script-item">
+  <div class="script-item-head">
+    <strong>Theorem 21.10 — Local Superlinear Convergence of Semismooth Newton (p. 148)</strong>
+    <code class="script-item-id">#thm-21-10</code>
+  </div>
+<p>If $F(x^*) = 0$, $F$ is semi-smooth at $x^*$, and $\exists U_0(x^*), M &gt; 0$ s.t. every $J \in \partial F(x)$ ($x \in U_0$) is invertible with $\|J^{-1}\| \le M$, then $x_{k+1} = x_k - J_k^{-1} F(x_k)$ converges <strong>superlinearly</strong> to $x^*$ for $x_0$ near $x^*$ (<a href="#pattern-neg-mult-semismooth">Pattern 18</a>).</p>
+</article>
+<article id="cor-21-14" class="card script-item">
+  <div class="script-item-head">
+    <strong>Corollary 21.14 — Local Superlinear Convergence of PDAS (pp. 152–153)</strong>
+    <code class="script-item-id">#cor-21-14</code>
+  </div>
+<p>Under Assumption 20.1, semismooth Newton on $F = (Qx + q + G^\top \lambda + A^\top \mu,\; -\rho\lambda + \max\{0, Gx + \rho\lambda - r\},\; Ax - b) = 0$ with $\{0,1\}$-restricted $\partial \max$ converges locally <strong>superlinearly</strong>; setting $\varphi_i = 0$ on ties makes it identical to Algorithm 21.2.</p>
+<table class="clean"><thead><tr><th>Feature</th><th>Strategy I (<a href="#alg-20-3">§20 Alg 20.3</a>)</th><th>Strategy II / PDAS (<a href="#alg-21-2">§21 Alg 21.2</a>)</th></tr></thead><tbody><tr><td>Starting point</td><td>Requires feasible $x_0 \in \mathcal{F}$</td><td>Any initial index set $A_0$</td></tr><tr><td>Iterates</td><td>Always feasible; $q(x_{k+1}) \le q(x_k)$</td><td>Generally infeasible until $A_{k-1} = A_k$</td></tr><tr><td>Active-set change</td><td>At most 1 index per iteration</td><td>Arbitrarily many indices per iteration</td></tr><tr><td>Linear algebra / Convergence</td><td>Cheap incremental LU; finite barring degeneracy</td><td>Few iterations; locally superlinear (semismooth Newton); can cycle ($A_{k+2}=A_k$)</td></tr></tbody></table>
+<hr />
+</article>
+</section><section class="rs-section" data-sec-id="proof-patterns-index" data-coverage="ALL" data-tier="Core">
+<div id="proof-patterns-index" class="rs-sec-header">
+  <span class="badge badge-sec">Patterns</span> <h2>Master Index: 18 Recurring Proof Techniques</h2> <span class="badge badge-core">Core</span> <a class="ref-pill topic" href="index.html">Open Intuition &amp; Visual →</a>
+</div>
+<div class="callout">
+<span class="callout-title">Closed-Book Exam Proof Playbook</span>
+<p>Every 2–5 step <strong>Recurring Proof Technique</strong> below is linked both to its inline <code>[PROOF]</code> box and to the canonical theorem(s) it proves.</p>
+</div>
+<table class="clean"><thead><tr><th>#</th><th>Pattern Link</th><th>Section &amp; Theorems</th><th>Core Idea (2–5 Steps)</th></tr></thead><tbody><tr><td>1</td><td><a href="#pattern-spectral-rayleigh">Spectral &amp; Rayleigh Bounds</a></td><td>§1 (<a href="#lem-1-3">Lem 1.3</a>, <a href="#lem-1-4">1.4</a>, <a href="#lem-1-5">1.5</a>)</td><td>Diagonalize $A = Q^\top D Q$, substitute $y = Qx$, sandwich $\sum \lambda_i y_i^2$.</td></tr><tr><td>2</td><td><a href="#pattern-radial-existence">Radial Unboundedness $\Rightarrow$ Existence</a></td><td>§3 (<a href="#thm-3-9">Thm 3.9</a>, <a href="#thm-3-12">Thm 3.12</a>)</td><td>Pick $x_0 \in F$; show $N_f(x_0)$ is bounded (coercivity) &amp; closed (l.s.c. + closed $F$).</td></tr><tr><td>3</td><td><a href="#pattern-convex-vi">Convexity &amp; (VI) $\Rightarrow$ Global Min</a></td><td>§4 (<a href="#thm-4-3">Thm 4.3</a>, <a href="#thm-4-8">4.8</a>, <a href="#thm-4-11">4.11</a>)</td><td>Perturb $x^* + t(x - x^*)$ for (VI); chain $f(x) - f(x^*) \ge \nabla f(x^*)^\top(x - x^*) \ge 0$.</td></tr><tr><td>4</td><td><a href="#pattern-sonc-sosc-mvt">2nd-Order MVT for SONC &amp; Quadratic Growth</a></td><td>§5 (<a href="#prop-5-4">Prop 5.4</a>, <a href="#cor-5-7">Cor 5.7</a>)</td><td>Expand $f(x^* + ts) - f(x^*)$, cancel $\nabla f(x^*) = 0$, divide by $t^2/2$, send $t \searrow 0$.</td></tr><tr><td>5</td><td><a href="#pattern-spd-uniform-angle">SPD Uniform Angle Verification</a></td><td>§6 (<a href="#ex-6-10">Ex 6.10</a>)</td><td>Bound $-\nabla f^\top s = s^\top B s \ge \underline{\lambda}\|s\|^2$ and $\|\nabla f\| \le \overline{\lambda}\|s\|$ to get $c_0 = \underline{\lambda}/\overline{\lambda}$.</td></tr><tr><td>6</td><td><a href="#pattern-monotone-cauchy">Monotone-Cauchy Stationarity Chain</a></td><td>§6 (<a href="#thm-6-13">Thm 6.13</a>)</td><td>Monotone $f(x_k) \searrow f(x^*) \implies \Delta f_k \to 0 \implies \frac{\nabla f^\top s}{\|s\|} \to 0 \implies \nabla f(x^*) = 0$.</td></tr><tr><td>7</td><td><a href="#pattern-armijo-unit-step">Armijo Finite Termination &amp; $\gamma &lt; 1/2$</a></td><td>§7–§8 (<a href="#lem-7-3">Lem 7.3</a>, <a href="#thm-8-15">Thm 8.15</a>)</td><td>Difference quotient $&gt; -\gamma\nabla f^\top s$; 2nd-order MVT isolates $(\frac{1}{2} - \gamma) s^\top \nabla^2 f s &gt; 0$.</td></tr><tr><td>8</td><td><a href="#pattern-powell-wolfe-bfgs">Powell–Wolfe $\implies y_k^\top d_k &gt; 0$</a></td><td>§9 (<a href="#lem-9-10">Lem 9.10</a>, <a href="#lem-9-13">Lem 9.13</a>)</td><td>Curvature cond. gives $y_k^\top d_k \ge \sigma_k(\theta - 1)\nabla f(x_k)^\top s_k &gt; 0$ ($\theta &lt; 1$).</td></tr><tr><td>9</td><td><a href="#pattern-aux-qtilde">Auxiliary $\tilde q$ &amp; Cauchy Decrease</a> / <a href="#pattern-cauchy-decrease">Cauchy</a></td><td>§11 (<a href="#tr-subproblem">TR Opt.</a>, <a href="#lem-11-4">Lem 11.4</a>, <a href="#lem-11-16">11.16</a>)</td><td>Add $\frac{\lambda}{2}\|s\|^2$ to convexify $q$ + complementarity; test anti-gradient multiples for $\mu=1$.</td></tr><tr><td>10</td><td><a href="#pattern-tangent-taylor">Tangent-Sequence Taylor Limit</a></td><td>§13a (<a href="#thm-13-4">Thm 13.4</a>, <a href="#lem-13-25">Lem 13.25</a>)</td><td>Expand $f(x_k) - f(x)$ along $x_k \to x$, divide by $t_k \searrow 0$, send $k \to \infty$.</td></tr><tr><td>11</td><td><a href="#pattern-straight-line-cq">Straight-Line CQ &amp; Slater</a></td><td>§13a (<a href="#thm-13-26">Thm 13.26</a>, <a href="#cor-13-34">Cor 13.34</a>)</td><td>Test $x_k = x + \frac{1}{k} s$ (or $s + \alpha d$) on active/affine vs. continuous inactive constraints.</td></tr><tr><td>12</td><td><a href="#pattern-licq-uniqueness">LICQ $\implies$ MFCQ &amp; Unique Multipliers</a></td><td>§13b (<a href="#thm-13-39">Thm 13.39</a>)</td><td>Full row rank of active Jacobian $M$ gives surjectivity ($Md = (0, -\mathbf{1})$) &amp; $M^\top$ injectivity.</td></tr><tr><td>13</td><td><a href="#pattern-convex-kkt">4-Line Convex KKT Sufficiency</a></td><td>§14 (<a href="#thm-14-1">Thm 14.1</a>)</td><td>Combine convex $g_i$ inequality, $\lambda_i^* \ge 0$, complementarity, affine $h$, and KKT stationarity.</td></tr><tr><td>14</td><td><a href="#pattern-unit-sphere-compactness">Unit-Sphere Compactness Equivalence</a></td><td>§14 (<a href="#cor-14-6">Cor 14.6</a>)</td><td>Negate coercivity, normalize $y_k = s_k/\|s_k\| \in \mathbb{S}^{n-1}$, pass limit in closed cone $\mathcal{K}$.</td></tr><tr><td>15</td><td><a href="#pattern-ker-a-coercivity">$\ker(A)$-Coercivity for QPs</a></td><td>§15 (<a href="#thm-15-3">Thm 15.3</a>, <a href="#cor-15-4">Cor 15.4</a>)</td><td>Use $x - x_0 \in \ker(A)$ to prove both strict convexity on $\mathcal{F}$ and radial unboundedness.</td></tr><tr><td>16</td><td><a href="#pattern-two-step-monotonicity">Two-Step Optimality Monotonicity</a></td><td>§16 &amp; §18 (<a href="#thm-16-6">Thm 16.6</a>, <a href="#thm-18-6">Thm 18.6</a>)</td><td>Add $P_{\rho_k}(x_k) \le P_{\rho_k}(x_{k+1})$ and $P_{\rho_{k+1}}(x_{k+1}) \le P_{\rho_{k+1}}(x_k)$ to cancel $f$.</td></tr><tr><td>17</td><td><a href="#pattern-l1-saddle-chain">Exact $\ell_1$ Chain &amp; Saddle-Point Regularity</a></td><td>§16 &amp; §19 (<a href="#thm-16-10">Thm 16.10</a>, <a href="#lem-19-4">Lem 19.4</a>)</td><td>Chain $P_{1,\rho}(x^*) = \mathcal{L}^*(x^*) \le \mathcal{L}^*(x) \le P_{1,\rho}(x)$; solve $Sz=b$ as a convex QP.</td></tr><tr><td>18</td><td><a href="#pattern-neg-mult-semismooth">Negative-Multiplier Descent &amp; Semismooth Newton</a></td><td>§20–§21 (<a href="#lem-20-8">Lem 20.8</a>, <a href="#thm-21-10">Thm 21.10</a>)</td><td>Pick $d$ off $\ell$ to get $\nabla q^\top d = \lambda_\ell &lt; 0$; bound $\|x_{k+1}-x^*\| \le M\|J_k\Delta x - \Delta F\| \le \frac{1}{2}\|x_k-x^*\|$.</td></tr></tbody></table>
+</section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var sidebar = document.getElementById('rs-sidebar');
+      var layout = document.getElementById('rs-layout');
+      var toggleBtn = document.getElementById('rs-toggle-btn');
+      var filterBtns = document.querySelectorAll('#rs-coverage-filters .filter-btn');
+      var sections = document.querySelectorAll('.rs-section');
+      var tocLinks = document.querySelectorAll('.rs-toc-link');
+
+      if (toggleBtn && sidebar && layout) {
+        toggleBtn.addEventListener('click', function () {
+          var collapsed = sidebar.classList.toggle('collapsed');
+          layout.classList.toggle('sidebar-collapsed', collapsed);
+          toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          toggleBtn.textContent = collapsed ? '▶' : '◀';
+        });
+      }
+
+      function applyCoverageFilter(cov) {
+        sections.forEach(function (sec) {
+          var secCov = sec.getAttribute('data-coverage') || 'ALL';
+          var visible = cov === 'ALL' || secCov === 'ALL' || secCov === cov;
+          sec.classList.toggle('is-hidden', !visible);
+        });
+        tocLinks.forEach(function (lnk) {
+          var lnkCov = lnk.getAttribute('data-coverage') || 'ALL';
+          var match = cov === 'ALL' || lnkCov === 'ALL' || lnkCov === cov;
+          lnk.classList.toggle('is-dimmed', !match);
+        });
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          filterBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          applyCoverageFilter(btn.getAttribute('data-cov') || 'ALL');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§10 Conjugate Gradient — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Section 1: Context Bar & Title -->
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§10</span>
+        <span class="badge badge-compressed">Compressed</span>
+        <span class="badge badge-skipped">Skipped in Part 1</span>
+        <span class="badge" style="background:#f0fdfa;color:#0f766e;">Cluster 3 · Alternative Unconstrained</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Conjugate Gradient (CG) Algorithms</h1>
+
+    <!-- Section 2: Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p><strong>Compressed Overview:</strong> §10 was skipped in Part 1 exercise drills, so focus on the core mechanism and speed bound rather than long induction proofs. Steepest Descent zigzags on ill-conditioned quadratics $\min_{x\in\mathbb{R}^n} \frac{1}{2}x^\top A x + b^\top x + c$ ($A$ SPD) because consecutive directions are orthogonal ($s_{k+1}^\top s_k = 0$) rather than decoupled in the $A$-inner product.</p>
+      <p style="margin-bottom:0;"><strong>Linear CG</strong> (Alg. 10.3) builds mutually <strong>$A$-conjugate</strong> search directions $s_i^\top A s_j = 0$ ($i \neq j$) using only $O(n)$ vectors and one matrix-vector product $As_k$ per iteration. Because $n$ nonzero $A$-conjugate vectors are linearly independent, CG finds the exact solution $x^* = -A^{-1}b$ in <strong>at most $n$ steps</strong> in exact arithmetic (Thm. 10.5), and acts as a preconditioned/truncated subproblem solver inside large-scale Trust-Region methods (Steihaug-CG, §11).</p>
+    </section>
+
+    <!-- Section 3: Cross-Link to Interactive Visualizer -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Visual Intuition: 2-Step CG vs. Steepest Descent &amp; Newton</h2>
+      <div class="callout">
+        <span class="callout-title">Compressed Topic — Interactive 2D Visualizer Lives in §8</span>
+        <p style="margin:4px 0 10px;">Open the interactive 2D quadratic contour widget in <strong>§8 Gradient &amp; Newton</strong> and select <strong>2-Step CG (§10)</strong> while dragging the condition number $\kappa \in [1, 20]$. You will see Step 0 match Steepest Descent, and Step 1 bend via $\beta_0 = \|g_1\|^2 / \|g_0\|^2$ into the $A$-conjugate direction $s_1$ ($s_1^\top A s_0 = 0$), landing directly on $x^*$ in 2 steps.</p>
+        <a class="ref-pill" href="gradient-newton.html#visual">Open Interactive 2-Step CG Visualizer (§8 #visual) →</a>
+      </div>
+      <table class="clean">
+        <thead>
+          <tr><th>Property</th><th>Steepest Descent (§8)</th><th>Linear CG (§10, SPD $A$)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Direction coupling</strong></td>
+            <td>$s_{k+1}^\top s_k = 0$ (Euclidean orthogonal)</td>
+            <td>$s_i^\top A s_j = 0$ ($A$-conjugate, $i \neq j$)</td>
+          </tr>
+          <tr>
+            <td><strong>Convergence rate</strong></td>
+            <td>$\left(\frac{\kappa - 1}{\kappa + 1}\right)^k$</td>
+            <td>$2\sqrt{\kappa}\left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^k$ and $\le n$ exact steps</td>
+          </tr>
+          <tr>
+            <td><strong>Memory per step</strong></td>
+            <td>$O(n)$</td>
+            <td>$O(n)$ (matrix-free $As_k$ only)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Core Results Map -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map (Compressed Exam Essentials)</h2>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Linear CG Algorithm</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 10.3</span></td>
+            <td>With $g_k = Ax_k + b$: $\sigma_k = \frac{\|g_k\|^2}{s_k^\top A s_k}$, $x_{k+1} = x_k + \sigma_k s_k$, $g_{k+1} = g_k + \sigma_k A s_k$, $\beta_k = \frac{\|g_{k+1}\|^2}{\|g_k\|^2}$, $s_{k+1} = -g_{k+1} + \beta_k s_k$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#alg-10-3" target="_blank" rel="noopener">↗ Alg 10.3</a></td>
+          </tr>
+          <tr>
+            <td><strong>Finite Termination &amp; $\sqrt{\kappa}$ Bound</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 10.5 &amp; §10 Overview</span></td>
+            <td>For SPD $A \in \mathbb{R}^{n\times n}$, Alg. 10.3 terminates at $x^* = -A^{-1}b$ in $\le n$ steps in exact arithmetic, with iterative error bound $\propto \left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k$.</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#thm-10-5" target="_blank" rel="noopener">↗ Thm 10.5</a>
+              <a class="ref-pill" href="../reduced-script.html#sec-10" target="_blank" rel="noopener">↗ §10 Overview</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Nonlinear CG: FR vs. PR</strong><br/><span style="font-size:12px;color:var(--ink-muted);">§10 Compressed Takeaway</span></td>
+            <td><strong>Fletcher–Reeves</strong> ($\beta_k^{\mathrm{FR}} = \frac{\|g_{k+1}\|^2}{\|g_k\|^2}$) has stronger global convergence theory; <strong>Polak–Ribière</strong> ($\beta_k^{\mathrm{PR}} = \frac{(g_{k+1}-g_k)^\top g_{k+1}}{\|g_k\|^2}$) performs better in practice (both coincide on quadratics since $g_{k+1}^\top g_k = 0$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#sec-10" target="_blank" rel="noopener">↗ §10 Overview</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 5: Common Exam Traps -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Linear CG Requires SPD $A$ (Indefinite $A$ Breaks $s_k^\top A s_k &gt; 0$)</span>
+        If $A$ is indefinite or singular, the denominator $s_k^\top A s_k$ in $\sigma_k = \frac{\|g_k\|^2}{s_k^\top A s_k}$ can hit zero or turn negative (yielding ascent!). Inside Trust-Region Steihaug-CG (§11), encountering $s_k^\top H_k s_k \le 0$ triggers an immediate move to the trust-region boundary $\|s\| = \Delta_k$.
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Finite Termination ($\le n$ Steps) Is Exact-Arithmetic Only</span>
+        In floating-point arithmetic, rounding destroys $A$-conjugacy over many steps, so CG acts as an iterative solver governed by the Chebyshev rate $\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}$, and nonlinear CG typically restarts every $n$ steps.
+      </div>
+    </section>
+
+    <!-- Section 6: Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="foundations-linalg.html">← Spectral Tools (§1–§2)</a>
+        <a class="ref-pill topic" href="gradient-newton.html">↔ Gradient &amp; Newton (§8)</a>
+        <a class="ref-pill topic" href="trust-region.html">→ Trust-Region / Steihaug-CG (§11)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-conjugate-gradient">Practice §10 Problem (2D Linear CG Hand Trace) →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="quasi-newton-bfgs.html">← Prev: §9 Quasi-Newton &amp; BFGS</a>
+      <a class="ref-pill topic" href="trust-region.html">Next: §11 Trust-Region &amp; Dogleg →</a>
+    </div>
+  </main>
+</body>
+</html>

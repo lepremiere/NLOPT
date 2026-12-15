@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§14 Constrained Sufficiency &amp; Critical Cone — Nonlinear Optimization</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§14</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-upcoming">Upcoming (Part 2)</span>
+        <span class="badge" style="background:#f5f3ff;color:#7c3aed;">Cluster 4 · Constrained Theory</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">&larr; Concept Graph</a>
+        <a class="ref-pill" href="../reduced-script.html#sec-14" target="_blank" rel="noopener">&#8599; Reduced Script §14</a>
+      </div>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Constrained Sufficiency &amp; Critical Cone</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>KKT conditions (§13b) are only <em>necessary</em> in general — a KKT point can still be a saddle or local maximizer. Section 14 gives two clean paths to <strong>guarantee optimality</strong> from a KKT triple $(x^*, \lambda^*, \mu^*)$, and remarkably <strong>neither theorem needs any Constraint Qualification</strong>!</p>
+      <p style="margin-bottom:0;"><strong>Path 1 (Convexity, Thm 14.1):</strong> If $f, g_i$ are convex and $h$ is affine, any KKT triple is immediately a <strong>global minimizer</strong>. <strong>Path 2 (Constrained SOSC, Thm 14.5):</strong> For general $C^2$ NLPs, we need second-order positivity — not of $\nabla^2 f(x^*)$ on all of $\mathbb{R}^n$, but of the <strong>Lagrangian Hessian $\nabla_{xx}^2 \mathcal{L}(x^*, \lambda^*, \mu^*)$ restricted to the critical cone $\mathcal{K}(\mathcal{F}; x^*, \lambda^*)$</strong>. Strongly active constraints ($\lambda_i^* &gt; 0$) pin $s$ to $\nabla g_i^\top s = 0$ and inject constraint curvature $\lambda_i^* \nabla^2 g_i$, while weakly active constraints ($\lambda_i^* = 0$) leave a half-space $\nabla g_i^\top s \le 0$.</p>
+    </section>
+
+    <!-- 2. Interactive Visual Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive 2D Visual: Critical Cone $\mathcal{K}$ &amp; Constraint Curvature</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Minimize the concave objective $f(x) = -\frac{1}{2}x_1^2 - x_2^2 + \lambda^* x_2$ ($\nabla^2 f = \operatorname{diag}(-1,-2) \prec 0$) subject to $g(x) = \frac{\kappa}{2}x_1^2 - x_2 \le 0$ at $x^* = (0,0)^\top$. Toggle $\lambda^* &gt; 0$ vs. $\lambda^* = 0$ and slide curvature $\kappa$ to see how $\mathcal{K}$ and $\lambda^*\nabla^2 g$ determine SOSC.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="sosc-svg" viewBox="-200 -180 400 340" style="width:100%;height:340px;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">Active Constraint Regime</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn active" data-lam="1">Strongly active ($\lambda^* = 1 &gt; 0$)</button>
+              <button type="button" class="preset-btn" data-lam="0">Weakly active ($\lambda^* = 0$)</button>
+            </div>
+          </div>
+          <div>
+            <label for="curv-slider" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Constraint curvature $\kappa$ ($g(x) = \frac{\kappa}{2}x_1^2 - x_2$)</span>
+              <span id="curv-val" style="color:#2563eb;">2.00</span>
+            </label>
+            <input id="curv-slider" type="range" min="-0.50" max="3.00" step="0.10" value="2.00" style="width:100%;margin-top:6px;" />
+          </div>
+          <div class="readout-box" id="sosc-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#0284c7;font-weight:700;">&#9632; Feasible $\mathcal{F}$</span> &middot;
+            <span style="color:#dc2626;font-weight:700;">&#9632; $f(x) &lt; f(x^*)$</span> &middot;
+            <span style="color:#16a34a;font-weight:700;">&#9473; Critical cone $\mathcal{K}$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Core Results Map -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>&#8599; Reduced Script</code> pill to inspect the exact statements and proof patterns.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Convex KKT Sufficiency</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 14.1 &amp; Rem 14.2</span></td>
+            <td>Affine $h$, convex $f, g_i$ (on $C \supseteq \mathcal{F}$) + KKT triple $\implies x^*$ is a <strong>global minimizer</strong> (4-line proof; <strong>no CQ required</strong>).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-14-1" target="_blank" rel="noopener">&#8599; Thm 14.1</a> <a class="ref-pill" href="../reduced-script.html#pattern-convex-kkt" target="_blank" rel="noopener">&#8599; Pattern 13</a></td>
+          </tr>
+          <tr>
+            <td><strong>Critical Cone $\mathcal{K}(\mathcal{F}; x, \lambda)$</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 14.3</span></td>
+            <td>$s \in \mathbb{R}^n$ with $h'(x)s = 0$, $\nabla g_i(x)^\top s = 0$ if $i \in A(x), \lambda_i &gt; 0$, and $\nabla g_i(x)^\top s \le 0$ if $i \in A(x), \lambda_i = 0$. Closed cone with $\mathcal{K} \subseteq L$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-14-3" target="_blank" rel="noopener">&#8599; Def 14.3</a></td>
+          </tr>
+          <tr>
+            <td><strong>Lagrangian Lower Bound</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 14.4</span></td>
+            <td>At any KKT triple $(x^*, \lambda^*, \mu^*)$: $\mathcal{L}(x^*, \lambda^*, \mu^*) = f(x^*)$ and $\mathcal{L}(x, \lambda^*, \mu^*) \le f(x)$ for all $x \in \mathcal{F}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-14-4" target="_blank" rel="noopener">&#8599; Lem 14.4</a></td>
+          </tr>
+          <tr>
+            <td><strong>Constrained SOSC &amp; Growth</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 14.5</span></td>
+            <td>KKT triple + $s^\top \nabla_{xx}^2 \mathcal{L}(x^*, \lambda^*, \mu^*) s \ge \alpha \|s\|^2\;\forall s \in \mathcal{K}$ ($\alpha &gt; 0$) $\implies$ quadratic growth $f(x) \ge f(x^*) + \frac{\beta}{2}\|x-x^*\|^2$ &amp; isolated local min (<strong>no CQ!</strong>).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-14-5" target="_blank" rel="noopener">&#8599; Thm 14.5</a></td>
+          </tr>
+          <tr>
+            <td><strong>Equivalent SOSC Forms</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Cor 14.6 &amp; Rem 14.7</span></td>
+            <td>Coercivity (14.4) $\iff s^\top \nabla_{xx}^2 \mathcal{L} s &gt; 0\;\forall s \in \mathcal{K} \setminus \{0\}$ (unit-sphere compactness!) $\iff$ coercivity on $\{s \in L : \nabla f(x^*)^\top s = 0\}$. Under LICQ, local min $\implies$ SONC ($\ge 0$ on $\mathcal{K}$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#cor-14-6" target="_blank" rel="noopener">&#8599; Cor 14.6</a> <a class="ref-pill" href="../reduced-script.html#pattern-unit-sphere-compactness" target="_blank" rel="noopener">&#8599; Pattern 14</a> <a class="ref-pill" href="../reduced-script.html#rem-14-7" target="_blank" rel="noopener">&#8599; Rem 14.7</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: CQ Asymmetry — Sufficiency Theorems Need NO CQ!</span>
+        Neither <strong>Theorem 14.1</strong> (convex KKT sufficiency) nor <strong>Theorem 14.5</strong> (constrained SOSC) assumes ACQ, MFCQ, Slater, or LICQ! CQs are only needed to prove <em>necessity</em> of KKT (Thm 13.16) or SONC (Rem 14.7).
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Check $\nabla_{xx}^2 \mathcal{L}$, NOT $\nabla^2 f$ Alone</span>
+        Even when $\nabla^2 f(x^*) \prec 0$ (concave objective, as in the widget above!), positive constraint curvature $\lambda_i^* \nabla^2 g_i(x^*)$ can make $\nabla_{xx}^2 \mathcal{L}$ strictly positive on $\mathcal{K}$. Conversely, negatively curved constraints can destroy SOSC even when $\nabla^2 f(x^*) \succ 0$!
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 3: Critical Cone $\mathcal{K}$ Can Equal $\{0\}$</span>
+        At a vertex with $n$ linearly independent strongly active constraints ($\lambda_i^* &gt; 0$), $\mathcal{K} = \{0\}$! Then SOSC holds <strong>vacuously</strong> (every $s \in \mathcal{K} \setminus \{0\}$ is empty) regardless of $\nabla_{xx}^2 \mathcal{L}$ — every strongly active corner minimizer is automatically isolated.
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="convexity-vi.html">&larr; Convexity &amp; VI (§4)</a>
+        <a class="ref-pill topic" href="unconstrained-opt.html">&larr; Unconstrained SOSC (§5 · Generalizes)</a>
+        <a class="ref-pill topic" href="kkt-conditions.html">&larr; KKT Conditions (§13b)</a>
+        <a class="ref-pill topic" href="linear-quadratic.html">Quadratic Programs (§15) &rarr;</a>
+        <a class="ref-pill topic" href="sqp-algorithms.html">SQP Algorithms (§19) &rarr;</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-constrained-sosc">Solve §14 Constrained SOSC Problems &rarr;</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="kkt-conditions.html">&larr; Prev: §13b KKT Conditions</a>
+      <a class="ref-pill" href="../index.html">&uarr; Concept Graph</a>
+      <a class="ref-pill topic" href="linear-quadratic.html">Next: §15 Quadratic Programs &rarr;</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const svg = document.getElementById('sosc-svg');
+      const curvSlider = document.getElementById('curv-slider');
+      const curvVal = document.getElementById('curv-val');
+      const readout = document.getElementById('sosc-readout');
+      const lamBtns = document.querySelectorAll('.preset-btn[data-lam]');
+      let lam = 1;
+
+      const scale = 95;
+      const toX = x => x * scale;
+      const toY = y => -y * scale + 35; // shift origin slightly down so upper half is spacious
+
+      function render() {
+        const kappa = parseFloat(curvSlider.value);
+        curvVal.textContent = kappa.toFixed(2);
+        const l11 = -1 + lam * kappa;
+        const soscHolds = lam === 1 && l11 > 1e-9;
+
+        let out = '';
+        out += '<rect x="-200" y="-180" width="400" height="340" fill="#f8fafc" rx="6"/>';
+
+        // Region f(x) < f(0) = 0
+        if (lam === 1) {
+          // f(x) = -0.5 x1^2 - x2^2 + x2 < 0  <=>  outside ellipse x1^2 + 2(x2 - 0.5)^2 = 0.5
+          // Shade whole canvas pale red, then punch out f >= 0 ellipse in white/base
+          out += '<rect x="-195" y="-175" width="390" height="330" fill="rgba(220,38,38,0.09)"/>';
+          const rx = Math.sqrt(0.5) * scale;
+          const ry = 0.5 * scale;
+          out += `<ellipse cx="${toX(0)}" cy="${toY(0.5)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#f8fafc" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,3"/>`;
+          out += `<text x="${toX(0.75)}" y="${toY(0.95)}" font-size="11" font-weight="700" fill="#dc2626">f(x) &lt; 0 outside ellipse</text>`;
+        } else {
+          // lam = 0: f(x) = -0.5 x1^2 - x2^2 < 0 everywhere except origin!
+          out += '<rect x="-195" y="-175" width="390" height="330" fill="rgba(220,38,38,0.10)"/>';
+          out += '<text x="-185" y="-155" font-size="11" font-weight="700" fill="#dc2626">f(x) &lt; 0 everywhere except 0!</text>';
+        }
+
+        // Axes
+        out += `<line x1="-195" y1="${toY(0)}" x2="195" y2="${toY(0)}" stroke="#cbd5e1" stroke-width="1"/>`;
+        out += `<line x1="${toX(0)}" y1="-175" x2="${toX(0)}" y2="155" stroke="#cbd5e1" stroke-width="1"/>`;
+
+        // Feasible set F: x2 >= 0.5 * kappa * x1^2
+        let pathD = `M ${toX(-2.1).toFixed(1)},${toY(2.2).toFixed(1)} `;
+        const pts = [];
+        for (let x1 = -2.0; x1 <= 2.001; x1 += 0.08) {
+          const x2 = 0.5 * kappa * x1 * x1;
+          pts.push([toX(x1), toY(x2)]);
+        }
+        pathD = `M ${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} `;
+        for (let i = 1; i < pts.length; i++) {
+          pathD += `L ${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)} `;
+        }
+        const fillD = pathD + `L 195,-175 L -195,-175 Z`;
+        out += `<path d="${fillD}" fill="rgba(2,132,199,0.18)"/>`;
+        out += `<path d="${pathD}" fill="none" stroke="#0284c7" stroke-width="2.5"/>`;
+        out += `<text x="-18" y="${toY(1.35)}" font-size="12" font-weight="700" fill="#0369a1">F</text>`;
+
+        // Critical cone K
+        if (lam === 1) {
+          out += `<line x1="-185" y1="${toY(0)}" x2="185" y2="${toY(0)}" stroke="#16a34a" stroke-width="3.2"/>`;
+          out += `<text x="58" y="${toY(0)+15}" font-size="11.5" font-weight="700" fill="#15803d">K = {s₂ = 0} (line)</text>`;
+        } else {
+          out += `<rect x="-185" y="-175" width="370" height="${(toY(0) + 175).toFixed(1)}" fill="rgba(22,163,74,0.12)"/>`;
+          out += `<line x1="-185" y1="${toY(0)}" x2="185" y2="${toY(0)}" stroke="#16a34a" stroke-width="2.5"/>`;
+          out += `<text x="38" y="${toY(0)-10}" font-size="11.5" font-weight="700" fill="#15803d">K = {s₂ ≥ 0} (half-space)</text>`;
+        }
+
+        // Origin x*
+        out += `<circle cx="${toX(0)}" cy="${toY(0)}" r="5" fill="#0f172a" stroke="#fff" stroke-width="1.5"/>`;
+        out += `<text x="7" y="${toY(0)+15}" font-size="11.5" font-weight="700" fill="#0f172a">x* = 0</text>`;
+        svg.innerHTML = out;
+
+        const verdict = lam === 0
+          ? '<span class="warn">SOSC FAILS: $\\lambda^* = 0$ removes $\\nabla^2 g$, and $\\mathcal{K} = \\{s_2 \\ge 0\\}$ includes $(0,1)^\\top$ where $s^\\top \\nabla_{xx}^2\\mathcal{L}s = -2 &lt; 0$.</span>'
+          : (soscHolds
+              ? `<span class="hi">SOSC HOLDS ($\\kappa &gt; 1$): $s^\\top \\nabla_{xx}^2 \\mathcal{L} s = ${l11.toFixed(2)} s_1^2 &gt; 0$ on $\\mathcal{K} \\setminus \\{0\\}$, even though $\\nabla^2 f \\prec 0$ and $\\partial_{22}^2\\mathcal{L} = -2 &lt; 0$!</span>`
+              : `<span class="warn">SOSC FAILS ($\\kappa \\le 1$): $s^\\top \\nabla_{xx}^2 \\mathcal{L} s = ${l11.toFixed(2)} s_1^2 \\le 0$ along $\\mathcal{K} = \\{s_2 = 0\\}$.</span>`);
+
+        readout.innerHTML = `
+          <div><strong>Lagrangian Hessian:</strong> $\\nabla_{xx}^2 \\mathcal{L}(0, ${lam}) = \\begin{pmatrix} ${l11.toFixed(2)} &amp; 0 \\\\ 0 &amp; -2 \\end{pmatrix}$</div>
+          <div><strong>Objective Hessian:</strong> $\\nabla^2 f(0) = \\operatorname{diag}(-1, -2) \\prec 0$</div>
+          <div><strong>Critical cone:</strong> ${lam === 1 ? '$\\mathcal{K} = \\{s \\in \\mathbb{R}^2 : s_2 = 0\\}$' : '$\\mathcal{K} = \\{s \\in \\mathbb{R}^2 : s_2 \\ge 0\\}$'}</div>
+          <div><strong>Verdict:</strong> ${verdict}</div>
+        `;
+        if (window.NLOPT_APP) window.NLOPT_APP.renderMath(readout);
+      }
+
+      curvSlider.addEventListener('input', render);
+      lamBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          lamBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          lam = parseInt(btn.dataset.lam, 10);
+          render();
+        });
+      });
+      render();
+    });
+  </script>
+</body>
+</html>

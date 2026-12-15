@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concept Graph — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Concept Graph</a>
+      <a href="reduced-script.html">Reduced Script</a>
+      <a href="exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <div class="wide-container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+      <div>
+        <h1 style="margin:0 0 4px;font-size:22px;">Course Concept Graph — All 21 Topics (§§1–21)</h1>
+        <p style="margin:0;color:var(--ink-muted);font-size:14px;">Hover any node to inspect its intuition, key results, and top exam trap. Click any node to open its Topic Page.</p>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--ink-muted);">
+        <span><span style="display:inline-block;width:18px;border-top:2px solid #64748b;vertical-align:middle;margin-right:4px;"></span>Builds on</span>
+        <span><span style="display:inline-block;width:18px;border-top:2px solid #6d28d9;vertical-align:middle;margin-right:4px;"></span>Generalizes</span>
+        <span><span style="display:inline-block;width:18px;border-top:2px dashed #0284c7;vertical-align:middle;margin-right:4px;"></span>Feeds solver</span>
+        <span><span style="display:inline-block;width:18px;border-top:2px dotted #d97706;vertical-align:middle;margin-right:4px;"></span>Contrasts with</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-group" id="coverage-filters">
+        <span class="toolbar-label">Sheet Status:</span>
+        <button type="button" class="filter-btn active" data-cov="ALL">All (21)</button>
+        <button type="button" class="filter-btn" data-cov="Drilled">Drilled (Sheets 00–08)</button>
+        <button type="button" class="filter-btn" data-cov="Skipped in Part 1">Skipped in Part 1</button>
+        <button type="button" class="filter-btn" data-cov="Upcoming">Upcoming (Part 2)</button>
+      </div>
+      <div style="width:1px;height:20px;background:var(--border);margin:0 4px;"></div>
+      <div class="toolbar-group" id="edge-filters">
+        <span class="toolbar-label">Edges:</span>
+        <button type="button" class="filter-btn active" data-edge="builds-on">Builds on</button>
+        <button type="button" class="filter-btn active" data-edge="generalizes">Generalizes</button>
+        <button type="button" class="filter-btn active" data-edge="feeds-solver">Feeds solver</button>
+        <button type="button" class="filter-btn active" data-edge="contrasts-with">Contrasts</button>
+      </div>
+    </div>
+
+    <div id="graph-shell" class="svg-shell"></div>
+  </div>
+
+  <div id="hover-card" class="hover-card" aria-live="polite"></div>
+
+  <script src="assets/graph-data.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const nodes = window.NLOPT_NODES || [];
+      const clusters = window.NLOPT_CLUSTERS || [];
+      const edgeTypes = window.NLOPT_EDGE_TYPES || {};
+      const edges = window.NLOPT_EDGES || [];
+
+      const nodesById = Object.fromEntries(nodes.map(n => [n.id, n]));
+      const clustersById = Object.fromEntries(clusters.map(c => [c.id, c]));
+
+      const state = {
+        coverage: 'ALL',
+        activeEdges: new Set(Object.keys(edgeTypes))
+      };
+
+      const graphShell = document.getElementById('graph-shell');
+      const hoverCard = document.getElementById('hover-card');
+
+      function escHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function getCovClass(cov) {
+        if (window.NLOPT_APP && typeof window.NLOPT_APP.covClass === 'function') {
+          return window.NLOPT_APP.covClass(cov);
+        }
+        if (cov === 'Drilled') return 'badge-drilled';
+        if (cov === 'Upcoming') return 'badge-upcoming';
+        return 'badge-skipped';
+      }
+
+      function getVisibleEdges() {
+        return edges.filter(e => state.activeEdges.has(e.type));
+      }
+
+      function getNeighbors(nodeId) {
+        const set = new Set([nodeId]);
+        getVisibleEdges().forEach(e => {
+          if (e.from === nodeId) set.add(e.to);
+          if (e.to === nodeId) set.add(e.from);
+        });
+        return set;
+      }
+
+      function positionHoverCard(clientX, clientY) {
+        const pad = 16;
+        const cw = hoverCard.offsetWidth || 340;
+        const ch = hoverCard.offsetHeight || 280;
+        let left = clientX + 18;
+        let top = clientY - 20;
+        if (left + cw + pad > window.innerWidth) {
+          left = clientX - cw - 18;
+        }
+        if (left < pad) left = pad;
+        if (top + ch + pad > window.innerHeight) {
+          top = window.innerHeight - ch - pad;
+        }
+        if (top < pad) top = pad;
+        hoverCard.style.left = left + 'px';
+        hoverCard.style.top = top + 'px';
+      }
+
+      function showHoverCard(n, clientX, clientY) {
+        const tierClass = n.tier === 'Core' ? 'badge-core' : 'badge-compressed';
+        hoverCard.innerHTML =
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+            '<span class="badge badge-sec">' + escHtml(n.sec) + '</span>' +
+            '<span class="badge ' + tierClass + '">' + escHtml(n.tier) + '</span>' +
+            '<span class="badge ' + getCovClass(n.coverage) + '">' + escHtml(n.coverage) + '</span>' +
+          '</div>' +
+          '<h4>' + escHtml(n.title) + '</h4>' +
+          '<p class="hc-intuition">' + escHtml(n.intuition) + '</p>' +
+          '<div class="hc-tags">' +
+            n.tags.map(t => '<span class="hc-tag">' + escHtml(t) + '</span>').join('') +
+          '</div>' +
+          '<div class="hc-trap"><strong>Exam trap:</strong> ' + escHtml(n.trap) + '</div>' +
+          '<div class="hc-footer">Click to open Topic Page &rarr;</div>';
+
+        if (window.NLOPT_APP && typeof window.NLOPT_APP.renderMath === 'function') {
+          window.NLOPT_APP.renderMath(hoverCard);
+        }
+        hoverCard.classList.add('visible');
+        positionHoverCard(clientX, clientY);
+      }
+
+      function hideHoverCard() {
+        hoverCard.classList.remove('visible');
+      }
+
+      function buildSvgGraph() {
+        const W = 1180, H = 720, NW = 194, NH = 60;
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.setAttribute('class', 'graph-svg');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', 'Nonlinear Optimization 21-Topic Concept Graph');
+
+        // Arrowhead marker definitions
+        const defs = document.createElementNS(svgNS, 'defs');
+        Object.entries(edgeTypes).forEach(([type, cfg]) => {
+          const mk = document.createElementNS(svgNS, 'marker');
+          mk.setAttribute('id', 'arrow-' + type);
+          mk.setAttribute('viewBox', '0 0 10 10');
+          mk.setAttribute('refX', '9');
+          mk.setAttribute('refY', '5');
+          mk.setAttribute('markerWidth', '6');
+          mk.setAttribute('markerHeight', '6');
+          mk.setAttribute('orient', 'auto-start-reverse');
+          const p = document.createElementNS(svgNS, 'path');
+          p.setAttribute('d', 'M 0 1 L 10 5 L 0 9 z');
+          p.setAttribute('fill', cfg.color);
+          mk.appendChild(p);
+          defs.appendChild(mk);
+        });
+        svg.appendChild(defs);
+
+        // 5 vertical cluster columns
+        const colXs = [8, 228, 463, 698, 938];
+        const colWs = [208, 224, 224, 224, 232];
+        clusters.forEach((c, idx) => {
+          const rect = document.createElementNS(svgNS, 'rect');
+          rect.setAttribute('x', colXs[idx]);
+          rect.setAttribute('y', 12);
+          rect.setAttribute('width', colWs[idx]);
+          rect.setAttribute('height', H - 24);
+          rect.setAttribute('rx', 12);
+          rect.setAttribute('fill', c.bg);
+          rect.setAttribute('stroke', c.border);
+          rect.setAttribute('stroke-width', '1.2');
+          svg.appendChild(rect);
+
+          const lbl = document.createElementNS(svgNS, 'text');
+          lbl.setAttribute('x', colXs[idx] + colWs[idx] / 2);
+          lbl.setAttribute('y', 34);
+          lbl.setAttribute('text-anchor', 'middle');
+          lbl.setAttribute('fill', c.color);
+          lbl.setAttribute('font-size', '11.5');
+          lbl.setAttribute('font-weight', '800');
+          lbl.textContent = c.label;
+          svg.appendChild(lbl);
+        });
+
+        // Typed edges layer
+        const edgeGroup = document.createElementNS(svgNS, 'g');
+        const edgeEls = [];
+        getVisibleEdges().forEach(e => {
+          const a = nodesById[e.from];
+          const b = nodesById[e.to];
+          const cfg = edgeTypes[e.type];
+          if (!a || !b || !cfg) return;
+
+          const sameCol = Math.abs(a.x - b.x) < 10;
+          let d;
+          if (sameCol) {
+            const y1 = a.y < b.y ? a.y + NH / 2 : a.y - NH / 2;
+            const y2 = a.y < b.y ? b.y - NH / 2 : b.y + NH / 2;
+            const bend = e.type === 'contrasts-with' ? 26 : 0;
+            if (bend === 0 && Math.abs(b.y - a.y) < 150) {
+              d = 'M ' + a.x + ' ' + y1 + ' L ' + b.x + ' ' + y2;
+            } else {
+              const cx = a.x + (a.x > 800 ? 110 : -110);
+              const sx = a.x + (a.x > 800 ? NW / 2 : -NW / 2);
+              const ex = b.x + (a.x > 800 ? NW / 2 : -NW / 2);
+              d = 'M ' + sx + ' ' + a.y + ' Q ' + cx + ' ' + ((a.y + b.y) / 2) + ' ' + ex + ' ' + b.y;
+            }
+          } else {
+            const leftToRight = a.x < b.x;
+            const x1 = leftToRight ? a.x + NW / 2 : a.x - NW / 2;
+            const x2 = leftToRight ? b.x - NW / 2 : b.x + NW / 2;
+            const dx = (x2 - x1) * 0.45;
+            d = 'M ' + x1 + ' ' + a.y + ' C ' + (x1 + dx) + ' ' + a.y + ', ' + (x2 - dx) + ' ' + b.y + ', ' + x2 + ' ' + b.y;
+          }
+
+          const path = document.createElementNS(svgNS, 'path');
+          path.setAttribute('d', d);
+          path.setAttribute('class', 'edge-path');
+          path.setAttribute('stroke', cfg.color);
+          if (cfg.dash) path.setAttribute('stroke-dasharray', cfg.dash);
+          path.setAttribute('marker-end', 'url(#arrow-' + e.type + ')');
+          if (cfg.bidirectional) {
+            path.setAttribute('marker-start', 'url(#arrow-' + e.type + ')');
+          }
+          path.dataset.from = e.from;
+          path.dataset.to = e.to;
+          edgeGroup.appendChild(path);
+          edgeEls.push(path);
+        });
+        svg.appendChild(edgeGroup);
+
+        // 21 nodes layer (uniform styling by cluster, tier, coverage)
+        const nodeEls = [];
+        nodes.forEach(n => {
+          const c = clustersById[n.cluster];
+          const g = document.createElementNS(svgNS, 'g');
+          g.setAttribute('class', 'node-group');
+          g.setAttribute('role', 'link');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('aria-label', n.sec + ' ' + n.shortTitle + ' (' + n.tier + ', ' + n.coverage + ')');
+          g.dataset.id = n.id;
+
+          const matchesCov = state.coverage === 'ALL' || n.coverage === state.coverage;
+          if (!matchesCov) g.classList.add('dimmed');
+
+          const rect = document.createElementNS(svgNS, 'rect');
+          rect.setAttribute('x', n.x - NW / 2);
+          rect.setAttribute('y', n.y - NH / 2);
+          rect.setAttribute('width', NW);
+          rect.setAttribute('height', NH);
+          rect.setAttribute('rx', 9);
+          rect.setAttribute('fill', '#ffffff');
+          rect.setAttribute('stroke', c.color);
+          rect.setAttribute('stroke-width', '1.5');
+          if (n.tier === 'Compressed') {
+            rect.setAttribute('stroke-dasharray', '5,3');
+          }
+          g.appendChild(rect);
+
+          const secTxt = document.createElementNS(svgNS, 'text');
+          secTxt.setAttribute('x', n.x - NW / 2 + 10);
+          secTxt.setAttribute('y', n.y - 11);
+          secTxt.setAttribute('font-size', '10.5');
+          secTxt.setAttribute('font-weight', '700');
+          secTxt.setAttribute('fill', c.color);
+          secTxt.textContent = n.sec + (n.tier === 'Compressed' ? ' · Compressed' : '');
+          g.appendChild(secTxt);
+
+          const dot = document.createElementNS(svgNS, 'circle');
+          dot.setAttribute('cx', n.x + NW / 2 - 12);
+          dot.setAttribute('cy', n.y - 15);
+          dot.setAttribute('r', 4.5);
+          dot.setAttribute('fill', n.coverage === 'Drilled' ? '#16a34a' : (n.coverage === 'Upcoming' ? '#ea580c' : '#9333ea'));
+          g.appendChild(dot);
+
+          const titleTxt = document.createElementNS(svgNS, 'text');
+          titleTxt.setAttribute('x', n.x - NW / 2 + 10);
+          titleTxt.setAttribute('y', n.y + 11);
+          titleTxt.setAttribute('font-size', '12.5');
+          titleTxt.setAttribute('font-weight', '700');
+          titleTxt.setAttribute('fill', '#0f172a');
+          titleTxt.textContent = n.shortTitle;
+          g.appendChild(titleTxt);
+
+          function applyHoverFocus(clientX, clientY) {
+            const nb = getNeighbors(n.id);
+            nodeEls.forEach(el => {
+              el.classList.toggle('dimmed', !nb.has(el.dataset.id));
+            });
+            edgeEls.forEach(el => {
+              const inc = el.dataset.from === n.id || el.dataset.to === n.id;
+              el.classList.toggle('dimmed', !inc);
+              el.classList.toggle('highlighted', inc);
+            });
+            showHoverCard(n, clientX, clientY);
+          }
+
+          function clearHoverFocus() {
+            nodeEls.forEach(el => {
+              const nd = nodesById[el.dataset.id];
+              const ok = state.coverage === 'ALL' || nd.coverage === state.coverage;
+              el.classList.toggle('dimmed', !ok);
+            });
+            edgeEls.forEach(el => {
+              el.classList.remove('dimmed', 'highlighted');
+            });
+            hideHoverCard();
+          }
+
+          g.addEventListener('mouseenter', (ev) => {
+            applyHoverFocus(ev.clientX, ev.clientY);
+          });
+          g.addEventListener('mousemove', (ev) => {
+            positionHoverCard(ev.clientX, ev.clientY);
+          });
+          g.addEventListener('mouseleave', clearHoverFocus);
+          g.addEventListener('focus', () => {
+            const box = g.getBoundingClientRect();
+            applyHoverFocus(box.right, box.top + 20);
+          });
+          g.addEventListener('blur', clearHoverFocus);
+          g.addEventListener('click', () => {
+            window.location.href = n.url;
+          });
+          g.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              window.location.href = n.url;
+            }
+          });
+
+          svg.appendChild(g);
+          nodeEls.push(g);
+        });
+
+        return svg;
+      }
+
+      function render() {
+        hideHoverCard();
+        graphShell.innerHTML = '';
+        graphShell.appendChild(buildSvgGraph());
+      }
+
+      document.querySelectorAll('#coverage-filters button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#coverage-filters button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.coverage = btn.dataset.cov;
+          render();
+        });
+      });
+
+      document.querySelectorAll('#edge-filters button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.edge;
+          if (state.activeEdges.has(t)) state.activeEdges.delete(t);
+          else state.activeEdges.add(t);
+          btn.classList.toggle('active', state.activeEdges.has(t));
+          render();
+        });
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§3 Existence of Optimal Solutions — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§3</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-drilled">Drilled (Sheet 00, Sheet 06 &amp; Midterm 1C)</span>
+        <span class="badge" style="background:#f1f5f9;color:#475569;">Cluster 1 · Foundations</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+
+    <div class="topic-prev-next" style="margin-top:0;margin-bottom:14px;padding-top:0;border-top:none;">
+      <a class="ref-pill topic" href="foundations-linalg.html">← Prev: §1–§2 Taxonomy &amp; Spectral Tools</a>
+      <a class="ref-pill topic" href="convexity-vi.html">Next: §4 Convexity &amp; VI →</a>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Existence of Optimal Solutions (Weierstraß)</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Writing down FONC ($\nabla f(x^*) = 0$) or running a descent algorithm is meaningless if problem (P) $\min_{x\in F} f(x)$ has <strong>no minimizer at all</strong> (e.g., $e^x$ on $\mathbb{R}$ never attains its infimum $0$, and $f(x)=x$ is unbounded below). Classical Weierstraß guarantees a global minimizer when $f$ is continuous on a compact set $F$ — but most optimization problems live on <strong>unbounded</strong> sets like $F = \mathbb{R}^n$ and may even have piecewise-discontinuous objectives.</p>
+      <p style="margin-bottom:0;"><strong>Generalized Weierstraß (Thm 3.9 &amp; Thm 3.12)</strong> weakens both halves cleanly: continuity relaxes to <strong>lower semi-continuity (l.s.c.)</strong> (downward jumps are fine!), and compactness of $F$ relaxes to existence of a <strong>compact sublevel set $N_f(z) = \{x \in F : f(x) \le f(z)\}$</strong> — which holds automatically whenever $F$ is closed and $f$ is <strong>radially unbounded</strong> ($f(x) \to \infty$ as $\|x\| \to \infty$ in $F$). Compact $N_f(x_0)$ also becomes the standing assumption across Chapter 3 descent algorithms.</p>
+    </section>
+
+    <!-- 2. Visual Intuition (Static SVG) -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Visual Intuition: Lower Semi-Continuity (Downward vs. Upward Jump)</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">In Example 3.6, a <strong>downward jump</strong> ($f(0) = 0 \le \liminf_{x\to 0} f(x)$) preserves l.s.c. and attains a global minimum at $x^* = 0$; flipping $f(0) = 1$ creates an <strong>upward jump</strong>, breaking l.s.c. and leaving $\inf f = 0$ unattained.</p>
+      <div class="viz-canvas" style="max-width:760px;margin:0 auto;">
+        <svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block;" aria-label="Lower semi-continuity downward jump vs upward jump">
+          <!-- Left Panel: Downward jump (l.s.c.) -->
+          <rect x="10" y="10" width="320" height="230" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+          <text x="170" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Downward Jump: l.s.c. (Attains Min)</text>
+          <!-- Axes -->
+          <line x1="35" y1="190" x2="310" y2="190" stroke="#94a3b8" stroke-width="1.2" />
+          <line x1="170" y1="50" x2="170" y2="215" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="302" y="205" font-size="11" fill="#64748b">x</text>
+          <text x="176" y="60" font-size="11" fill="#64748b">f(x)</text>
+          <!-- Left branch: -x for x <= 0 -->
+          <line x1="65" y1="85" x2="170" y2="190" stroke="#2563eb" stroke-width="2.6" />
+          <!-- Right branch: x + 1 for x > 0 -->
+          <line x1="170" y1="125" x2="275" y2="70" stroke="#2563eb" stroke-width="2.6" />
+          <!-- Open circle at (0, 1) and filled dot at (0, 0) -->
+          <circle cx="170" cy="125" r="4.8" fill="#ffffff" stroke="#2563eb" stroke-width="2.4" />
+          <circle cx="170" cy="190" r="5.5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5" />
+          <text x="180" y="184" font-size="11.5" font-weight="700" fill="#166534">f(0) = 0 (min!)</text>
+          <text x="180" y="133" font-size="11" fill="#475569">liminf = 0 ≥ f(0)</text>
+
+          <!-- Right Panel: Upward jump (not l.s.c.) -->
+          <rect x="350" y="10" width="320" height="230" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+          <text x="510" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">Upward Jump: Not l.s.c. (No Min)</text>
+          <!-- Axes -->
+          <line x1="375" y1="190" x2="650" y2="190" stroke="#94a3b8" stroke-width="1.2" />
+          <line x1="510" y1="50" x2="510" y2="215" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="642" y="205" font-size="11" fill="#64748b">x</text>
+          <text x="516" y="60" font-size="11" fill="#64748b">f(x)</text>
+          <!-- Left branch: -x for x < 0 -->
+          <line x1="405" y1="85" x2="510" y2="190" stroke="#2563eb" stroke-width="2.6" />
+          <!-- Right branch: x + 1 for x > 0 -->
+          <line x1="510" y1="125" x2="615" y2="70" stroke="#2563eb" stroke-width="2.6" />
+          <!-- Open circle at (0, 0) and filled dot at (0, 1) -->
+          <circle cx="510" cy="190" r="4.8" fill="#ffffff" stroke="#2563eb" stroke-width="2.4" />
+          <circle cx="510" cy="125" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5" />
+          <text x="520" y="130" font-size="11.5" font-weight="700" fill="#b91c1c">f(0) = 1</text>
+          <text x="415" y="212" font-size="11" fill="#b91c1c">inf f = 0 unattained (0 &lt; f(0))</text>
+        </svg>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-bottom:0;margin-top:10px;">For smooth coercive objectives on closed $F$, any $x_0 \in F$ cuts a bounded, closed (hence compact) sublevel set $N_f(x_0) = \{x \in F : f(x) \le f(x_0)\}$, trapping the search inside a compact ball $B_R(0)$.</p>
+    </section>
+
+    <!-- 3. Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to inspect the formal definitions, theorems, and proof steps.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Minimizers &amp; Sublevel Set</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 3.2 &amp; Def 3.3</span></td>
+            <td>Global / local / isolated (strict) minimizers; sublevel set $N_f(z) := \{x \in F : f(x) \le f(z)\}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-3-2" target="_blank" rel="noopener">↗ Def 3.2</a> <a class="ref-pill" href="../reduced-script.html#def-3-3" target="_blank" rel="noopener">↗ Def 3.3</a></td>
+          </tr>
+          <tr>
+            <td><strong>Lower Semi-Continuity</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 3.4, Ex 3.6, Rem 3.8</span></td>
+            <td>$\liminf_{x\to z} f(x) \ge f(z)$ (downward jumps allowed; continuous $\implies$ l.s.c.).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-3-4" target="_blank" rel="noopener">↗ Def 3.4</a> <a class="ref-pill" href="../reduced-script.html#ex-3-6" target="_blank" rel="noopener">↗ Ex 3.6</a></td>
+          </tr>
+          <tr>
+            <td><strong>Generalized Weierstraß</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 3.9 &amp; Rem 3.10</span></td>
+            <td>$f$ l.s.c. on $F$ and $\exists z \in F$ with $N_f(z)$ compact (or $F \neq \emptyset$ itself compact) $\implies$ global minimizer exists.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-3-9" target="_blank" rel="noopener">↗ Thm 3.9</a> <a class="ref-pill" href="../reduced-script.html#rem-3-10" target="_blank" rel="noopener">↗ Rem 3.10</a></td>
+          </tr>
+          <tr>
+            <td><strong>Radial Unboundedness Existence</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 3.11, Thm 3.12 &amp; Pattern 2</span></td>
+            <td>$F \neq \emptyset$ closed, $f$ l.s.c. and radially unbounded ($f(x) \to \infty$ as $\|x\| \to \infty$ in $F$) $\implies$ $N_f(x_0)$ compact $\implies$ global min exists.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-3-12" target="_blank" rel="noopener">↗ Thm 3.12</a> <a class="ref-pill" href="../reduced-script.html#pattern-radial-existence" target="_blank" rel="noopener">↗ Pattern 2</a></td>
+          </tr>
+          <tr>
+            <td><strong>Counterexamples</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Ex 3.13</span></td>
+            <td>$\sin(x)$ attains min without radial unboundedness; $e^x$, $-x^2$, and $\frac{\|x\|^2}{1+\|x\|^2}+(x_1-x_2)^2$ show how existence or coercivity fails.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#ex-3-13" target="_blank" rel="noopener">↗ Ex 3.13</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Radial Unboundedness Is Sufficient, NOT Necessary</span>
+        $f(x) = \sin(x)$ on $\mathbb{R}$ is bounded and fails radial unboundedness, yet has infinitely many global minimizers. Conversely, $f(x) = e^x$ on $\mathbb{R}$ is continuous, strictly convex, and bounded below by $0$, yet has <strong>no</strong> minimizer; $f(x) = x$ or $-x^2$ has $\inf = -\infty$ (Midterm 1C Ex 1b); and $f(x_1, x_2) = \frac{x_1^2+x_2^2}{1+x_1^2+x_2^2} + (x_1-x_2)^2$ fails coercivity along the ray $x_1 = x_2$ (Sheet 00 Ex 2.2).
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Closed $F$ &amp; "Isolated Local Minimizer" Terminology</span>
+        Theorem 3.12 requires $F$ to be <strong>closed</strong> (otherwise $N_f(x_0)$ may fail closedness, e.g., $\min_{x &gt; 0} x$). Also note Definition 3.2 uses <em>isolated local minimizer</em> to mean <strong>strict</strong> local minimizer ($f(x^*) &lt; f(x)$ on $F \cap B_r(x^*) \setminus \{x^*\}$) — it does <em>not</em> by itself mean isolated stationary point (that needs SOSC, §8).
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="foundations-linalg.html">← §1–§2 Taxonomy &amp; Spectral Tools</a>
+        <a class="ref-pill topic" href="general-descent.html">→ §6 General Descent (Compact $N_f(x_0)$)</a>
+        <a class="ref-pill topic" href="barrier-methods.html">→ §18 Barrier Methods (Open-Domain Coercivity)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-existence" target="_blank" rel="noopener">Practice Problems: §3 Existence &amp; Counterexamples →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="foundations-linalg.html">← Prev: §1–§2 Taxonomy &amp; Spectral Tools</a>
+      <a class="ref-pill topic" href="convexity-vi.html">Next: §4 Convexity &amp; VI →</a>
+    </div>
+  </main>
+</body>
+</html>

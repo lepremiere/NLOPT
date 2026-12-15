@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§21 Active-Set Strategy II (PDAS &amp; Semismooth Newton) — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Context Bar & Header -->
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§21</span>
+        <span class="badge badge-compressed">Compressed</span>
+        <span class="badge badge-upcoming">Upcoming (Part 2)</span>
+        <span class="badge" style="background:#fffbeb;color:#b45309;border:1px solid #fde68a;">Cluster 5 · Constrained Algorithms</span>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+        <a href="active-set-1.html" style="color:var(--ink-muted);text-decoration:none;font-weight:600;">← §20 Active-Set I</a>
+        <a href="../index.html" style="color:var(--ink-muted);text-decoration:none;font-weight:600;">End · Concept Graph →</a>
+      </div>
+    </div>
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Active-Set Strategy II (PDAS &amp; Semismooth Newton)</h1>
+
+    <!-- Section 1: Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Strategy I (§20) moves cautiously along feasible faces, changing at most one active index per iteration — which can take many steps when $m$ is large and requires a feasible start $x_0 \in \mathcal{F}$. <strong>Active-Set Strategy II / Primal-Dual Active-Set (PDAS, Alg 21.2)</strong> removes both restrictions under Assumption 20.1: pick <em>any</em> initial index set $A_0 \subset \{1,\dots,m\}$ ($\rho &gt; 0$), solve the saddle-point system on $A_k$, and update the entire active set at once via the <strong>primal-dual rule</strong></p>
+      <p>$$A_{k+1} = \{i \in \{1,\dots,m\} : (Gx_{k+1})_i + \rho \lambda_i^{k+1} &gt; r_i\}, \qquad \text{stopping iff } A_{k-1} = A_k.$$</p>
+      <p style="margin-bottom:0;"><strong>The unifying theorem (Cor 21.14):</strong> rewriting KKT complementarity as $-\rho\lambda + \max\{0, Gx + \rho\lambda - r\} = 0$ reveals that Alg 21.2 is <strong>algebraically identical</strong> to the <strong>semismooth Newton method</strong> (Thm 21.10) with $\{0,1\}$-restricted Newton derivative! Hence PDAS converges <strong>locally superlinearly</strong> in only a handful of linear solves, at the price of intermediate infeasibility.</p>
+    </section>
+
+    <!-- Section 2: Visual Intuition (Compressed Companion Link) -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Visual Intuition &amp; Side-by-Side Comparison (§20 Companion)</h2>
+      <div class="callout note" style="margin-top:0;">
+        <span class="callout-title">Compressed Topic — Companion Interactive Visualizer in §20</span>
+        §21 is a <strong>Compressed</strong> topic in our exam rubric. Its live 2D step-through comparison of <strong>Strategy I (feasible edge walk)</strong> vs. <strong>Strategy II / PDAS (infeasible multi-index jump until $A_{k-1} = A_k$)</strong> lives directly inside the §20 interactive widget:
+        <div style="margin-top:10px;">
+          <a class="ref-pill" href="active-set-1.html#visual">↗ Open Interactive Strategy I vs. II / PDAS Visualizer (§20)</a>
+        </div>
+      </div>
+      <table class="clean" style="margin-bottom:0;">
+        <thead>
+          <tr><th>Feature</th><th>Strategy I (§20 Alg 20.3)</th><th>Strategy II / PDAS (§21 Alg 21.2)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Starting point</strong></td>
+            <td>Requires feasible $x_0 \in \mathcal{F}$</td>
+            <td>Any initial index set $A_0 \subset \{1,\dots,m\}$</td>
+          </tr>
+          <tr>
+            <td><strong>Iterate feasibility</strong></td>
+            <td>Always feasible $x_k \in \mathcal{F}$; $q(x_{k+1}) \le q(x_k)$</td>
+            <td>Generally <strong>infeasible</strong> until $A_{k-1} = A_k$ (Lem 21.3)</td>
+          </tr>
+          <tr>
+            <td><strong>Active-set flips/step</strong></td>
+            <td>At most $1$ index per iteration</td>
+            <td>Arbitrarily many indices per iteration</td>
+          </tr>
+          <tr>
+            <td><strong>Convergence &amp; cost</strong></td>
+            <td>Incremental LU updates; finite barring degeneracy</td>
+            <td>Locally <strong>superlinear</strong> (semismooth Newton); can cycle ($A_{k+2} = A_k$)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 3: Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to inspect the retained §21 items directly.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>PDAS Algorithm &amp; Termination</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 21.2, Lem 21.3</span></td>
+            <td>Updates $A_{k+1} = \{i : (Gx_{k+1})_i + \rho\lambda_i^{k+1} &gt; r_i\}$; if $A_{k-1} = A_k$, $(x_k, \lambda^k, \mu^k)$ satisfies all 4 KKT blocks (exact global solution).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#alg-21-2" target="_blank" rel="noopener">↗ Alg 21.2</a> <a class="ref-pill" href="../reduced-script.html#lem-21-3" target="_blank" rel="noopener">↗ Lem 21.3</a></td>
+          </tr>
+          <tr>
+            <td><strong>Semi-Smoothness &amp; Newton Derivative</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 21.5</span></td>
+            <td>$\lim_{h \to 0} \sup_{J \in \partial F(x+h)} \frac{\|F(x+h) - F(x) - Jh\|}{\|h\|} = 0$ (21.8) — $J$ is set-valued and evaluated at $x + h$!</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-21-5" target="_blank" rel="noopener">↗ Def 21.5</a></td>
+          </tr>
+          <tr>
+            <td><strong>Semismooth Newton Convergence</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 21.10</span></td>
+            <td>If $F(x^*) = 0$, $F$ semi-smooth at $x^*$, and $\|J^{-1}\| \le M$ near $x^*$, then $x_{k+1} = x_k - J_k^{-1} F(x_k)$ converges locally <strong>superlinearly</strong> (5-line proof!).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-21-10" target="_blank" rel="noopener">↗ Thm 21.10</a> <a class="ref-pill" href="../reduced-script.html#pattern-neg-mult-semismooth" target="_blank" rel="noopener">↗ Pattern 18</a></td>
+          </tr>
+          <tr>
+            <td><strong>PDAS $\equiv$ Semismooth Newton</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Cor 21.14</span></td>
+            <td>Under Assump 20.1, $\{0,1\}$-restricted $\partial F$ yields uniform $\|J^{-1}\| \le M$, so PDAS (setting $\varphi_i = 0$ on ties) inherits local superlinear convergence.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#cor-21-14" target="_blank" rel="noopener">↗ Cor 21.14</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: $J \in \partial F(x + h)$ Is Evaluated at $x + h$, NOT at $x$ (Def 21.5)</span>
+        Unlike classical Fréchet differentiability where $F'(x)$ sits at the base point $x$, semi-smoothness evaluates $J \in \partial F(x + h)$ at the <strong>perturbed point $x + h$</strong> — which is why $J_k \in \partial F(x_k)$ with $h = x_k - x^*$ works in Theorem 21.10!
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Intermediate Iterates Are Generally Infeasible &amp; Convergence Is Local</span>
+        Until $A_{k-1} = A_k$ triggers termination (Lem 21.3), iterates $x_k$ of Alg 21.2 generally violate $Gx \le r$. Moreover, Cor 21.14 is <strong>local</strong> (only $2^m$ subsets exist, so cycling $A_{k+2} = A_k$ can occur without tie-breaking/globalization).
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Script Note on Alg 21.2 (p. 144)]</span>
+        On p. 144, the sentence introducing Algorithm 21.2 writes <em>"the same as in Algorithm 17.2"</em>; this is a cross-reference typo for <strong>Algorithm 20.3</strong> (Active-Set Strategy I). See <a href="../reduced-script.html#alg-21-2" target="_blank" rel="noopener">Reduced Script Alg 21.2</a>.
+      </div>
+    </section>
+
+    <!-- Section 5: Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="kkt-conditions.html">← KKT Conditions (§13b)</a>
+        <a class="ref-pill topic" href="active-set-1.html">↔ Active-Set Strategy I (§20)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-active-set-2-pdas">Practice §21 Problem in Exercise Book →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="active-set-1.html">← Prev: §20 Active-Set Strategy I</a>
+      <a class="ref-pill topic" href="../index.html">Course Complete · Back to Concept Graph →</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§1–§2 Taxonomy &amp; Spectral Tools — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§1–§2</span>
+        <span class="badge badge-core">Core (compact)</span>
+        <span class="badge badge-drilled">Drilled (Implicit Foundation, Sheets 00–08)</span>
+        <span class="badge" style="background:#f1f5f9;color:#475569;">Cluster 1 · Foundations</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+
+    <div class="topic-prev-next" style="margin-top:0;margin-bottom:14px;padding-top:0;border-top:none;">
+      <span style="font-size:13px;color:var(--ink-muted);">Start of Course (§1–§2)</span>
+      <a class="ref-pill topic" href="existence.html">Next: §3 Existence of Solutions →</a>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Taxonomy &amp; Spectral Tools</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Before analyzing existence or convergence of algorithms, §§1–2 establish the <strong>canonical problem taxonomy</strong> and the <strong>linear-algebraic ruler</strong> used in almost every proof in the course. Every optimization task is phrased as minimization WLOG: $\min_{x \in F} f(x)$ (general problem <strong>(P)</strong>), or standard nonlinear programming <strong>(NLP)</strong> $\min_{x \in \mathbb{R}^n} f(x)$ s.t. $h(x) = 0,\; g(x) \le 0$. When $f, g, h$ are affine we get a Linear Program (LP); when $f(x) = \frac{1}{2}x^\top A x + b^\top x + c$ ($A = A^\top$) with affine constraints we get a Quadratic Program (QP).</p>
+      <p style="margin-bottom:0;">Section 2 motivates these classes via two workhorse applications: <strong>nonlinear least squares</strong> $\min_{x \in \mathbb{R}^n} \sum_{i=1}^N \|y_i - \sigma(u_i; x)\|^2$ (solved in §9 by Gauss–Newton) and <strong>Markowitz portfolio optimization</strong> $\min x^\top \Sigma x$ over the budget/return simplex (a convex QP in §4, §15). The spectral tools in Lemmas 1.3–1.6 convert matrix norms and quadratic forms into clean eigenvalue bounds so step lengths, condition numbers, and Taylor remainders can be controlled in 2–4 lines.</p>
+    </section>
+
+    <!-- 2. Visual Intuition (Pure Algebra + Geometry Note) -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Visual Intuition: Rayleigh Bounds &amp; Operator-Norm Geometry</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;"><em>Pure-algebra foundation (no interactive widget needed):</em> here is the exact geometric picture behind Lemmas 1.3–1.5 that drives convergence rates in §§6–10.</p>
+      <div class="callout">
+        <span class="callout-title">Ellipse Geometry of Symmetric Positive Definite (SPD) Matrices</span>
+        For an SPD matrix $A \in \mathbb{R}^{n \times n}$ with eigenvalues $0 &lt; \lambda_{\min}(A) \le \dots \le \lambda_{\max}(A)$, orthogonal diagonalization $A = Q^\top D Q$ rotates coordinates to the eigenvectors of $A$. Along each principal axis, the level set $\{x \in \mathbb{R}^n : x^\top A x = c\}$ ($c &gt; 0$) is an ellipsoid with:
+        <ul style="margin:6px 0 0;padding-left:20px;">
+          <li><strong>Shortest semi-axis</strong> $r_{\min} = \sqrt{c / \lambda_{\max}(A)}$ (steepest curvature, corresponding to $\|A\| = \lambda_{\max}(A)$);</li>
+          <li><strong>Longest semi-axis</strong> $r_{\max} = \sqrt{c / \lambda_{\min}(A)}$ (flattest curvature, corresponding to $\|A^{-1}\| = 1/\lambda_{\min}(A)$);</li>
+          <li><strong>Condition number</strong> $\kappa(A) := \|A\|\|A^{-1}\| = \frac{\lambda_{\max}(A)}{\lambda_{\min}(A)} \ge 1$ measuring how stretched the contours are.</li>
+        </ul>
+      </div>
+      <p style="margin-bottom:0;font-size:14px;">Whenever $\kappa(A) &gt; 1$, the ellipsoid is eccentric rather than spherical, which immediately explains both why inverse-norm inequality (1.4) $\|A^{-1}\| \ge 1/\|A\|$ is strict ($\frac{1}{\lambda_{\min}} &gt; \frac{1}{\lambda_{\max}}$) and why gradient descent zigzags across narrow valleys in §8.</p>
+    </section>
+
+    <!-- 3. Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to open the canonical theorem or proof pattern in a new tab.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Taxonomy &amp; Eq. (1.4)</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Rem 1.2 &amp; §1</span></td>
+            <td>$\arg\max_{x\in F} f(x) = \arg\min_{x\in F}(-f(x))$; submultiplicativity $\|Ax\|\le \|A\|\|x\|$ and $\|A^{-1}x\|/\|x\| \ge 1/\|A\|$ for invertible $A$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#rem-1-2" target="_blank" rel="noopener">↗ Rem 1.2</a></td>
+          </tr>
+          <tr>
+            <td><strong>Motivating Applications</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Ex 2.1 &amp; Ex 2.2</span></td>
+            <td>Nonlinear least squares (unconstrained smooth) and Markowitz portfolio QP ($\Sigma = \mathbb{E}[(r-\mu)(r-\mu)^\top] \succeq 0$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#sec-2" target="_blank" rel="noopener">↗ §2 Box</a></td>
+          </tr>
+          <tr>
+            <td><strong>Spectral Norm of Symmetric / SPD $A$</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 1.3 &amp; Lem 1.4</span></td>
+            <td>Symmetric $A \implies \|A\| = \max_i |\lambda_i(A)|$. SPD $A \implies \|A\| = \lambda_{\max}(A)$ and $\|A^{-1}\| = 1/\lambda_{\min}(A)$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-1-3" target="_blank" rel="noopener">↗ Lem 1.3</a> <a class="ref-pill" href="../reduced-script.html#lem-1-4" target="_blank" rel="noopener">↗ Lem 1.4</a></td>
+          </tr>
+          <tr>
+            <td><strong>Rayleigh Quotient Bounds</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 1.5 &amp; Pattern 1</span></td>
+            <td>$\lambda_{\min}\|x\|^2 \le x^\top A x \le \lambda_{\max}\|x\|^2$; for SPD $A$, $\frac{1}{\lambda_{\max}}\|x\|^2 \le x^\top A^{-1} x \le \frac{1}{\lambda_{\min}}\|x\|^2$ (proved via $A = Q^\top D Q$, $y = Qx$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-1-5" target="_blank" rel="noopener">↗ Lem 1.5</a> <a class="ref-pill" href="../reduced-script.html#pattern-spectral-rayleigh" target="_blank" rel="noopener">↗ Pattern 1</a></td>
+          </tr>
+          <tr>
+            <td><strong>Mean Value Theorems</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 1.6</span></td>
+            <td>1st-order ($C^1$) &amp; 2nd-order ($C^2$) scalar MVTs, vector integral MVT, and $\nabla f(x+s)-\nabla f(x) = \int_0^1 \nabla^2 f(x+ts)s\,dt$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-1-6" target="_blank" rel="noopener">↗ Lem 1.6</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Symmetry Is Mandatory in Lemma 1.3</span>
+        For non-symmetric $A$, $\|A\| = \sqrt{\lambda_{\max}(A^\top A)}$, <strong>not</strong> $\max_i |\lambda_i(A)|$. Counterexample: $A = \begin{pmatrix} 1 &amp; 2 \\ 0 &amp; 1 \end{pmatrix}$ has $\lambda_1 = \lambda_2 = 1$, yet $\|A(0,1)^\top\| = \|(2,1)^\top\| = \sqrt{5} &gt; 1$.
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Inverse Norm Inequality (1.4) Is NOT Equality &amp; Sign Flip on $\max \to \min$</span>
+        Inequality (1.4) gives $\|A^{-1}\| \ge 1/\|A\|$ for any invertible matrix; equality holds only when $\kappa(A) = 1$ (scaled orthogonal matrix). Also, when converting $\max f$ to $\min (-f)$ (Rem 1.2), never forget to negate $\nabla f$ before checking VI or KKT conditions (Sheet 08 Ex 3)!
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Script Errata Notes: Lem 1.5 &amp; Ex 2.2]</span>
+        <strong>Lemma 1.5 (p. 8):</strong> The script proof writes $\lambda_{\max}(A) \ge 0$; since $A$ is SPD, the exact inequalities are $\lambda_{\max}(A) \ge \lambda_{\min}(A) &gt; 0$.<br/>
+        <strong>Example 2.2 (p. 10):</strong> $x^\top \Sigma x = \mathbb{E}(\|(r-\mu)^\top x\|^2) \ge 0$ guarantees <strong>positive semidefiniteness</strong> ($\Sigma \succeq 0$), not strict positive definiteness (e.g., perfectly correlated assets) — which still suffices for QP convexity via Theorem 4.4(1).
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="existence.html">→ §3 Existence of Solutions</a>
+        <a class="ref-pill topic" href="general-descent.html">→ §6 General Descent &amp; Admissibility</a>
+        <a class="ref-pill topic" href="conjugate-gradient.html">→ §10 Conjugate Gradient</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-foundations-linalg" target="_blank" rel="noopener">Practice Problems: §1–§2 Taxonomy &amp; Spectral Tools →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <span style="font-size:13px;color:var(--ink-muted);">Start of Course (§1–§2)</span>
+      <a class="ref-pill topic" href="existence.html">Next: §3 Existence of Solutions →</a>
+    </div>
+  </main>
+</body>
+</html>

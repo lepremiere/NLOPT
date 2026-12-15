@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§15 Linear-Quadratic Problems (QPs) — Nonlinear Optimization</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§15</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-upcoming">Upcoming (Part 2 / Midterm 2)</span>
+        <span class="badge" style="background:#f5f3ff;color:#7c3aed;">Cluster 4 · Constrained Theory</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">&larr; Concept Graph</a>
+        <a class="ref-pill" href="../reduced-script.html#sec-15" target="_blank" rel="noopener">&#8599; Reduced Script §15</a>
+      </div>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Linear-Quadratic Problems (QPs)</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Quadratic Programs (QPs) minimize $q(x) = \frac{1}{2}x^\top Q x + q^\top x + c$ subject to affine constraints $Ax = b$, $Gx \le r$. Because all constraints are affine, <strong>ACQ holds automatically everywhere</strong> (Theorem 13.26) — KKT conditions are always necessary without checking any extra CQ! Moreover, QPs are the inner engine of both <strong>SQP (§19)</strong> and <strong>Active-Set solvers (§20–§21)</strong>.</p>
+      <p style="margin-bottom:0;"><strong>The key structural insight:</strong> $Q$ does <em>not</em> need to be positive definite on $\mathbb{R}^n$. If $Q$ is coercive on the null space $\ker(A)$ ($s^\top Q s \ge \alpha \|s\|^2\;\forall s \in \ker(A)$), then $q$ is strictly convex and radially unbounded on $\mathcal{F}$ — guaranteeing a <strong>unique global minimizer</strong> even when $Q$ is indefinite! For pure equality QPs, optimality reduces to a single linear <strong>KKT saddle-point system</strong>.</p>
+    </section>
+
+    <!-- 2. Static Visual Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Visual Intuition: Indefinite Saddle Sliced by $Ax = b$</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Left: $q(x) = x_1^2 - x_2^2$ has an indefinite Hessian $Q = \operatorname{diag}(2, -2)$ with hyperbolic saddle contours, yet slicing along $Ax = b$ ($-x_1 + 2x_2 = 1$, direction $d = (2,1)^\top \in \ker(A)$) yields $d^\top Q d = 6 &gt; 0$. Right: restricted to $\mathcal{F}$, $q$ is a strictly convex upward parabola with unique global minimizer $x^* = (\frac{1}{3}, \frac{2}{3})^\top$.</p>
+      <div class="viz-canvas" style="padding:12px;">
+        <svg viewBox="0 0 640 265" style="width:100%;max-height:280px;display:block;" aria-label="Indefinite quadratic saddle sliced by Ax=b yielding a convex parabola on ker(A)">
+          <!-- Left Panel: 2D Contour Slice -->
+          <rect x="10" y="10" width="295" height="245" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+          <text x="24" y="30" font-size="12.5" font-weight="700" fill="#0f172a">2D Indefinite Saddle q(x) = x₁² − x₂²</text>
+          <!-- Axes centered at (155, 145), scale 55px = 1 unit -->
+          <line x1="25" y1="145" x2="290" y2="145" stroke="#cbd5e1" stroke-width="1"/>
+          <line x1="155" y1="42" x2="155" y2="245" stroke="#cbd5e1" stroke-width="1"/>
+          <!-- Asymptotes x2 = +- x1 -->
+          <line x1="55" y1="245" x2="255" y2="45" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4"/>
+          <line x1="55" y1="45" x2="255" y2="245" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4"/>
+          <!-- Hyperbolic contours: q > 0 (left/right, blue) and q < 0 (top/bottom, red) -->
+          <path d="M 192,65 Q 170,145 192,225" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
+          <path d="M 118,65 Q 140,145 118,225" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
+          <path d="M 225,55 Q 192,145 225,235" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
+          <path d="M 85,55 Q 118,145 85,235" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
+          <path d="M 75,92 Q 155,116 235,92" fill="none" stroke="#fca5a5" stroke-width="1.5"/>
+          <path d="M 75,198 Q 155,174 235,198" fill="none" stroke="#fca5a5" stroke-width="1.5"/>
+          <path d="M 65,68 Q 155,95 245,68" fill="none" stroke="#f87171" stroke-width="1.5"/>
+          <!-- Constraint line -x1 + 2x2 = 1 -> x2 = 0.5*x1 + 0.5
+               At x1 = -2: x2 = -0.5 -> (45, 172.5); at x1 = 2.2: x2 = 1.6 -> (276, 57) -->
+          <line x1="45" y1="172.5" x2="276" y2="57" stroke="#0284c7" stroke-width="3"/>
+          <text x="200" y="64" font-size="11.5" font-weight="700" fill="#0284c7">Ax = b</text>
+          <!-- ker(A) arrow along (2,1) from x*=(1/3, 2/3) -> (173.3, 108.3) -->
+          <line x1="173.3" y1="108.3" x2="228.3" y2="80.8" stroke="#16a34a" stroke-width="2.2" stroke-dasharray="4,2"/>
+          <text x="212" y="103" font-size="11" font-weight="700" fill="#15803d">ker(A)</text>
+          <!-- Unique minimizer x* = (1/3, 2/3) -->
+          <circle cx="173.3" cy="108.3" r="5.5" fill="#16a34a" stroke="#fff" stroke-width="1.8"/>
+          <text x="148" y="96" font-size="11.5" font-weight="700" fill="#15803d">x*</text>
+
+          <!-- Right Panel: 1D Slice along ker(A) vs off ker(A) -->
+          <rect x="325" y="10" width="305" height="245" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+          <text x="339" y="30" font-size="12.5" font-weight="700" fill="#0f172a">1D Slice Along ker(A): Strictly Convex!</text>
+          <line x1="345" y1="178" x2="610" y2="178" stroke="#cbd5e1" stroke-width="1"/>
+          <line x1="478" y1="45" x2="478" y2="235" stroke="#cbd5e1" stroke-width="1"/>
+          <text x="596" y="172" font-size="11" fill="#64748b">t</text>
+          <!-- Off-ker(A) downward parabola along (0,1): q(x* + t e2) = 1/9 - (2/3+t)^2 -->
+          <path d="M 380,232 Q 478,70 576,232" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="536" y="226" font-size="11" font-weight="700" fill="#dc2626">∉ ker(A): concave</text>
+          <!-- Convex upward parabola along ker(A): q(x* + t d) = 3 t^2 - 1/3 -->
+          <path d="M 378,56 Q 478,318 578,56" fill="none" stroke="#0284c7" stroke-width="3"/>
+          <text x="342" y="54" font-size="11" font-weight="700" fill="#0284c7">q(x* + t d), d ∈ ker(A)</text>
+          <!-- Minimum dot at t=0, y=187 -->
+          <circle cx="478" cy="187" r="5.5" fill="#16a34a" stroke="#fff" stroke-width="1.8"/>
+          <text x="486" y="198" font-size="11.5" font-weight="700" fill="#15803d">unique min (t=0)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. Core Results Map -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>&#8599; Reduced Script</code> pill to inspect the exact theorem and proof pattern.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Necessary KKT for QP</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 15.1</span></td>
+            <td>Affine constraints give ACQ automatically (Thm 13.26). Any local min $x^*$ satisfies $Qx^* + q + G^\top\lambda^* + A^\top\mu^* = 0$ with $0 \le \lambda^* \perp (Gx^* - r) \le 0$; LICQ $\implies$ unique multipliers.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-15-1" target="_blank" rel="noopener">&#8599; Thm 15.1</a></td>
+          </tr>
+          <tr>
+            <td><strong>QP Sufficiency (SSCQ)</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 15.2</span></td>
+            <td>KKT triple + $s^\top Q s &gt; 0$ for all nonzero $s \in \mathcal{K}(\mathcal{F}; x^*, \lambda^*)$ $\implies$ isolated local minimizer with quadratic growth (from Thm 14.5 with $\nabla_{xx}^2 \mathcal{L} = Q$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-15-2" target="_blank" rel="noopener">&#8599; Thm 15.2</a></td>
+          </tr>
+          <tr>
+            <td><strong>$\ker(A)$-Coercivity Theorem</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 15.3</span></td>
+            <td>If $s^\top Q s \ge \alpha\|s\|^2\;\forall s \in \ker(A)$ ($\alpha &gt; 0$), then $q$ is strictly convex &amp; radially unbounded on $\mathcal{F}$. If $\mathcal{F} \neq \emptyset$, unique global min exists and KKT $\iff$ global min.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-15-3" target="_blank" rel="noopener">&#8599; Thm 15.3</a> <a class="ref-pill" href="../reduced-script.html#pattern-ker-a-coercivity" target="_blank" rel="noopener">&#8599; Pattern 15</a></td>
+          </tr>
+          <tr>
+            <td><strong>Equality-QP Saddle-Point System</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Cor 15.4</span></td>
+            <td>For $\min q(x)$ s.t. $Ax = b$, KKT is the linear system $\begin{pmatrix} Q &amp; A^\top \\ A &amp; 0 \end{pmatrix}\begin{pmatrix} x^* \\ \mu^* \end{pmatrix} = \begin{pmatrix} -q \\ b \end{pmatrix}$ (unique $\mu^*$ if $\operatorname{Rg}(A) = p$; unique global min under $\ker(A)$-coercivity).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#cor-15-4" target="_blank" rel="noopener">&#8599; Cor 15.4</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: $Q$ Does NOT Need to Be Positive Definite on $\mathbb{R}^n$!</span>
+        If an exam gives an indefinite symmetric $Q$ (like $Q = \operatorname{diag}(2, -2)$), do <strong>not</strong> conclude the QP lacks a global minimum or uniqueness! Check $s^\top Q s &gt; 0$ on $\ker(A)$ (Theorem 15.3) or on the critical cone $\mathcal{K}$ (Theorem 15.2).
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Existence on Unbounded $\mathcal{F}$ Still Requires Radial Unboundedness</span>
+        Theorem 15.3 does not assume $\mathcal{F}$ is compact — you prove existence via Theorem 3.12 by expanding $q(x)$ around $x_0 \in \mathcal{F}$ using $x - x_0 \in \ker(A)$ to get quadratic growth $\frac{\alpha}{2}\|x-x_0\|^2 - C\|x-x_0\| + q(x_0) \to \infty$ (Pattern 15).
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Script Errata Note on Thm 15.2]</span>
+        On p. 107 of the Jan 26, 2026 script, Theorem 15.2 prints "(10.1)" and "(5.4)"; these are minor numbering typos from an earlier edition and refer to <strong>(15.1)</strong> (the QP) and <strong>Theorem 14.5 / (14.5)</strong> (Constrained SOSC).
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="kkt-conditions.html">&larr; KKT Conditions (§13b)</a>
+        <a class="ref-pill topic" href="constrained-sosc.html">&larr; Constrained SOSC (§14)</a>
+        <a class="ref-pill topic" href="sqp-algorithms.html">SQP Subproblems (§19) &rarr;</a>
+        <a class="ref-pill topic" href="active-set-1.html">Active-Set Strategy I (§20) &rarr;</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-linear-quadratic">Solve §15 Linear-Quadratic Problems &rarr;</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="constrained-sosc.html">&larr; Prev: §14 Constrained SOSC</a>
+      <a class="ref-pill" href="../index.html">&uarr; Concept Graph</a>
+      <a class="ref-pill topic" href="penalty-methods.html">Next: §16 Penalty Methods &rarr;</a>
+    </div>
+  </main>
+</body>
+</html>

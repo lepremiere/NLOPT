@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§17 Augmented Lagrangian Algorithms — Nonlinear Optimization</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§17</span>
+        <span class="badge badge-core">Core (compact)</span>
+        <span class="badge badge-upcoming">Upcoming (Part 2)</span>
+        <span class="badge" style="background:#fffbeb;color:#b45309;">Cluster 5 · Constrained Algorithms</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">&larr; Concept Graph</a>
+        <a class="ref-pill" href="../reduced-script.html#sec-17" target="_blank" rel="noopener">&#8599; Reduced Script §17</a>
+      </div>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Augmented Lagrangian Algorithms</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Section 16 left us with an unpleasant trade-off: smooth quadratic penalties require $\rho_k \to \infty$ (blowing up $\kappa(\nabla^2 P_\rho) = O(\rho_k)$), whereas exact $\ell_1$-penalties achieve exactness at finite $\rho$ only by sacrificing differentiability. For equality-constrained problems $\min f(x)$ s.t. $h(x) = 0$, the <strong>Augmented Lagrangian</strong> gets the best of both worlds:</p>
+      $$\mathcal{L}_A(x, \mu, \rho) := f(x) + \sum_{i=1}^p \mu_i h_i(x) + \rho \|h(x)\|^2.$$
+      <p style="margin-bottom:0;"><strong>Why $\rho_k$ does NOT need to go to $\infty$:</strong> Matching $\nabla_x \mathcal{L}_A(x_k, \mu^k, \rho_k) = \nabla f(x_k) + \sum_i (\mu_i^k + 2\rho_k h_i(x_k)) \nabla h_i(x_k) = 0$ against KKT yields the multiplier update $\mu_i^{k+1} = \mu_i^k + 2\rho_k h_i(x_k)$. Rearranging gives $h_i(x_k) = \frac{1}{2\rho_k}(\mu_i^{k+1} - \mu_i^k)$, so driving $\mu^k \to \mu^*$ enforces feasibility $h(x_k) \to 0$ <strong>with a fixed, moderate $\rho$</strong>!</p>
+    </section>
+
+    <!-- 2. Companion Interactive Visual Cross-Link -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Visual Intuition &amp; Companion Interactive Widget</h2>
+      <p>The linear tilt term $\mu^k h(x)$ shifts the unconstrained minimizer of $\mathcal{L}_A(\cdot, \mu^k, \rho)$ directly onto $x^*$ as $\mu^k \to \mu^*$ — without needing $\rho \to \infty$ and without introducing any kink.</p>
+      <div class="callout" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <span class="callout-title" style="margin-bottom:2px;">Interactive 3-Mode Comparison ($S_2$ / $\ell_1$ / $\mathcal{L}_A$)</span>
+          <span>Toggle to <strong>$\mathcal{L}_A$ (Aug. Lag. §17)</strong> in the §16 interactive widget and drag $\mu^k \to \mu^* = -1$ at finite $\rho$ to watch $x_k$ align with $x^* = 1$.</span>
+        </div>
+        <a class="ref-pill" href="penalty-methods.html#visual">&#8599; Open Interactive $\mathcal{L}_A$ Visualizer</a>
+      </div>
+      <table class="clean" style="margin-top:12px;">
+        <thead>
+          <tr><th>Method</th><th>Smooth?</th><th>Finite $\rho$ Exact?</th><th>Key Requirement / Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Quadratic Penalty $S_2$</strong> (§16)</td>
+            <td>Yes ($C^1$)</td>
+            <td>No ($\rho_k \to \infty$)</td>
+            <td>Ill-conditioning $\kappa = O(\rho_k) \to \infty$</td>
+          </tr>
+          <tr>
+            <td><strong>Exact $\ell_1$-Penalty</strong> (§16)</td>
+            <td>No (kink on $\partial\mathcal{F}$)</td>
+            <td>Yes ($\rho \ge \|(\lambda^*, \mu^*)\|_\infty$)</td>
+            <td>Needs nonsmooth solver (e.g. bundle / merit)</td>
+          </tr>
+          <tr>
+            <td><strong>Augmented Lagrangian $\mathcal{L}_A$</strong> (§17)</td>
+            <td>Yes ($C^1$ / $C^2$)</td>
+            <td>Yes (at $\mu^*$, $\rho \ge \bar\rho$)</td>
+            <td>LICQ + SOSC; outer update $\mu^{k+1} = \mu^k + 2\rho_k h(x_k)$</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. Core Results Map -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>&#8599; Reduced Script</code> pill to inspect the exact theorem and formulas.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Inexact Quadratic Penalty Limit</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 17.1</span></td>
+            <td>With $\|\nabla P_{\rho_k}(x_k)\| \le \tau_k \to 0, \rho_k \to \infty$: infeasible cluster points are stationary for $\|h(x)\|^2$; feasible cluster points under LICQ are KKT with $2\rho_{k_n} h_i(x_{k_n}) \to \mu_i^*$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-17-1" target="_blank" rel="noopener">&#8599; Thm 17.1</a></td>
+          </tr>
+          <tr>
+            <td><strong>Augmented Lagrangian Algorithm</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 17.2</span></td>
+            <td>Solve $\|\nabla_x \mathcal{L}_A(x_k, \mu^k, \rho_k)\| \le \tau_k$; update $\mu_i^{k+1} = \mu_i^k + 2\rho_k h_i(x_k)$ (17.1); update $\rho_{k+1} \ge \rho_k$, $\tau_{k+1} \le \tau_k$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#alg-17-2" target="_blank" rel="noopener">&#8599; Alg 17.2</a></td>
+          </tr>
+          <tr>
+            <td><strong>Exactness of $\mathcal{L}_A$ at $\mu^*$</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 17.3</span></td>
+            <td>If $x^*$ is a local min satisfying <strong>LICQ + SOSC</strong> with multiplier $\mu^*$, then $\exists \bar\rho &gt; 0$ s.t. $x^*$ is an isolated local minimizer of $\mathcal{L}_A(\cdot, \mu^*, \rho)$ for all $\rho \ge \bar\rho$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-17-3" target="_blank" rel="noopener">&#8599; Thm 17.3</a></td>
+          </tr>
+          <tr>
+            <td><strong>Local Error Bounds &amp; Linear Rate</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 17.4 &amp; Rem 17.5</span></td>
+            <td>Under LICQ + SOSC and $\rho_k \ge \bar\rho$: $\|x_k - x^*\| \le M\frac{\|\mu^k - \mu^*\|}{2\rho_k}$, $\|\mu^{k+1} - \mu^*\| \le M\frac{\|\mu^k - \mu^*\|}{2\rho_k}$, and $\nabla_{xx}^2 \mathcal{L}_A \succ 0$. Fixed $\rho_k &gt; M/2$ gives linear $\mu^k \to \mu^*$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-17-4" target="_blank" rel="noopener">&#8599; Thm 17.4</a> <a class="ref-pill" href="../reduced-script.html#rem-17-5" target="_blank" rel="noopener">&#8599; Rem 17.5</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Watch the Factor of $2$ in $\mu^{k+1} = \mu^k + 2\rho_k h(x_k)$!</span>
+        Because the script defines $\mathcal{L}_A(x, \mu, \rho) = f(x) + \mu^\top h(x) + \rho\|h(x)\|^2$ <strong>without $\frac{1}{2}$</strong> on $\rho\|h\|^2$, differentiating gives $2\rho h_i(x) \nabla h_i(x)$. Writing $\mu^{k+1} = \mu^k + \rho_k h(x_k)$ is off by a factor of $2$!
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Stationary Subproblem Solves Can Trap at Infeasible Points (Thm 17.1)</span>
+        Unlike Theorem 16.6 (which assumed <em>global</em> subproblem minimizers), solving penalty subproblems to stationarity can converge to an <strong>infeasible</strong> stationary point of $\|h(x)\|^2$ (e.g. a local minimum of $\|h(x)\|^2 &gt; 0$).
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 3: LICQ + SOSC + $\rho_k &gt; M/2$ Are Required for Linear Multiplier Convergence</span>
+        Theorems 17.3–17.4 require both <strong>LICQ</strong> and <strong>SOSC</strong> at $(x^*, \mu^*)$ plus $\rho_k \ge \bar\rho$ (and $\rho_k &gt; M/2$ so $\frac{M}{2\rho_k} &lt; 1$ contracts $\|\mu^k - \mu^*\|$).
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="penalty-methods.html">&larr; Penalty Methods (§16 · Generalizes)</a>
+        <a class="ref-pill topic" href="barrier-methods.html">&harr; Barrier Methods (§18 · Contrast)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-augmented-lagrangian">Solve §17 Augmented Lagrangian Problems &rarr;</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="penalty-methods.html">&larr; Prev: §16 Penalty Methods</a>
+      <a class="ref-pill" href="../index.html">&uarr; Concept Graph</a>
+      <a class="ref-pill topic" href="barrier-methods.html">Next: §18 Barrier Methods &rarr;</a>
+    </div>
+  </main>
+</body>
+</html>

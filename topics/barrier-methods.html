@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§18 Barrier &amp; Interior-Point Methods — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Context Bar & Header -->
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§18</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-upcoming">Upcoming (Part 2)</span>
+        <span class="badge" style="background:#fffbeb;color:#b45309;border:1px solid #fde68a;">Cluster 5 · Constrained Algorithms</span>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+        <a href="augmented-lagrangian.html" style="color:var(--ink-muted);text-decoration:none;font-weight:600;">← §17 Aug. Lagrangian</a>
+        <a href="sqp-algorithms.html" style="color:var(--ink-muted);text-decoration:none;font-weight:600;">§19 SQP →</a>
+      </div>
+    </div>
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Barrier &amp; Interior-Point Methods</h1>
+
+    <!-- Section 1: Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Penalty methods (§16) approach the feasible boundary $\partial\mathcal{F}$ from the <strong>outside</strong> using infeasible iterates. <strong>Barrier methods flip the side of approach:</strong> for convex inequality-constrained problems $\min f(x)$ s.t. $g(x) \le 0$, we stay strictly inside the open interior $\mathcal{F}_0 := \{x \in \mathbb{R}^n : g(x) &lt; 0\}$ by adding a smooth barrier wall $\tau b(x)$ (flagship: the <strong>log-barrier</strong> $b(x) = -\sum_{i=1}^m \ln(-g_i(x))$) that blows up to $+\infty$ as any $g_i(x) \nearrow 0$.</p>
+      <p style="margin-bottom:0;">As the barrier parameter $\tau_k \searrow 0$, the unconstrained minimizers $x_\tau \in \mathcal{F}_0$ of $B_\tau(x) = f(x) + \tau b(x)$ trace a smooth curve inside $\mathcal{F}_0$ called the <strong>central path</strong>, driving $f(x_k) \searrow f(x^*)$ monotonically from above. Defining $\lambda_i^\tau := -\tau / g_i(x_\tau) &gt; 0$ turns $\nabla B_\tau(x_\tau) = 0$ directly into perturbed KKT complementarity $(\lambda^\tau)^\top g(x_\tau) = -m\tau$ — giving both the stopping criterion $|m\tau_k| \le \mathrm{TOL}$ and the motivation for <strong>primal-dual interior-point methods</strong> that avoid the $O(1/\tau)$ ill-conditioning of $\nabla^2 B_\tau$.</p>
+    </section>
+
+    <!-- Section 2: Interactive 2D Visual Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive 2D Visual: Log-Barrier Central Path $x_\tau$ in $\mathcal{F}_0$</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Drag $\tau \searrow 0$ (or halve $\tau$) to watch the log-barrier minimizer $x_\tau$ travel along the <strong>central path</strong> inside the convex polygon $\mathcal{F}_0 = \{g(x) &lt; 0\}$ toward the vertex optimum $x^* = (1.5, 0.5)$ for $f(x) = \frac{1}{2}\|(x_1 - 2.5, x_2 - 1.0)\|^2$, while $(\lambda^\tau)^\top g(x_\tau) = -4\tau \to 0$.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="barrier-svg" viewBox="-15 -15 390 330" style="width:100%;height:340px;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <label for="tau-slider" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Barrier parameter $\tau$</span>
+              <span id="tau-val" style="color:#2563eb;">0.400</span>
+            </label>
+            <input id="tau-slider" type="range" min="0" max="100" step="1" value="68" style="width:100%;margin-top:6px;" />
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-muted);margin-top:2px;">
+              <span>$\tau = 0.005$ (near $x^*$)</span>
+              <span>$\tau = 1.50$ (analytic center)</span>
+            </div>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" id="tau-halve-btn">Halve $\tau \leftarrow \tau / 2$</button>
+            <button type="button" class="preset-btn" id="tau-reset-btn">Reset $\tau = 1.20$</button>
+          </div>
+          <div class="readout-box" id="barrier-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#16a34a;font-weight:700;">■ $\mathcal{F}_0$ (strict interior)</span> ·
+            <span style="color:#2563eb;font-weight:700;">— Central path $x_\tau$</span> ·
+            <span style="color:#0284c7;font-weight:700;">● Current $x_\tau$</span> ·
+            <span style="color:#dc2626;font-weight:700;">★ $x^*$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Open any theorem or proof pattern side-by-side in the Reduced Script.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Strict vs. Topological Interior</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 18.1</span></td>
+            <td>For convex differentiable $g_i$, if $\mathcal{F}_0 = \{g &lt; 0\} \neq \emptyset$ (Slater), then $\operatorname{int}(\mathcal{F}) = \mathcal{F}_0$ and $\overline{\mathcal{F}_0} = \mathcal{F}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-18-1" target="_blank" rel="noopener">↗ Lem 18.1</a></td>
+          </tr>
+          <tr>
+            <td><strong>Standard Barrier &amp; Log-Barrier</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 18.2</span></td>
+            <td>$b(x) = \sum_{i=1}^m c(-g_i(x))$ with $c$ smooth, strictly convex, decreasing, $c(t) \to +\infty$ as $t \searrow 0$; flagship $c(t) = -\ln t$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-18-2" target="_blank" rel="noopener">↗ Def 18.2</a></td>
+          </tr>
+          <tr>
+            <td><strong>Subproblem Existence &amp; FOC</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 18.3</span></td>
+            <td>Under compact $\mathcal{F}$ and $\mathcal{F}_0 \neq \emptyset$, $x_\tau \in \mathcal{F}_0$ exists despite open $\mathcal{F}_0$ (barrier blow-up closes sublevel sets!) and solves $(BP_\tau) \iff \nabla B_\tau(x_\tau) = 0$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-18-3" target="_blank" rel="noopener">↗ Thm 18.3</a></td>
+          </tr>
+          <tr>
+            <td><strong>Global Convergence &amp; Monotonicity</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 18.4, Thm 18.6</span></td>
+            <td>Two-step optimality addition proves $b(x_k) \nearrow$ and $f(x_k) \searrow \min_{\mathcal{F}} f$ from above; $\overline{\mathcal{F}_0} = \mathcal{F}$ secures global optimality of cluster points.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-18-6" target="_blank" rel="noopener">↗ Thm 18.6</a> <a class="ref-pill" href="../reduced-script.html#pattern-two-step-monotonicity" target="_blank" rel="noopener">↗ Pattern 16</a></td>
+          </tr>
+          <tr>
+            <td><strong>Central Path &amp; Primal-Dual Fix</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Rem 18.5 &amp; pp. 123–125</span></td>
+            <td>$\lambda_i^\tau = -\tau / g_i(x_\tau) &gt; 0$ yields $(\lambda^\tau)^\top g(x_\tau) = -m\tau$ and stopping rule $|m\tau_k| \le \mathrm{TOL}$; primal-dual Newton on $\lambda_i g_i(x) = -\tau$ avoids $\kappa(\nabla^2 B_\tau) = O(1/\tau)$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#rem-18-5" target="_blank" rel="noopener">↗ Rem 18.5</a> <a class="ref-pill" href="../reduced-script.html#central-path" target="_blank" rel="noopener">↗ Central Path</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: $\operatorname{int}(\mathcal{F}) \neq \emptyset$ does NOT imply $\mathcal{F}_0 \neq \emptyset$ (p. 121 Counterexample)</span>
+        The convex $C^1$ function $g(x) = (x+1)^2$ ($x &lt; -1$), $0$ ($x \in [-1,1]$), $(x-1)^2$ ($x &gt; 1$) has $\mathcal{F} = [-1,1]$ and $\operatorname{int}(\mathcal{F}) = (-1,1) \neq \emptyset$, yet $\mathcal{F}_0 = \{g &lt; 0\} = \emptyset$! Barrier methods strictly require <strong>$\mathcal{F}_0 \neq \emptyset$ (Slater)</strong> and <strong>cannot handle equality constraints $h(x) = 0$ directly</strong>.
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Why Weierstraß Cannot Be Applied Directly to $\mathcal{F}_0$ in Theorem 18.3</span>
+        Because $\mathcal{F}_0$ is <em>open</em>, compactness of $\mathcal{F}$ does not make $\mathcal{F}_0$ compact. You must prove the sublevel set $N_{B_\tau}(\tilde x) \subset \mathcal{F}_0$ is closed by ruling out boundary limit points $y \in \partial\mathcal{F}$ using $b(y_\ell) \to +\infty$ while $f$ stays bounded on $\mathcal{F}$.
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Script Note on Thm 18.6 (pp. 124–125)]</span>
+        On p. 124, the script proof prints a stray minus sign in $b(x) = \sum -c(-g_i(x))$ instead of $+c(-g_i(x))$; on p. 125, it writes $\nabla B_\tau(x) - \sum \frac{\tau}{g_i(x)}\nabla g_i(x) = 0$ where the first term should be $\nabla f(x)$. See <a href="../reduced-script.html#thm-18-6" target="_blank" rel="noopener">Reduced Script Thm 18.6</a>.
+      </div>
+    </section>
+
+    <!-- Section 5: Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="existence.html">← Existence (§3)</a>
+        <a class="ref-pill topic" href="penalty-methods.html">↔ Penalty Methods (§16)</a>
+        <a class="ref-pill topic" href="augmented-lagrangian.html">↔ Augmented Lagrangian (§17)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-barrier-methods">Practice §18 Problems in Exercise Book →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="augmented-lagrangian.html">← Prev: §17 Augmented Lagrangian</a>
+      <a class="ref-pill topic" href="sqp-algorithms.html">Next: §19 SQP Algorithms →</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var svg = document.getElementById('barrier-svg');
+      var slider = document.getElementById('tau-slider');
+      var tauVal = document.getElementById('tau-val');
+      var readout = document.getElementById('barrier-readout');
+      var halveBtn = document.getElementById('tau-halve-btn');
+      var resetBtn = document.getElementById('tau-reset-btn');
+
+      // Polygon constraints g_i(x) = a_i^T x - b_i <= 0
+      // g1: x1 + x2 - 2 <= 0
+      // g2: 2*x1 - x2 - 2.5 <= 0
+      // g3: -x1 - 1 <= 0
+      // g4: -x2 - 1 <= 0
+      var CONSTRAINTS = [
+        { a: [1, 1], b: 2.0, label: 'g_1' },
+        { a: [2, -1], b: 2.5, label: 'g_2' },
+        { a: [-1, 0], b: 1.0, label: 'g_3' },
+        { a: [0, -1], b: 1.0, label: 'g_4' }
+      ];
+      // Objective f(x) = 0.5*((x1 - 2.5)^2 + (x2 - 1.0)^2)
+      // Unconstrained min: (2.5, 1.0). Constrained min: x* = (1.5, 0.5), f(x*) = 0.625, lambda* = (2/3, 1/6, 0, 0).
+      var TARGET = [2.5, 1.0];
+      var X_STAR = [1.5, 0.5];
+
+      function evalG(x) {
+        return CONSTRAINTS.map(function (c) {
+          return c.a[0] * x[0] + c.a[1] * x[1] - c.b;
+        });
+      }
+
+      function evalF(x) {
+        var dx = x[0] - TARGET[0], dy = x[1] - TARGET[1];
+        return 0.5 * (dx * dx + dy * dy);
+      }
+
+      function evalGradAndHessB(x, tau) {
+        var g = evalG(x);
+        var grad = [x[0] - TARGET[0], x[1] - TARGET[1]];
+        var H00 = 1, H01 = 0, H11 = 1;
+        for (var i = 0; i < CONSTRAINTS.length; i++) {
+          var negG = -g[i];
+          if (negG <= 1e-12) return null;
+          var a = CONSTRAINTS[i].a;
+          var coeff = tau / negG;
+          grad[0] += coeff * a[0];
+          grad[1] += coeff * a[1];
+          var hCoeff = tau / (negG * negG);
+          H00 += hCoeff * a[0] * a[0];
+          H01 += hCoeff * a[0] * a[1];
+          H11 += hCoeff * a[1] * a[1];
+        }
+        return { grad: grad, H: [[H00, H01], [H01, H11]], g: g };
+      }
+
+      function evalB(x, tau) {
+        var g = evalG(x);
+        var bSum = 0;
+        for (var i = 0; i < g.length; i++) {
+          if (g[i] >= 0) return Infinity;
+          bSum -= Math.log(-g[i]);
+        }
+        return evalF(x) + tau * bSum;
+      }
+
+      function solveCentralPoint(tau, xInit) {
+        var x = xInit ? [xInit[0], xInit[1]] : [0.0, 0.0];
+        for (var it = 0; it < 35; it++) {
+          var gh = evalGradAndHessB(x, tau);
+          if (!gh) break;
+          var gr = gh.grad, H = gh.H;
+          var gNorm = Math.hypot(gr[0], gr[1]);
+          if (gNorm < 1e-10) break;
+          var det = H[0][0] * H[1][1] - H[0][1] * H[0][1];
+          var d0 = -(H[1][1] * gr[0] - H[0][1] * gr[1]) / det;
+          var d1 = -(-H[1][0] * gr[0] + H[0][0] * gr[1]) / det;
+          var slope = gr[0] * d0 + gr[1] * d1;
+          var step = 1.0;
+          var curB = evalB(x, tau);
+          while (step > 1e-8) {
+            var cand = [x[0] + step * d0, x[1] + step * d1];
+            var candB = evalB(cand, tau);
+            if (isFinite(candB) && candB <= curB + 1e-4 * step * slope) {
+              x = cand;
+              break;
+            }
+            step *= 0.5;
+          }
+          if (step <= 1e-8) break;
+        }
+        return x;
+      }
+
+      function condNumber2x2(H) {
+        var tr = H[0][0] + H[1][1];
+        var det = H[0][0] * H[1][1] - H[0][1] * H[1][0];
+        var disc = Math.sqrt(Math.max(0, tr * tr - 4 * det));
+        var lMax = 0.5 * (tr + disc);
+        var lMin = 0.5 * (tr - disc);
+        return lMax / Math.max(lMin, 1e-12);
+      }
+
+      // Precompute central path curve for smooth SVG display
+      var PATH_POINTS = [];
+      (function () {
+        var warm = [0.0, 0.0];
+        for (var k = 0; k <= 50; k++) {
+          var t = 1.5 * Math.pow(0.005 / 1.5, k / 50);
+          warm = solveCentralPoint(t, warm);
+          PATH_POINTS.push(warm);
+        }
+      })();
+
+      function sliderToTau(v) {
+        // v in [0, 100] -> log scale from 0.005 (v=0) to 1.50 (v=100)
+        return 0.005 * Math.pow(1.50 / 0.005, v / 100);
+      }
+      function tauToSlider(tau) {
+        var clamped = Math.max(0.005, Math.min(1.50, tau));
+        return Math.round(100 * Math.log(clamped / 0.005) / Math.log(1.50 / 0.005));
+      }
+
+      // Coordinate transform: x1 in [-1.4, 2.8], x2 in [-1.4, 3.2]
+      function toX(x1) { return 115 + x1 * 78; }
+      function toY(x2) { return 230 - x2 * 64; }
+
+      function render() {
+        var tau = sliderToTau(parseFloat(slider.value));
+        tauVal.textContent = tau.toFixed(3);
+
+        // Solve central point warmly from closest path point
+        var xTau = solveCentralPoint(tau, [0.2, 0.2]);
+        var g = evalG(xTau);
+        var gh = evalGradAndHessB(xTau, tau);
+        var lambdas = g.map(function (gi) { return -tau / gi; });
+        var compSum = 0;
+        for (var i = 0; i < 4; i++) compSum += lambdas[i] * g[i];
+        var kappa = gh ? condNumber2x2(gh.H) : 1;
+
+        // Polygon vertices: (-1,-1), (0.75,-1), (1.5,0.5), (-1,3)
+        var polyVerts = [[-1, -1], [0.75, -1], [1.5, 0.5], [-1, 3]];
+        var polyPts = polyVerts.map(function (p) { return toX(p[0]).toFixed(1) + ',' + toY(p[1]).toFixed(1); }).join(' ');
+
+        var html = '';
+        // Grid & axes
+        html += '<line x1="0" y1="' + toY(0) + '" x2="360" y2="' + toY(0) + '" stroke="#cbd5e1" stroke-width="1"/>';
+        html += '<line x1="' + toX(0) + '" y1="0" x2="' + toX(0) + '" y2="305" stroke="#cbd5e1" stroke-width="1"/>';
+        html += '<text x="345" y="' + (toY(0) - 5) + '" font-size="11" fill="#64748b">x1</text>';
+        html += '<text x="' + (toX(0) + 6) + '" y="14" font-size="11" fill="#64748b">x2</text>';
+
+        // Contours of f around TARGET (2.5, 1.0)
+        [0.5, 1.0, 1.5, 2.2, 3.0].forEach(function (r) {
+          html += '<ellipse cx="' + toX(TARGET[0]).toFixed(1) + '" cy="' + toY(TARGET[1]).toFixed(1) + '" rx="' + (r * 78).toFixed(1) + '" ry="' + (r * 64).toFixed(1) + '" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,3"/>';
+        });
+
+        // Feasible polygon F_0
+        html += '<polygon points="' + polyPts + '" fill="rgba(22,163,74,0.10)" stroke="#16a34a" stroke-width="2.2"/>';
+        html += '<text x="' + toX(-0.55) + '" y="' + toY(1.2) + '" font-size="12" font-weight="700" fill="#15803d">F_0 (g &lt; 0)</text>';
+
+        // Central path polyline
+        var pathStr = PATH_POINTS.map(function (p) { return toX(p[0]).toFixed(1) + ',' + toY(p[1]).toFixed(1); }).join(' ');
+        html += '<polyline points="' + pathStr + '" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>';
+
+        // Unconstrained min marker
+        html += '<circle cx="' + toX(TARGET[0]) + '" cy="' + toY(TARGET[1]) + '" r="4.5" fill="#94a3b8"/>';
+        html += '<text x="' + (toX(TARGET[0]) + 7) + '" y="' + (toY(TARGET[1]) + 4) + '" font-size="11" fill="#64748b">unconstr. min</text>';
+
+        // Optimal vertex x* = (1.5, 0.5)
+        html += '<circle cx="' + toX(X_STAR[0]) + '" cy="' + toY(X_STAR[1]) + '" r="6" fill="#dc2626"/>';
+        html += '<text x="' + (toX(X_STAR[0]) + 8) + '" y="' + (toY(X_STAR[1]) + 4) + '" font-size="12" font-weight="700" fill="#dc2626">x* (1.5, 0.5)</text>';
+
+        // Current x_tau
+        html += '<circle cx="' + toX(xTau[0]).toFixed(1) + '" cy="' + toY(xTau[1]).toFixed(1) + '" r="6.5" fill="#0284c7" stroke="#fff" stroke-width="2"/>';
+        html += '<text x="' + (toX(xTau[0]) - 28).toFixed(1) + '" y="' + (toY(xTau[1]) - 10).toFixed(1) + '" font-size="12" font-weight="700" fill="#0369a1">x_τ</text>';
+
+        svg.innerHTML = html;
+
+        readout.innerHTML =
+          '<div><strong>Parameter:</strong> $\\tau = ' + tau.toFixed(4) + '$</div>' +
+          '<div><strong>Central path point:</strong> <span class="hi">$x_\\tau = (' + xTau[0].toFixed(3) + ',\\, ' + xTau[1].toFixed(3) + ') \\in \\mathcal{F}_0$</span></div>' +
+          '<div><strong>Objective decrease:</strong> $f(x_\\tau) = ' + evalF(xTau).toFixed(4) + '$ &nbsp;(vs. $f(x^*) = 0.6250$)</div>' +
+          '<div><strong>Multipliers:</strong> $\\lambda^\\tau = (' + lambdas.map(function (l) { return l.toFixed(3); }).join(',\\, ') + ')$</div>' +
+          '<div><strong>Perturbed comp.:</strong> <span class="hi">$(\\lambda^\\tau)^\\top g(x_\\tau) = ' + compSum.toFixed(4) + ' = -4\\tau$</span></div>' +
+          '<div><strong>Ill-conditioning:</strong> <span class="warn">$\\kappa(\\nabla^2 B_\\tau(x_\\tau)) \\approx ' + kappa.toFixed(1) + '$</span> ($O(1/\\tau)$)</div>';
+
+        if (window.NLOPT_APP) window.NLOPT_APP.renderMath(readout);
+      }
+
+      slider.addEventListener('input', render);
+      halveBtn.addEventListener('click', function () {
+        var nextTau = Math.max(0.005, sliderToTau(parseFloat(slider.value)) * 0.5);
+        slider.value = String(tauToSlider(nextTau));
+        render();
+      });
+      resetBtn.addEventListener('click', function () {
+        slider.value = String(tauToSlider(1.20));
+        render();
+      });
+
+      slider.value = String(tauToSlider(0.40));
+      render();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§13a Cones &amp; Constraint Qualifications — Nonlinear Optimization</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§13a</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-drilled">Drilled (Sheet 08)</span>
+        <span class="badge" style="background:#f5f3ff;color:#7c3aed;">Cluster 4 · Constrained Theory</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">&larr; Concept Graph</a>
+        <a class="ref-pill" href="../reduced-script.html#sec-13a" target="_blank" rel="noopener">&#8599; Reduced Script §13a</a>
+      </div>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Cones &amp; Constraint Qualifications</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>In unconstrained optimization (§5), you can move in any direction $s \in \mathbb{R}^n$, forcing $\nabla f(x^*) = 0$. On a general feasible set $\mathcal{F} \subset \mathbb{R}^n$, you can only move along sequences $\{x_k\} \subset \mathcal{F}$ approaching $x^*$. The limiting directions form the <strong>tangent cone</strong> $T(\mathcal{F}; x^*)$, giving the exact, CQ-free primal condition $\nabla f(x^*)^\top s \ge 0$ for all $s \in T(\mathcal{F}; x^*)$ (equivalently $-\nabla f(x^*) \in T(\mathcal{F}; x^*)^*$).</p>
+      <p style="margin-bottom:0;"><strong>The bottleneck:</strong> $T(\mathcal{F}; x^*)$ is geometric and hard to compute from nonlinear formulas $h(x) = 0$, $g(x) \le 0$. We replace it with the algebraically easy <strong>linearization cone</strong> $L(\mathcal{F}; x^*) = \{s : g'_{A(x^*)}(x^*)s \le 0,\; h'(x^*)s = 0\}$. Inclusion $T(\mathcal{F}; x^*) \subseteq L(\mathcal{F}; x^*)$ always holds, but the reverse inclusion can fail at cusps or degenerate representations! <strong>Constraint Qualifications (CQs)</strong> — $\text{LICQ} \implies \text{MFCQ} \implies \text{ACQ} \implies \text{GCQ}$ (plus Affine &amp; Slater) — guarantee $T = L$ so KKT multipliers exist.</p>
+    </section>
+
+    <!-- 2. Interactive Visual Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive 2D Visual: Tangent Cone $T(\mathcal{F}; x)$ vs. Linearization Cone $L(\mathcal{F}; x)$</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Switch presets to compare the true geometric tangent cone $T(\mathcal{F}; x)$ against the algebraic linearization cone $L(\mathcal{F}; x)$, and inspect why Example 13.22 (cusp) and Example 13.23 ($x_2^2 = 0$) break ACQ.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="cones-svg" viewBox="-200 -170 400 340" style="width:100%;height:340px;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">Constraint Geometry Preset</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn active" data-preset="regular">Regular vertex</button>
+              <button type="button" class="preset-btn" data-preset="cusp">Ex 13.22 Cusp</button>
+              <button type="button" class="preset-btn" data-preset="sq0">Ex 13.23: $x_2^2 = 0$</button>
+              <button type="button" class="preset-btn" data-preset="lin0">Rem 13.24: $x_2 = 0$</button>
+            </div>
+          </div>
+          <div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
+              <input id="toggle-dual" type="checkbox" checked />
+              <span>Overlay Dual Cones $T(\mathcal{F}; x)^*$ and $L(\mathcal{F}; x)^*$</span>
+            </label>
+          </div>
+          <div class="readout-box" id="cones-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#0284c7;font-weight:700;">&#9632; Feasible $\mathcal{F}$</span> &middot;
+            <span style="color:#16a34a;font-weight:700;">&#9473; $T(\mathcal{F}; 0)$</span> &middot;
+            <span style="color:#d97706;font-weight:700;">&#9476; $L(\mathcal{F}; 0)$</span> &middot;
+            <span style="color:#7c3aed;font-weight:700;">&#9679; Dual $T^*/L^*$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Core Results Map -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Every definition, CQ theorem, and counterexample maps directly to its canonical anchor in the Reduced Script.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cones &amp; Primal Optimality</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 13.1–13.5, Thm 13.4</span></td>
+            <td>At local min $x^* \in \mathcal{F}$, $\nabla f(x^*)^\top s \ge 0\;\forall s \in T(\mathcal{F}; x^*)$, i.e., $-\nabla f(x^*) \in T(\mathcal{F}; x^*)^*$ (<strong>no CQ needed</strong>; proved via tangent-sequence Taylor limit).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-13-4" target="_blank" rel="noopener">&#8599; Thm 13.4</a> <a class="ref-pill" href="../reduced-script.html#pattern-tangent-taylor" target="_blank" rel="noopener">&#8599; Pattern 10</a></td>
+          </tr>
+          <tr>
+            <td><strong>Convex Tangent Cone &amp; VI</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 13.6, Lem 13.7, Cor 13.8</span></td>
+            <td>For convex $C$, $T(C; x) = \overline{K(C; x)}$, making Thm 13.4 equivalent to (VI) $\nabla f(x^*)^\top (x - x^*) \ge 0$. Non-convex sets only satisfy $T \subseteq \overline{K}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-13-7" target="_blank" rel="noopener">&#8599; Lem 13.7</a> <a class="ref-pill" href="../reduced-script.html#cor-13-8" target="_blank" rel="noopener">&#8599; Cor 13.8</a></td>
+          </tr>
+          <tr>
+            <td><strong>Linearization Cone &amp; ACQ</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 13.9–13.11, Lem 13.25</span></td>
+            <td>$L(\mathcal{F}; x) = \{s : g'_{A(x)}(x)s \le 0,\; h'(x)s = 0\}$. Always $T(\mathcal{F}; x) \subseteq L(\mathcal{F}; x)$; <strong>ACQ</strong> holds iff $T(\mathcal{F}; x) = L(\mathcal{F}; x)$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-13-11" target="_blank" rel="noopener">&#8599; Def 13.11</a> <a class="ref-pill" href="../reduced-script.html#lem-13-25" target="_blank" rel="noopener">&#8599; Lem 13.25</a></td>
+          </tr>
+          <tr>
+            <td><strong>Affine &amp; Slater CQs</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 13.26, Thm 13.31, Cor 13.34</span></td>
+            <td>Affine $h, g_{A(x)} \implies$ ACQ (even without LICQ!). Convex active $g_i$ + Slater point $g_i(v) &lt; 0$ $\implies$ strict direction $d = v - x \implies$ ACQ.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-13-26" target="_blank" rel="noopener">&#8599; Thm 13.26</a> <a class="ref-pill" href="../reduced-script.html#cor-13-34" target="_blank" rel="noopener">&#8599; Cor 13.34</a> <a class="ref-pill" href="../reduced-script.html#pattern-straight-line-cq" target="_blank" rel="noopener">&#8599; Pattern 11</a></td>
+          </tr>
+          <tr>
+            <td><strong>MFCQ &amp; LICQ Hierarchy</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 13.36, Thm 13.37, Def 13.38</span></td>
+            <td><strong>LICQ</strong> (all active $\nabla h_j, \nabla g_i$ lin. indep.) $\implies$ <strong>MFCQ</strong> ($\nabla h_j$ indep. + $\exists d: h'd=0, g'_{A}d &lt; 0$) $\implies$ <strong>ACQ</strong> $\implies$ <strong>GCQ</strong> $\implies$ KKT.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-13-36" target="_blank" rel="noopener">&#8599; MFCQ</a> <a class="ref-pill" href="../reduced-script.html#thm-13-37" target="_blank" rel="noopener">&#8599; Thm 13.37</a> <a class="ref-pill" href="../reduced-script.html#def-13-38" target="_blank" rel="noopener">&#8599; LICQ</a></td>
+          </tr>
+          <tr>
+            <td><strong>ACQ Counterexamples</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Ex 13.22, Ex 13.23, Rem 13.24</span></td>
+            <td>Cusp ($-x_1^3+x_2 \le 0, -x_2 \le 0$) breaks ACQ and KKT; $x_2^2 = 0$ vs. $x_2 = 0$ proves ACQ depends on algebraic equations $(g, h)$, not just $\mathcal{F}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#ex-13-22" target="_blank" rel="noopener">&#8599; Ex 13.22</a> <a class="ref-pill" href="../reduced-script.html#ex-13-23" target="_blank" rel="noopener">&#8599; Ex 13.23</a> <a class="ref-pill" href="../reduced-script.html#rem-13-24" target="_blank" rel="noopener">&#8599; Rem 13.24</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: ACQ / LICQ / MFCQ are NOT purely geometric properties of $\mathcal{F}$</span>
+        Rewriting $x_2 = 0$ as $x_2^2 = 0$ (Example 13.23 &amp; Remark 13.24) leaves the set $\mathcal{F}$ and its tangent cone $T(\mathcal{F}; 0)$ <strong>unchanged</strong>, yet blows up $L(\mathcal{F}; 0)$ from $\{s_2 = 0\}$ to $\mathbb{R}^2$ because $\nabla(x_2^2)|_0 = 0$. Always check the explicit formulas $(g, h)$!
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Linear dependence of active gradients does NOT automatically break ACQ or KKT</span>
+        If all active constraints are <strong>affine</strong> (e.g. redundant linear box/triangle walls at a degenerate vertex), <strong>Theorem 13.26</strong> still guarantees ACQ even though both LICQ and MFCQ fail! (Only uniqueness of multipliers is lost.)
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 3: Non-convex $M$ breaks $T(M; x) = \overline{K(M; x)}$ (Sheet 08 Ex 2.2)</span>
+        Inclusion $T(M; x) \subseteq \overline{K(M; x)}$ always holds, but equality in Lemma 13.7 requires convexity of $M$. Example: $M = \{(x_1, x_2) : x_2 = |x_1| \text{ or } x_2 = 0\}$ / non-convex spiral or circle complement leaves $T \subsetneq \overline{K}$.
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Sheet 08 Numbering Drift Note]</span>
+        Sheet 08 Ex 2.2(b) asks you to prove <em>Lemma 13.6</em> — in the Jan 26, 2026 English script this is <a href="../reduced-script.html#lem-13-7" target="_blank" rel="noopener">Lemma 13.7</a> (p. 86; Definition 13.6 is the conic hull $K(C; x)$).
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="convexity-vi.html">&larr; Convexity &amp; VI (§4 · Generalizes)</a>
+        <a class="ref-pill topic" href="kkt-conditions.html">KKT Conditions &amp; Lagrangian (§13b) &rarr;</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-cones-cqs">Solve §13a Cones &amp; CQs Problems &rarr;</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="nelder-mead.html">&larr; Prev: §12 Nelder–Mead</a>
+      <a class="ref-pill" href="../index.html">&uarr; Concept Graph</a>
+      <a class="ref-pill topic" href="kkt-conditions.html">Next: §13b KKT Conditions &rarr;</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const svg = document.getElementById('cones-svg');
+      const readout = document.getElementById('cones-readout');
+      const dualToggle = document.getElementById('toggle-dual');
+      const buttons = document.querySelectorAll('.preset-btn[data-preset]');
+      let preset = 'regular';
+
+      const PRESETS = {
+        regular: {
+          title: 'Regular Vertex: $g_1(x) = -x_2 \\le 0,\\; g_2(x) = (x_1-1)^2 + x_2^2 - 1 \\le 0$ at $x^* = (0,0)^\\top$',
+          acq: true,
+          cqBadge: '<span class="hi">LICQ &rArr; MFCQ &rArr; ACQ holds ($T = L$)</span>',
+          Tdesc: '$T(\\mathcal{F}; 0) = \\{s \\in \\mathbb{R}^2 : s_1 \\ge 0,\\; s_2 \\ge 0\\}$',
+          Ldesc: '$L(\\mathcal{F}; 0) = \\{s \\in \\mathbb{R}^2 : s_1 \\ge 0,\\; s_2 \\ge 0\\}$',
+          Ddesc: '$T^* = L^* = \\{d \\in \\mathbb{R}^2 : d_1 \\le 0,\\; d_2 \\le 0\\}$',
+          note: 'Both active gradients $\\nabla g_1(0) = (0,-1)^\\top$ and $\\nabla g_2(0) = (-2,0)^\\top$ are linearly independent.'
+        },
+        cusp: {
+          title: 'Ex 13.22 Cusp: $g_1(x) = -x_1^3 + x_2 \\le 0,\\; g_2(x) = -x_2 \\le 0$ at $x^* = (0,0)^\\top$',
+          acq: false,
+          cqBadge: '<span class="warn">ACQ FAILS ($T \\subsetneq L$) &mdash; KKT fails for $f(x)=x_1$!</span>',
+          Tdesc: '$T(\\mathcal{F}; 0) = \\{s \\in \\mathbb{R}^2 : s_1 \\ge 0,\\; s_2 = 0\\}$ (half-line)',
+          Ldesc: '$L(\\mathcal{F}; 0) = \\{s \\in \\mathbb{R}^2 : s_2 = 0\\}$ (full $s_1$-axis)',
+          Ddesc: '$T^* = \\{d_1 \\le 0\\} \\supsetneq \\{d_1 = 0\\} = L^*$; $(-1,0)^\\top \\in T^* \\setminus L^*$',
+          note: 'Anti-parallel gradients $\\nabla g_1(0)=(0,1)^\\top$, $\\nabla g_2(0)=(0,-1)^\\top$ pinch $\\mathcal{F}$ to a cusp.'
+        },
+        sq0: {
+          title: 'Ex 13.23 Equality Failure: $h(x) = x_2^2 = 0$ at $x^* = (0,0)^\\top$',
+          acq: false,
+          cqBadge: '<span class="warn">ACQ FAILS ($T \\subsetneq L$) due to $\\nabla h(0) = (0,0)^\\top$</span>',
+          Tdesc: '$T(\\mathcal{F}; 0) = \\{s \\in \\mathbb{R}^2 : s_2 = 0\\}$ (horizontal line)',
+          Ldesc: '$L(\\mathcal{F}; 0) = \\{s \\in \\mathbb{R}^2 : 0 \\cdot s = 0\\} = \\mathbb{R}^2$ (entire plane!)',
+          Ddesc: '$T^* = \\{d_1 = 0\\} \\supsetneq \\{(0,0)^\\top\\} = L^*$',
+          note: 'Because $h\'(0) = (0,0)$, the linearization imposes zero constraints on $s$.'
+        },
+        lin0: {
+          title: 'Rem 13.24 Reformulation: $\\tilde h(x) = x_2 = 0$ at $x^* = (0,0)^\\top$',
+          acq: true,
+          cqBadge: '<span class="hi">ACQ RESTORED ($T = \\tilde L$) for the exact same $\\mathcal{F}$!</span>',
+          Tdesc: '$T(\\mathcal{F}; 0) = \\{s \\in \\mathbb{R}^2 : s_2 = 0\\}$ (unchanged)',
+          Ldesc: '$\\tilde L(\\mathcal{F}; 0) = \\{s \\in \\mathbb{R}^2 : s_2 = 0\\}$',
+          Ddesc: '$T^* = \\tilde L^* = \\{d \\in \\mathbb{R}^2 : d_1 = 0\\}$',
+          note: 'Same geometric set $\\mathcal{F}$, but $\\nabla \\tilde h(0) = (0,1)^\\top \\neq 0$ gives LICQ &amp; ACQ.'
+        }
+      };
+
+      function render() {
+        const p = PRESETS[preset];
+        const showDual = dualToggle.checked;
+        let out = '';
+
+        // Subtle grid & axes
+        out += '<rect x="-200" y="-170" width="400" height="340" fill="#f8fafc" rx="6"/>';
+        out += '<line x1="-190" y1="0" x2="190" y2="0" stroke="#cbd5e1" stroke-width="1"/>';
+        out += '<line x1="0" y1="-160" x2="0" y2="160" stroke="#cbd5e1" stroke-width="1"/>';
+        out += '<text x="174" y="-6" font-size="11" fill="#64748b">x₁</text>';
+        out += '<text x="6" y="-148" font-size="11" fill="#64748b">x₂</text>';
+
+        if (preset === 'regular') {
+          // Upper half-disk centered at (1,0) scaled by 90px
+          const R = 90;
+          out += `<path d="M 0,0 A ${R} ${R} 0 0 1 ${2*R},0 L 0,0 Z" fill="rgba(2,132,199,0.16)" stroke="#0284c7" stroke-width="2"/>`;
+          out += '<text x="72" y="-32" font-size="12" font-weight="700" fill="#0369a1">F</text>';
+          if (showDual) {
+            out += '<polygon points="0,0 -180,0 -180,150 0,150" fill="rgba(124,58,237,0.12)" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="3,3"/>';
+            out += '<text x="-118" y="88" font-size="12" font-weight="700" fill="#6d28d9">T* = L*</text>';
+          }
+          // T = L = first quadrant
+          out += '<polygon points="0,0 180,0 180,-150 0,-150" fill="rgba(22,163,74,0.14)"/>';
+          out += '<line x1="0" y1="0" x2="170" y2="0" stroke="#16a34a" stroke-width="3"/>';
+          out += '<line x1="0" y1="0" x2="0" y2="-140" stroke="#16a34a" stroke-width="3"/>';
+          out += '<line x1="0" y1="0" x2="170" y2="0" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4"/>';
+          out += '<line x1="0" y1="0" x2="0" y2="-140" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4"/>';
+          out += '<text x="95" y="-105" font-size="12" font-weight="700" fill="#15803d">T(F;0) = L(F;0)</text>';
+          // Active gradients
+          out += '<line x1="0" y1="0" x2="0" y2="55" stroke="#7c3aed" stroke-width="2.2"/>';
+          out += '<line x1="0" y1="0" x2="-65" y2="0" stroke="#7c3aed" stroke-width="2.2"/>';
+          out += '<text x="6" y="54" font-size="11" font-weight="700" fill="#7c3aed">∇g₁</text>';
+          out += '<text x="-78" y="-7" font-size="11" font-weight="700" fill="#7c3aed">∇g₂</text>';
+        } else if (preset === 'cusp') {
+          // Cusp: 0 <= x2 <= x1^3, scaled: X = 90*x1, Y = -90*x2
+          let d = 'M 0,0 ';
+          for (let x = 0; x <= 1.35; x += 0.05) {
+            const px = x * 115;
+            const py = -(x * x * x) * 65;
+            d += `L ${px.toFixed(1)},${py.toFixed(1)} `;
+          }
+          d += 'L 155,0 Z';
+          out += `<path d="${d}" fill="rgba(2,132,199,0.20)" stroke="#0284c7" stroke-width="2"/>`;
+          out += '<text x="120" y="-44" font-size="12" font-weight="700" fill="#0369a1">F (cusp)</text>';
+          if (showDual) {
+            out += '<polygon points="0,0 -185,0 -185,155 0,155" fill="rgba(124,58,237,0.10)"/>';
+            out += '<polygon points="0,0 -185,0 -185,-155 0,-155" fill="rgba(124,58,237,0.10)"/>';
+            out += '<line x1="0" y1="-150" x2="0" y2="150" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="4,3"/>';
+            out += '<text x="-165" y="-110" font-size="11.5" font-weight="700" fill="#6d28d9">T* = {d₁ ≤ 0}</text>';
+            out += '<text x="8" y="-132" font-size="11.5" font-weight="700" fill="#6d28d9">L* = {d₁=0}</text>';
+            // -grad f = (-1, 0)
+            out += '<line x1="0" y1="0" x2="-85" y2="0" stroke="#dc2626" stroke-width="2.5"/>';
+            out += '<circle cx="-85" cy="0" r="4" fill="#dc2626"/>';
+            out += '<text x="-152" y="18" font-size="11" font-weight="700" fill="#dc2626">-∇f = (-1,0) ∈ T* \\ L*</text>';
+          }
+          // L = full x-axis, T = nonnegative ray
+          out += '<line x1="-180" y1="0" x2="180" y2="0" stroke="#d97706" stroke-width="3.5" stroke-dasharray="7,4"/>';
+          out += '<line x1="0" y1="0" x2="180" y2="0" stroke="#16a34a" stroke-width="4"/>';
+          out += '<text x="45" y="20" font-size="11.5" font-weight="700" fill="#15803d">T(F;0): s₁ ≥ 0, s₂ = 0</text>';
+          out += '<text x="-175" y="-12" font-size="11.5" font-weight="700" fill="#b45309">L(F;0): s₂ = 0 (gap!)</text>';
+        } else if (preset === 'sq0') {
+          // h(x) = x2^2 = 0 -> L = R^2
+          out += '<rect x="-185" y="-150" width="370" height="300" fill="rgba(217,119,6,0.12)" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4"/>';
+          out += '<text x="35" y="-126" font-size="12" font-weight="700" fill="#b45309">L(F;0) = ℝ² (∇h(0) = 0!)</text>';
+          out += '<line x1="-185" y1="0" x2="185" y2="0" stroke="#0284c7" stroke-width="6" opacity="0.4"/>';
+          out += '<line x1="-185" y1="0" x2="185" y2="0" stroke="#16a34a" stroke-width="3"/>';
+          out += '<text x="48" y="20" font-size="12" font-weight="700" fill="#15803d">F = T(F;0) = {s₂ = 0}</text>';
+          if (showDual) {
+            out += '<line x1="0" y1="-145" x2="0" y2="145" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="4,3"/>';
+            out += '<circle cx="0" cy="0" r="6" fill="none" stroke="#7c3aed" stroke-width="2"/>';
+            out += '<text x="10" y="95" font-size="11.5" font-weight="700" fill="#6d28d9">T* = {d₁=0}, L* = {0}</text>';
+          }
+        } else {
+          // h_tilde(x) = x2 = 0 -> L = T = {s2 = 0}
+          out += '<line x1="-185" y1="0" x2="185" y2="0" stroke="#0284c7" stroke-width="7" opacity="0.35"/>';
+          out += '<line x1="-185" y1="0" x2="185" y2="0" stroke="#16a34a" stroke-width="3.5"/>';
+          out += '<line x1="-185" y1="0" x2="185" y2="0" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4"/>';
+          out += '<line x1="0" y1="0" x2="0" y2="-65" stroke="#7c3aed" stroke-width="2.5"/>';
+          out += '<text x="8" y="-58" font-size="11.5" font-weight="700" fill="#7c3aed">∇h̃ = (0,1)</text>';
+          out += '<text x="35" y="22" font-size="12" font-weight="700" fill="#15803d">T(F;0) = L̃(F;0) = {s₂ = 0}</text>';
+          if (showDual) {
+            out += '<line x1="0" y1="-145" x2="0" y2="145" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4,3"/>';
+            out += '<text x="10" y="95" font-size="11.5" font-weight="700" fill="#6d28d9">T* = L̃* = {d₁=0}</text>';
+          }
+        }
+
+        // Origin marker x*
+        out += '<circle cx="0" cy="0" r="5" fill="#0f172a" stroke="#fff" stroke-width="1.5"/>';
+        out += '<text x="7" y="14" font-size="11.5" font-weight="700" fill="#0f172a">x* = 0</text>';
+        svg.innerHTML = out;
+
+        readout.innerHTML = `
+          <div><strong>Setup:</strong> ${p.title}</div>
+          <div><strong>Status:</strong> ${p.cqBadge}</div>
+          <div><strong>Tangent cone:</strong> ${p.Tdesc}</div>
+          <div><strong>Linearization cone:</strong> ${p.Ldesc}</div>
+          <div><strong>Dual cones:</strong> ${p.Ddesc}</div>
+          <div style="color:#cbd5e1;">${p.note}</div>
+        `;
+        if (window.NLOPT_APP) window.NLOPT_APP.renderMath(readout);
+      }
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          preset = btn.dataset.preset;
+          render();
+        });
+      });
+      dualToggle.addEventListener('change', render);
+      render();
+    });
+  </script>
+</body>
+</html>

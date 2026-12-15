@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§11 Trust-Region &amp; Dogleg — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Section 1: Context Bar & Title -->
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§11</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-drilled">Drilled (Sheets 06–07)</span>
+        <span class="badge" style="background:#f0fdfa;color:#0f766e;">Cluster 3 · Alternative Unconstrained</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Trust-Region &amp; Dogleg Algorithms</h1>
+
+    <!-- Section 2: Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Line-search methods (§6–§9) follow a rigid sequence: <strong>pick a direction $s_k$ first, then shrink a step size $\sigma_k$</strong>. When the Hessian $\nabla^2 f(x_k)$ is indefinite or poorly scaled, the Newton direction can point uphill or jump wildly far outside the region where the second-order Taylor model $q_k(s) = f(x_k) + \nabla f(x_k)^\top s + \frac{1}{2} s^\top H_k s$ is accurate.</p>
+      <p style="margin-bottom:0;"><strong>Trust-Region flips the order:</strong> fix a trust radius $\Delta_k &gt; 0$ first, minimize the quadratic model inside the ball $\|s\| \le \Delta_k$, and compare actual vs. predicted decrease via $\rho_k = \frac{f(x_k)-f(x_k+s_k)}{f(x_k)-q_k(s_k)}$. If the model predicted well ($\rho_k \ge \eta_2$), accept and grow $\Delta_k$; if poorly ($\rho_k &lt; \eta_1$), reject (a <em>null step</em> $x_{k+1}=x_k$) and shrink $\Delta_k$. The <strong>Dogleg method</strong> approximates the exact trust-region curve cleanly by walking from $0 \to s_k^C$ (Cauchy point) $\to s_k^N$ (Newton step).</p>
+    </section>
+
+    <!-- Section 3: Interactive 2D Visual Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive 2D Visual: Dogleg Path &amp; Trust Radius $\Delta_k$</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Drag $\Delta_k$ to watch how the Dogleg step transitions from steepest descent (small $\Delta_k$) along the kinked path $0 \to s_k^C \to s_k^N$ to the full Newton step (large $\Delta_k$) — and switch to the <strong>Indefinite H</strong> preset to see why Dogleg falls back to the Cauchy point.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="dogleg-svg" viewBox="-200 -180 400 360" style="width:100%;height:340px;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">Quadratic Model Preset</div>
+            <div class="preset-row">
+              <button class="preset-btn active" data-preset="sheet6">Sheet 06 Ex 3 (PD Bowl)</button>
+              <button class="preset-btn" data-preset="elongated">Elongated ($\kappa=8$)</button>
+              <button class="preset-btn" data-preset="indef">Indefinite H (Saddle)</button>
+            </div>
+          </div>
+          <div>
+            <label for="delta-slider" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Trust-region radius $\Delta_k$</span>
+              <span id="delta-val" style="color:#2563eb;">0.80</span>
+            </label>
+            <input id="delta-slider" type="range" min="0.15" max="2.40" step="0.05" value="0.80" style="width:100%;margin-top:6px;" />
+          </div>
+          <div class="readout-box" id="dogleg-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#dc2626;font-weight:700;">● $s_k^C$ (Cauchy)</span> ·
+            <span style="color:#7c3aed;font-weight:700;">● $s_k^N$ (Newton)</span> ·
+            <span style="color:#0284c7;font-weight:700;">● $s_k$ (Chosen Dogleg)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to open the formal theorem and proof pattern in a new tab side-by-side.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Exact TR Optimality &amp; $\tilde q$</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Eq. (11.2), Sheet 06 Ex 1–2</span></td>
+            <td>$(H+\lambda I)\bar s = -c$, $\lambda(\|\bar s\|-\Delta_k)=0$, $\|\bar s\|\le\Delta_k$, $H+\lambda I\succeq 0$ ($\lambda \ge 0$) are sufficient for global optimality, proved via $\tilde q(s)=q(s)+\frac{\lambda}{2}\|s\|^2$.</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#tr-subproblem" target="_blank" rel="noopener">↗ TR Subproblem</a>
+              <a class="ref-pill" href="../reduced-script.html#pattern-aux-qtilde" target="_blank" rel="noopener">↗ Proof Pattern 9</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Trust-Region Loop &amp; Global Conv.</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 11.1, Def 11.3, Lem 11.4, Thm 11.9</span></td>
+            <td>Ratio $\rho_k = \frac{\mathrm{ared}_k}{\mathrm{pred}_k}$ updates $x_k$ and $\Delta_k$ (null steps allowed!). Generalized Cauchy decrease (11.5) guarantees stationary cluster points even without compact $N_f(x_0)$.</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#alg-11-1" target="_blank" rel="noopener">↗ Alg 11.1</a>
+              <a class="ref-pill" href="../reduced-script.html#def-11-3" target="_blank" rel="noopener">↗ Def 11.3</a>
+              <a class="ref-pill" href="../reduced-script.html#pattern-cauchy-decrease" target="_blank" rel="noopener">↗ Lem 11.4 / Pattern 9b</a>
+              <a class="ref-pill" href="../reduced-script.html#thm-11-9" target="_blank" rel="noopener">↗ Thm 11.9</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>TR-Newton &amp; Fast Local Conv.</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 11.10, Cor 11.11, Thm 11.12</span></td>
+            <td>Accepts $s_k^N$ only if $\lambda_{\min}(\nabla^2 f(x_k)) &gt; 0$ and $\|s_k^N\| \le \Delta_k$; yields superlinear/quadratic convergence to $x^*$ when $\nabla^2 f(x^*) \succ 0$ and $N_f(x_0)$ is compact.</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#alg-11-10" target="_blank" rel="noopener">↗ Alg 11.10</a>
+              <a class="ref-pill" href="../reduced-script.html#cor-11-11" target="_blank" rel="noopener">↗ Cor 11.11</a>
+              <a class="ref-pill" href="../reduced-script.html#thm-11-12" target="_blank" rel="noopener">↗ Thm 11.12</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Cauchy Point</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 11.13 / (11.15), Lem 11.14</span></td>
+            <td>Exact 1D minimizer along $-\nabla f(x_k)$ inside $[0,\Delta_k]$: $t^* = \min\{\Delta_k, \|g_k\|^3/(g_k^\top H_k g_k)\}$ if $g_k^\top H_k g_k &gt; 0$, else $t^*=\Delta_k$; always satisfies Cauchy decrease ($\mu = 1$).</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#def-11-13" target="_blank" rel="noopener">↗ Def 11.13</a>
+              <a class="ref-pill" href="../reduced-script.html#lem-11-14" target="_blank" rel="noopener">↗ Lem 11.14</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Dogleg Algorithm &amp; Boundary</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 11.15, Lem 11.16, Lem 11.17</span></td>
+            <td>3 cases: (1) $H_k\succ 0, \|s_k^N\|\le\Delta_k\Rightarrow s_k^N$; (2) $H_k\succ 0, \|s_k^N\|&gt;\Delta_k\Rightarrow$ unique boundary point $\|s_k^C+\bar t(s_k^N-s_k^C)\|=\Delta_k$; (3) $H_k\not\succ 0\Rightarrow s_k^C$.</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#alg-11-15" target="_blank" rel="noopener">↗ Alg 11.15</a>
+              <a class="ref-pill" href="../reduced-script.html#lem-11-16" target="_blank" rel="noopener">↗ Lem 11.16</a>
+              <a class="ref-pill" href="../reduced-script.html#lem-11-17" target="_blank" rel="noopener">↗ Lem 11.17</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 5: Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Invertible $\nabla^2 f(x_k)$ Is NOT Enough for TR-Newton (Alg. 11.10 / 11.15)</span>
+        Unlike Globalized Newton (<a href="../reduced-script.html#alg-8-8" target="_blank" rel="noopener">Alg. 8.8</a>), you MUST verify <strong>positive definiteness $\lambda_{\min}(\nabla^2 f(x_k)) &gt; 0$</strong> before taking $s_k^N$! If $\nabla^2 f(x_k)$ is invertible but indefinite, $s_k^N$ is a saddle/maximizer of $q_k$, NOT its unconstrained minimizer, breaking Cauchy decrease (Lem. 11.4).
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Null Steps &amp; Local vs. Global Minimizer Convergence (Sheet 07 Ex 2.5)</span>
+        <ul>
+          <li>A Trust-Region algorithm may take <strong>null steps</strong> ($x_{k+1} = x_k$ when $\rho_k &lt; \eta_1$), unlike line search where $f(x_{k+1}) &lt; f(x_k)$ strictly every step.</li>
+          <li>Global convergence (Thm. 11.9 / Thm. 11.12) guarantees convergence to a <em>stationary point / local minimizer</em> from arbitrary $x_0$ — converging to a non-global local minimizer does <strong>not</strong> contradict the theory.</li>
+        </ul>
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Sheet 07 Numbering Drift Note]</span>
+        Sheet 07 cites earlier German-edition numbers — in the Jan 26, 2026 English script they map to:
+        <ul style="margin:4px 0 0;padding-left:20px;">
+          <li>Sheet 07 Ex 1: <em>Problem (11.11)</em> $\to$ <a href="../reduced-script.html#def-11-13" target="_blank" rel="noopener">Def. 11.13 / (11.15)</a>.</li>
+          <li>Sheet 07 Ex 2.1: <em>Algorithm 11.14</em>, <em>Lemma 11.16</em>, <em>(11.13)</em> $\to$ <a href="../reduced-script.html#alg-11-15" target="_blank" rel="noopener">Alg. 11.15</a>, <a href="../reduced-script.html#lem-11-17" target="_blank" rel="noopener">Lem. 11.17 / (11.17)</a>.</li>
+          <li>Sheet 07 Ex 2.4: <em>Theorem 11.11</em> $\to$ <a href="../reduced-script.html#cor-11-11" target="_blank" rel="noopener">Cor. 11.11</a> / <a href="../reduced-script.html#thm-11-12" target="_blank" rel="noopener">Thm. 11.12</a>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 6: Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="general-descent.html">↔ General Descent (§6)</a>
+        <a class="ref-pill topic" href="gradient-newton.html">← Gradient &amp; Newton (§8)</a>
+        <a class="ref-pill topic" href="quasi-newton-bfgs.html">← Quasi-Newton / BFGS (§9)</a>
+        <a class="ref-pill topic" href="conjugate-gradient.html">← Conjugate Gradient / Steihaug (§10)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-trust-region">Practice §11 Problems (Exact $\tilde q$, Cauchy Point &amp; Dogleg Hand Calculation) →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="conjugate-gradient.html">← Prev: §10 Conjugate Gradient</a>
+      <a class="ref-pill topic" href="nelder-mead.html">Next: §12 Nelder–Mead →</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const PRESETS = {
+        sheet6: {
+          name: 'Sheet 06 Ex 3: $g = (-1,-1)^\\top$, $H = \\operatorname{diag}(1,4)$',
+          g: [-1, -1],
+          H: [[1, 0], [0, 4]],
+          scale: 90
+        },
+        elongated: {
+          name: 'Elongated PD ($\\kappa=8$): $g = (-1.2,-0.8)^\\top$, $H = \\operatorname{diag}(0.6, 4.8)$',
+          g: [-1.2, -0.8],
+          H: [[0.6, 0], [0, 4.8]],
+          scale: 70
+        },
+        indef: {
+          name: 'Indefinite Saddle: $g = (1,-1)^\\top$, $H = \\begin{pmatrix}0&amp;1\\\\1&amp;0\\end{pmatrix}$',
+          g: [1, -1],
+          H: [[0, 1], [1, 0]],
+          scale: 85
+        }
+      };
+
+      let currentPreset = 'sheet6';
+      const slider = document.getElementById('delta-slider');
+      const deltaVal = document.getElementById('delta-val');
+      const readout = document.getElementById('dogleg-readout');
+      const svg = document.getElementById('dogleg-svg');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      function matVec(H, v) { return [H[0][0] * v[0] + H[0][1] * v[1], H[1][0] * v[0] + H[1][1] * v[1]]; }
+      function dot(a, b) { return a[0] * b[0] + a[1] * b[1]; }
+      function norm(v) { return Math.hypot(v[0], v[1]); }
+      function isPD(H) { return H[0][0] > 0 && (H[0][0] * H[1][1] - H[0][1] * H[1][0]) > 1e-9; }
+      function solve2x2(H, rhs) {
+        const det = H[0][0] * H[1][1] - H[0][1] * H[1][0];
+        return [(H[1][1] * rhs[0] - H[0][1] * rhs[1]) / det, (-H[1][0] * rhs[0] + H[0][0] * rhs[1]) / det];
+      }
+
+      function drawDogleg() {
+        const p = PRESETS[currentPreset];
+        const delta = parseFloat(slider.value);
+        deltaVal.textContent = delta.toFixed(2);
+        const g = p.g, H = p.H, S = p.scale;
+        const gNorm = norm(g);
+        const Hg = matVec(H, g);
+        const gHg = dot(g, Hg);
+
+        // Cauchy point s_k^C
+        const tStar = gHg > 0 ? Math.min(delta, Math.pow(gNorm, 3) / gHg) : delta;
+        const sC = [-tStar * g[0] / gNorm, -tStar * g[1] / gNorm];
+        const pd = isPD(H);
+        let sN = null, sChosen = sC, branch = '', tBar = null;
+
+        if (!pd) {
+          branch = 'Case 3: $H_k \\not\\succ 0 \\implies$ Cauchy point $s_k^C$';
+          sChosen = sC;
+        } else {
+          sN = solve2x2(H, [-g[0], -g[1]]);
+          if (norm(sN) <= delta) {
+            branch = 'Case 1: $\\|s_k^N\\| \\le \\Delta_k \\implies$ Full Newton step $s_k^N$';
+            sChosen = sN;
+          } else if (norm(sC) >= delta - 1e-9) {
+            branch = 'Case 2 (boundary Cauchy): $\\|s_k^C\\| = \\Delta_k \\implies s_k^C$';
+            sChosen = sC;
+          } else {
+            const d = [sN[0] - sC[0], sN[1] - sC[1]];
+            const A = dot(d, d), B = 2 * dot(sC, d), C = dot(sC, sC) - delta * delta;
+            tBar = (-B + Math.sqrt(Math.max(0, B * B - 4 * A * C))) / (2 * A);
+            sChosen = [sC[0] + tBar * d[0], sC[1] + tBar * d[1]];
+            branch = `Case 2: Dogleg boundary ($\\bar t = ${tBar.toFixed(3)}$, $\\|s_k^D(\\bar t)\\| = \\Delta_k$)`;
+          }
+        }
+
+        const toX = x => x * S;
+        const toY = y => -y * S;
+        let html = `
+          <line x1="-195" y1="0" x2="195" y2="0" stroke="#cbd5e1" stroke-width="1"/>
+          <line x1="0" y1="-175" x2="0" y2="175" stroke="#cbd5e1" stroke-width="1"/>
+          <text x="182" y="-6" font-size="11" fill="#64748b">s1</text>
+          <text x="6" y="-162" font-size="11" fill="#64748b">s2</text>
+        `;
+
+        if (pd && sN) {
+          const radii = [0.22, 0.45, 0.72, 1.05, 1.45];
+          radii.forEach(r => {
+            const rx = (r / Math.sqrt(H[0][0])) * S;
+            const ry = (r / Math.sqrt(H[1][1])) * S;
+            html += `<ellipse cx="${toX(sN[0])}" cy="${toY(sN[1])}" rx="${rx}" ry="${ry}" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>`;
+          });
+        } else {
+          html += `<line x1="-190" y1="-190" x2="190" y2="190" stroke="#e2e8f0" stroke-dasharray="4,4"/>`;
+          html += `<line x1="-190" y1="190" x2="190" y2="-190" stroke="#e2e8f0" stroke-dasharray="4,4"/>`;
+        }
+
+        // Trust-region ball
+        html += `<circle cx="0" cy="0" r="${delta * S}" fill="rgba(14,165,233,0.08)" stroke="#0284c7" stroke-width="2" stroke-dasharray="6,4"/>`;
+
+        const sC_unc = gHg > 0 ? [-(gNorm * gNorm / gHg) * g[0], -(gNorm * gNorm / gHg) * g[1]] : sC;
+        if (pd && sN) {
+          html += `<polyline points="0,0 ${toX(sC_unc[0])},${toY(sC_unc[1])} ${toX(sN[0])},${toY(sN[1])}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>`;
+        }
+
+        if (tBar !== null) {
+          html += `<polyline points="0,0 ${toX(sC[0])},${toY(sC[1])} ${toX(sChosen[0])},${toY(sChosen[1])}" fill="none" stroke="#0284c7" stroke-width="3"/>`;
+        } else {
+          html += `<line x1="0" y1="0" x2="${toX(sChosen[0])}" y2="${toY(sChosen[1])}" stroke="#0284c7" stroke-width="3"/>`;
+        }
+
+        html += `<circle cx="0" cy="0" r="3.5" fill="#0f172a"/><text x="6" y="13" font-size="11" fill="#0f172a">0</text>`;
+        if (sN) {
+          html += `<circle cx="${toX(sN[0])}" cy="${toY(sN[1])}" r="5.5" fill="#7c3aed"/>`;
+          html += `<text x="${toX(sN[0]) + 8}" y="${toY(sN[1]) + 4}" font-size="11.5" font-weight="700" fill="#7c3aed">s_N</text>`;
+        }
+        html += `<circle cx="${toX(sC[0])}" cy="${toY(sC[1])}" r="5" fill="#dc2626"/>`;
+        html += `<text x="${toX(sC[0]) + 8}" y="${toY(sC[1]) - 6}" font-size="11.5" font-weight="700" fill="#dc2626">s_C</text>`;
+        html += `<circle cx="${toX(sChosen[0])}" cy="${toY(sChosen[1])}" r="6.5" fill="#0284c7" stroke="#fff" stroke-width="2"/>`;
+
+        svg.innerHTML = html;
+
+        const qDec = s => -(dot(g, s) + 0.5 * dot(s, matVec(H, s)));
+        const sNStr = sN
+          ? `(${sN[0].toFixed(3)}, ${sN[1].toFixed(3)})^\\top \\;\\mid\\; \\|s_k^N\\| = ${norm(sN).toFixed(3)}`
+          : `\\text{N/A } (H_k \\text{ indefinite — not used!})`;
+
+        readout.innerHTML = `
+          <div><strong>Model:</strong> ${p.name}</div>
+          <div><strong>Branch:</strong> <span class="${pd ? 'hi' : 'warn'}">${branch}</span></div>
+          <div>$s_k^C = (${sC[0].toFixed(3)}, ${sC[1].toFixed(3)})^\\top \\;\\mid\\; \\|s_k^C\\| = ${norm(sC).toFixed(3)}$</div>
+          <div>$s_k^N = ${sNStr}$</div>
+          <div><span class="hi">$s_k = (${sChosen[0].toFixed(3)}, ${sChosen[1].toFixed(3)})^\\top$</span> $\\mid \\|s_k\\| = ${norm(sChosen).toFixed(3)}$</div>
+          <div>$\\mathrm{pred}_k = q_k(0) - q_k(s_k) =$ <span class="hi">$${qDec(sChosen).toFixed(4)}$</span></div>
+        `;
+        if (window.NLOPT_APP && typeof window.NLOPT_APP.renderMath === 'function') {
+          window.NLOPT_APP.renderMath(readout);
+        }
+      }
+
+      slider.addEventListener('input', drawDogleg);
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentPreset = btn.dataset.preset;
+          drawDogleg();
+        });
+      });
+      drawDogleg();
+    });
+  </script>
+</body>
+</html>

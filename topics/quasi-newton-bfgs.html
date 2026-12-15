@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§9 Quasi-Newton, Dennis–Moré &amp; BFGS — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Section 1: Context Bar & Title -->
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§9</span>
+        <span class="badge badge-core">Core (trimmed)</span>
+        <span class="badge badge-drilled">Drilled (Sheet 05)</span>
+        <span class="badge" style="background:#eff6ff;color:#1d4ed8;">Cluster 2 · Unconstrained Spine</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Quasi-Newton Algorithms, Dennis–Moré &amp; BFGS</h1>
+
+    <!-- Section 2: Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Computing and factoring the exact Hessian $\nabla^2 f(x_k) \in \mathbb{R}^{n \times n}$ at every step costs $O(n^3)$ linear algebra plus second derivatives. <strong>Quasi-Newton / Variable Metric</strong> methods (Alg. 9.1) keep Newton's framework ($H_k \hat s_k = -\nabla f(x_k)$ with angle test and Armijo/Powell–Wolfe) while replacing $\nabla^2 f(x_k)$ with a cheap symmetric approximation $H_k$ (or directly updating $H_k^{-1}$).</p>
+      <p style="margin-bottom:0;">The miracle formalized by the <strong>Dennis–Moré Theorem</strong> (Thm. 9.3) is that you do <em>not</em> need $H_k \to \nabla^2 f(x^*)$ in matrix norm to get superlinear convergence: $H_k$ only needs to match $\nabla^2 f(x^*)$ <strong>along the actual step direction $\hat s_k$</strong>. The flagship <strong>BFGS update</strong> achieves this using only gradient differences $y_k = \nabla f(x_{k+1}) - \nabla f(x_k)$ and steps $d_k = x_{k+1} - x_k$, provided Powell–Wolfe enforces $y_k^\top d_k &gt; 0$.</p>
+    </section>
+
+    <!-- Section 3: Pure-Algebra Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Algebraic Intuition: Secant Equation &amp; Rank-2 BFGS Geometry</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Instead of a 2D plot, Quasi-Newton efficiency comes directly from four algebraic identities linking the secant step, curvature positivity, and rank-2 Sherman–Morrison updates:</p>
+      <div class="callout">
+        <span class="callout-title">How the Secant Equation + Rank-2 Update Work Together</span>
+        <ol style="margin:6px 0 0;padding-left:20px;">
+          <li><strong>Secant Equation (9.17):</strong> By the integral MVT (<a href="../reduced-script.html#lem-1-6" target="_blank" rel="noopener">Lem. 1.6</a>), $y_k := \nabla f(x_{k+1}) - \nabla f(x_k) = \left(\int_0^1 \nabla^2 f(x_k + t d_k)\,dt\right) d_k$. Requiring $H_{k+1} d_k = y_k$ forces $H_{k+1}$ to mimic the average Hessian along $d_k := x_{k+1} - x_k$.</li>
+          <li><strong>Rank-2 SPD Preservation (9.21):</strong> Subtracting the rank-1 projection along $H_k d_k$ and adding the rank-1 curvature piece along $y_k$,
+            $$H_{k+1} = H_k - \frac{H_k d_k (H_k d_k)^\top}{d_k^\top H_k d_k} + \frac{y_k y_k^\top}{y_k^\top d_k},$$
+            keeps $H_{k+1}$ symmetric and strictly positive definite whenever $H_k \succ 0$ and $y_k^\top d_k &gt; 0$ (Lem. 9.10).</li>
+          <li><strong>Direct Inverse Update (9.23):</strong> Updating $H_k^{-1}$ directly via $O(n^2)$ outer products eliminates solving an $n \times n$ linear system at every step ($\hat s_k = -H_k^{-1} \nabla f(x_k)$).</li>
+          <li><strong>Why Powell–Wolfe Is Mandatory (Lem. 9.13):</strong> Armijo alone can accept steps with $y_k^\top d_k \le 0$ on non-convex regions, destroying SPD of $H_{k+1}$. Powell–Wolfe's curvature cutoff forces $y_k^\top d_k \ge \sigma_k (\theta - 1) \nabla f(x_k)^\top s_k &gt; 0$.</li>
+        </ol>
+      </div>
+      <table class="clean">
+        <thead>
+          <tr><th>Method</th><th>Matrix Choice $H_k$</th><th>Cost / Step</th><th>Local Speed</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Exact Newton (§8)</strong></td>
+            <td>$\nabla^2 f(x_k)$</td>
+            <td>$O(n^3)$ solve + 2nd derivs</td>
+            <td>Quadratic (Lipschitz $\nabla^2 f$)</td>
+          </tr>
+          <tr>
+            <td><strong>Gauss–Newton (Alg. 9.1)</strong></td>
+            <td>$F'(x_k)^\top F'(x_k)$ for $\frac{1}{2}\|F(x)\|^2$</td>
+            <td>$O(n^3)$ normal eqs, 1st derivs</td>
+            <td>Quadratic if $F(x^*)=0$, else linear</td>
+          </tr>
+          <tr>
+            <td><strong>Full BFGS (Alg. 9.11)</strong></td>
+            <td>Rank-2 update of $H_k^{-1}$ (dense)</td>
+            <td>$O(n^2)$ mat-vec, 1st derivs</td>
+            <td>Superlinear (Dennis–Moré)</td>
+          </tr>
+          <tr>
+            <td><strong>L-BFGS (Rem. 9.16)</strong></td>
+            <td>Last $m+1$ pairs $(y_j, d_j)$ ($m \in [3,9]$)</td>
+            <td>$O(mn)$ matrix-free</td>
+            <td>Linear in general (trades speed for RAM)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to inspect the formal theorem statement and proof pattern side-by-side.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Globalized Newton-Type &amp; Gauss–Newton</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 9.1, Rem 9.2</span></td>
+            <td>Replaces $\nabla^2 f(x_k)$ with symmetric invertible $H_k$ (e.g., $F'(x_k)^\top F'(x_k)$ for nonlinear least squares) + angle test + SPD fallback + Armijo.</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#alg-9-1" target="_blank" rel="noopener">↗ Alg 9.1</a>
+              <a class="ref-pill" href="../reduced-script.html#rem-9-2" target="_blank" rel="noopener">↗ Rem 9.2</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Dennis–Moré Theorem</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 9.3, Cor 9.4, Rem 9.5–9.6</span></td>
+            <td>For $x_{k+1} = x_k - M_k^{-1}F(x_k) \to x^*$, $\frac{\|(M_k - F'(x^*))(x_{k+1}-x_k)\|}{\|x_{k+1}-x_k\|} \to 0$ is <strong>necessary &amp; sufficient</strong> for superlinear convergence (and quadratic with $O(\|d_k\|^2)$ + Lipschitz $F'$).</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#thm-9-3" target="_blank" rel="noopener">↗ Thm 9.3</a>
+              <a class="ref-pill" href="../reduced-script.html#rem-9-5" target="_blank" rel="noopener">↗ Rem 9.5</a>
+              <a class="ref-pill" href="../reduced-script.html#rem-9-6" target="_blank" rel="noopener">↗ Rem 9.6</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Global &amp; Local Convergence</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 9.8, Rem 9.9</span></td>
+            <td>Bounded $\{\|H_k\|\}$ + compact $N_f(x_0)$ gives global admissibility; adding Dennis–Moré (9.6), $\sigma^{(0)}=1$, and $\nabla^2 f(x^*) \succ 0$ gives superlinear convergence.</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#thm-9-8" target="_blank" rel="noopener">↗ Thm 9.8</a>
+              <a class="ref-pill" href="../reduced-script.html#rem-9-9" target="_blank" rel="noopener">↗ Rem 9.9</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>BFGS Update &amp; Powell–Wolfe</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 9.10, Alg 9.11, Lem 9.13 &amp; Pattern 8</span></td>
+            <td>Secant $H_{k+1} d_k = y_k$ + Powell–Wolfe ($\theta &lt; 1$) guarantees $y_k^\top d_k &gt; 0$ and preserves SPD $H_k$ inductively; $\|H_{k+1} - H_k\| \to 0$ then triggers Dennis–Moré (Lem. 9.14).</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#lem-9-10" target="_blank" rel="noopener">↗ Lem 9.10</a>
+              <a class="ref-pill" href="../reduced-script.html#alg-9-11" target="_blank" rel="noopener">↗ Alg 9.11</a>
+              <a class="ref-pill" href="../reduced-script.html#lem-9-13" target="_blank" rel="noopener">↗ Lem 9.13</a>
+              <a class="ref-pill" href="../reduced-script.html#pattern-powell-wolfe-bfgs" target="_blank" rel="noopener">↗ Proof Pattern 8</a>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Secant Limit &amp; L-BFGS</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 9.14, Rem 9.15–9.16</span></td>
+            <td>Any secant update with $\|H_{k+1}-H_k\| \to 0$ obeys Dennis–Moré; L-BFGS keeps only $m+1$ pairs for $O(mn)$ memory, sacrificing superlinear convergence in general.</td>
+            <td>
+              <a class="ref-pill" href="../reduced-script.html#lem-9-14" target="_blank" rel="noopener">↗ Lem 9.14</a>
+              <a class="ref-pill" href="../reduced-script.html#rem-9-16" target="_blank" rel="noopener">↗ Rem 9.16</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 5: Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: $\|H_k - \nabla^2 f(x_k)\| \to 0$ Is NOT Necessary for Dennis–Moré (Rem. 9.6)</span>
+        A classic exam question asks whether $H_k$ must converge to $\nabla^2 f(x^*)$ in matrix norm for superlinear convergence. <strong>False!</strong> Dennis–Moré only requires $(H_k - \nabla^2 f(x^*))\frac{d_k}{\|d_k\|} \to 0$ along the step directions $d_k$ — errors in orthogonal directions are harmless.
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Armijo Breaks BFGS; L-BFGS Loses Superlinear Speed</span>
+        <ul>
+          <li><strong>Armijo vs. Powell–Wolfe:</strong> Replacing Powell–Wolfe with Armijo in BFGS can produce $y_k^\top d_k \le 0$, breaking positive definiteness of $H_{k+1}$ (<a href="../reduced-script.html#lem-9-13" target="_blank" rel="noopener">Lem. 9.13</a>).</li>
+          <li><strong>Gauss–Newton residual:</strong> Neglecting $\sum_i F_i(x_k)\nabla^2 F_i(x_k)$ prevents superlinear convergence when the optimal residual $F(x^*) \neq 0$ (non-zero-residual least squares).</li>
+        </ul>
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Sheet 05 Drift &amp; Script Note on Thm 9.8(2)]</span>
+        <ul style="margin:4px 0 0;padding-left:20px;">
+          <li><strong>Sheet 05 Drift:</strong> Sheet 05 Ex 2.4 cites <em>Theorem 9.7</em>; in the Jan 26, 2026 English script this is <a href="../reduced-script.html#thm-9-8" target="_blank" rel="noopener">Theorem 9.8</a>.</li>
+          <li><strong>Script Note on Thm 9.8(2):</strong> Quadratic convergence in part (2) additionally requires $\nabla^2 f$ to be <strong>locally Lipschitz continuous</strong> near $x^*$ (carried over from <a href="../reduced-script.html#thm-9-3" target="_blank" rel="noopener">Theorem 9.3(2)</a>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 6: Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="step-size-control.html">← Step Size Control / Powell–Wolfe (§7)</a>
+        <a class="ref-pill topic" href="gradient-newton.html">← Gradient &amp; Newton (§8)</a>
+        <a class="ref-pill topic" href="trust-region.html">→ Trust-Region &amp; Dogleg (§11)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-quasi-newton-bfgs">Practice §9 Problems (Dennis–Moré, Gauss–Newton &amp; BFGS) →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="gradient-newton.html">← Prev: §8 Gradient &amp; Newton</a>
+      <a class="ref-pill topic" href="conjugate-gradient.html">Next: §10 Conjugate Gradient →</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§16 Penalty Methods (S₂ &amp; Exact ℓ₁) — Nonlinear Optimization</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§16</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-upcoming">Upcoming (Part 2)</span>
+        <span class="badge" style="background:#fffbeb;color:#b45309;">Cluster 5 · Constrained Algorithms</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">&larr; Concept Graph</a>
+        <a class="ref-pill" href="../reduced-script.html#sec-16" target="_blank" rel="noopener">&#8599; Reduced Script §16</a>
+      </div>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Penalty Methods ($S_2$ &amp; Exact $\ell_1$)</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Penalty methods solve constrained problems $\min_{x \in \mathcal{F}} f(x)$ by converting hard constraints into an unconstrained surrogate $P_\rho(x) = f(x) + \rho S(x)$, where $S(x) = 0$ on $\mathcal{F}$ and $S(x) &gt; 0$ outside $\mathcal{F}$. Iterates approach $\mathcal{F}$ <strong>from the outside</strong> (unlike Barrier methods §18, which stay strictly inside).</p>
+      <p style="margin-bottom:0;"><strong>The central smoothness vs. exactness dilemma:</strong> The smooth quadratic penalty $S_2(x) = \frac{1}{2}(\|g(x)_+\|^2 + \|h(x)\|^2)$ is $C^1$ everywhere, so it can never terminate finitely at boundary optima where $\nabla f(x^*) \neq 0$ — forcing $\rho_k \to \infty$ and severe Hessian ill-conditioning $\kappa = O(\rho_k)$. The nonsmooth $\ell_1$-penalty $S_1(x) = \|g(x)_+\|_1 + \|h(x)\|_1$ solves this by snapping to $x^*$ at finite $\rho \ge \bar\rho = \|(\lambda^*, \mu^*)\|_\infty$, at the cost of a kink on $\partial \mathcal{F}$. Adding a linear multiplier term $\mu^\top h(x)$ gives the <strong>Augmented Lagrangian $\mathcal{L}_A$ (§17)</strong>, achieving finite-$\rho$ exactness <em>and</em> smoothness.</p>
+    </section>
+
+    <!-- 2. Interactive Visual Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive Visual: $S_2$ Quadratic vs. Exact $\ell_1$ vs. Augmented Lagrangian $\mathcal{L}_A$</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Compare all three surrogates on $\min \frac{1}{2}x^2$ s.t. $h(x) = x - 1 = 0$ (optimal $x^* = 1$, multiplier $\mu^* = -1$, exact $\ell_1$ threshold $\bar\rho = |\mu^*| = 1$). Watch $S_2$ drift asymptotically toward $x^* = 1$, $\ell_1$ snap onto $x^* = 1$ for $\rho \ge 1$, and $\mathcal{L}_A$ hit $x^* = 1$ at finite $\rho$ as $\mu^k \to -1$.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="penalty-svg" viewBox="0 0 420 320" style="width:100%;height:330px;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">Surrogate Method</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn active" data-mode="s2">$S_2$ Quadratic</button>
+              <button type="button" class="preset-btn" data-mode="l1">$\ell_1$ Exact</button>
+              <button type="button" class="preset-btn" data-mode="auglag">$\mathcal{L}_A$ (Aug. Lag. §17)</button>
+            </div>
+          </div>
+          <div>
+            <label for="rho-slider" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Penalty parameter $\rho$</span>
+              <span id="rho-val" style="color:#2563eb;">0.80</span>
+            </label>
+            <input id="rho-slider" type="range" min="0.20" max="6.00" step="0.10" value="0.80" style="width:100%;margin-top:6px;" />
+          </div>
+          <div>
+            <label for="mu-slider" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Multiplier $\mu^k$ <span style="font-weight:400;color:var(--ink-muted);">($\mathcal{L}_A$ mode; $\mu^* = -1$)</span></span>
+              <span id="mu-val" style="color:#7c3aed;">0.00</span>
+            </label>
+            <input id="mu-slider" type="range" min="-2.00" max="1.00" step="0.10" value="0.00" style="width:100%;margin-top:6px;" />
+          </div>
+          <div class="readout-box" id="penalty-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#94a3b8;font-weight:700;">&#9476; $f(x) = \frac{1}{2}x^2$</span> &middot;
+            <span style="color:#0284c7;font-weight:700;">&#9473; Surrogate</span> &middot;
+            <span style="color:#dc2626;font-weight:700;">&#9679; $x_k$ (min)</span> &middot;
+            <span style="color:#16a34a;font-weight:700;">&#9474; $x^* = 1$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Core Results Map -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>&#8599; Reduced Script</code> pill to jump straight to the theorem and proof pattern.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Quadratic &amp; $\ell_1$ Penalties</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Ex 16.1, Rem 16.2, Alg 16.3</span></td>
+            <td>$S_2(x) = \frac{1}{2}(\|g_+\|^2 + \|h\|^2)$ ($C^1$); $S_1(x) = \|g_+\|_1 + \|h\|_1$ (continuous, non-smooth on $\partial\mathcal{F}$). Solve $P_{\rho_k}$ with $\rho_k \to \infty$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#ex-16-1" target="_blank" rel="noopener">&#8599; Ex 16.1</a> <a class="ref-pill" href="../reduced-script.html#alg-16-3" target="_blank" rel="noopener">&#8599; Alg 16.3</a></td>
+          </tr>
+          <tr>
+            <td><strong>Non-Termination &amp; Ill-Conditioning</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Rem 16.5 &amp; Rem 16.7</span></td>
+            <td>Smooth $S$: $x_k \in \mathcal{F} \implies \nabla f(x_k) = 0$, so boundary optima need $\rho_k \to \infty$. Rayleigh bounds on $\nabla^2 f + \rho A^\top A$ give $\kappa(\nabla^2 P_\rho) = O(\rho) \to \infty$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#rem-16-5" target="_blank" rel="noopener">&#8599; Rem 16.5</a> <a class="ref-pill" href="../reduced-script.html#rem-16-7" target="_blank" rel="noopener">&#8599; Rem 16.7</a></td>
+          </tr>
+          <tr>
+            <td><strong>Global Convergence</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 16.6</span></td>
+            <td>Two-step addition trick yields $S(x_{k+1}) \le S(x_k)$ and $f(x_k) \le f(x_{k+1})$, proving every cluster point is feasible ($S=0$) and globally optimal.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-16-6" target="_blank" rel="noopener">&#8599; Thm 16.6</a> <a class="ref-pill" href="../reduced-script.html#pattern-two-step-monotonicity" target="_blank" rel="noopener">&#8599; Pattern 16</a></td>
+          </tr>
+          <tr>
+            <td><strong>Exact $\ell_1$-Penalty</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 16.8, Lem 16.9, Thm 16.10, Rem 16.11</span></td>
+            <td>Convex $f, g_i$, affine $h$, KKT $(x^*, \lambda^*, \mu^*)$ $\implies x^*$ globally minimizes $P_{1,\rho}$ for all finite $\rho \ge \bar\rho := \|(\lambda^*, \mu^*)\|_\infty$ via $P_{1,\rho}(x^*) = \mathcal{L}^*(x^*) \le \mathcal{L}^*(x) \le P_{1,\rho}(x)$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-16-9" target="_blank" rel="noopener">&#8599; Lem 16.9</a> <a class="ref-pill" href="../reduced-script.html#thm-16-10" target="_blank" rel="noopener">&#8599; Thm 16.10</a> <a class="ref-pill" href="../reduced-script.html#pattern-l1-saddle-chain" target="_blank" rel="noopener">&#8599; Pattern 17</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Exact $\ell_1$ Threshold Is the $\ell_\infty$-Norm of Multipliers</span>
+        $P_{1,\rho}$ is <strong>not</strong> exact for arbitrary $\rho &gt; 0$! You need $\rho \ge \bar\rho = \max\{\max_i \lambda_i^*, \max_j |\mu_j^*|\} = \|(\lambda^*, \mu^*)\|_\infty$ (NOT $\ell_2$-norm). If $\rho &lt; \bar\rho$, $x_\rho$ stays infeasible!
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Global vs. Stationary Subproblem Solves (Thm 16.6 vs. Thm 17.1)</span>
+        Theorem 16.6 proves global optimality by assuming each $P_{\rho_k}$ is solved <em>globally</em>. When subproblems are only solved to stationarity ($\nabla P_{\rho_k}(x_k) \to 0$), an infeasible cluster point can be merely a stationary point of $S(x)$ (Theorem 17.1)!
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Script Errata Note on Thm 16.10]</span>
+        On p. 116 of the Jan 26, 2026 script, the definition of $P_{1,\rho}$ prints a stray $\frac{1}{2}$ before $\|h(x)\|_1$; both <a href="../reduced-script.html#ex-16-1" target="_blank" rel="noopener">Example 16.1</a> and the proof of <a href="../reduced-script.html#thm-16-10" target="_blank" rel="noopener">Theorem 16.10</a> use $P_{1,\rho}(x) = f(x) + \rho(\|g(x)_+\|_1 + \|h(x)\|_1)$ without $\frac{1}{2}$.
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="kkt-conditions.html">&larr; KKT Conditions (§13b)</a>
+        <a class="ref-pill topic" href="augmented-lagrangian.html">Augmented Lagrangian (§17 · Generalizes) &rarr;</a>
+        <a class="ref-pill topic" href="barrier-methods.html">&harr; Barrier Methods (§18 · Contrast)</a>
+        <a class="ref-pill topic" href="sqp-algorithms.html">SQP Merit Function $P_{1,\rho}$ (§19) &rarr;</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-penalty-methods">Solve §16 Penalty Methods Problems &rarr;</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="linear-quadratic.html">&larr; Prev: §15 Quadratic Programs</a>
+      <a class="ref-pill" href="../index.html">&uarr; Concept Graph</a>
+      <a class="ref-pill topic" href="augmented-lagrangian.html">Next: §17 Augmented Lagrangian &rarr;</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const svg = document.getElementById('penalty-svg');
+      const rhoSlider = document.getElementById('rho-slider');
+      const rhoVal = document.getElementById('rho-val');
+      const muSlider = document.getElementById('mu-slider');
+      const muVal = document.getElementById('mu-val');
+      const readout = document.getElementById('penalty-readout');
+      const modeBtns = document.querySelectorAll('.preset-btn[data-mode]');
+      let mode = 's2';
+
+      // Domain x in [-0.6, 1.8], y in [-0.4, 2.2]
+      const xMin = -0.6, xMax = 1.8, yMin = -0.4, yMax = 2.2;
+      const W = 420, H = 320, padL = 36, padR = 16, padT = 18, padB = 30;
+      const toX = x => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+      const toY = y => H - padB - ((y - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+      function evalSurrogate(x, rho, mu) {
+        const f = 0.5 * x * x;
+        if (mode === 's2') return f + 0.5 * rho * (x - 1) * (x - 1);
+        if (mode === 'l1') return f + rho * Math.abs(x - 1);
+        return f + mu * (x - 1) + rho * (x - 1) * (x - 1);
+      }
+
+      function render() {
+        const rho = parseFloat(rhoSlider.value);
+        const mu = parseFloat(muSlider.value);
+        rhoVal.textContent = rho.toFixed(2);
+        muVal.textContent = mu.toFixed(2);
+        muSlider.disabled = (mode !== 'auglag');
+        muSlider.style.opacity = (mode === 'auglag') ? '1' : '0.45';
+
+        let xk, nextMu = null;
+        if (mode === 's2') {
+          xk = rho / (1 + rho);
+        } else if (mode === 'l1') {
+          xk = Math.min(rho, 1.0);
+        } else {
+          xk = (2 * rho - mu) / (1 + 2 * rho);
+          nextMu = mu + 2 * rho * (xk - 1);
+        }
+        const yk = evalSurrogate(xk, rho, mu);
+
+        let out = '';
+        out += `<rect x="0" y="0" width="${W}" height="${H}" fill="#f8fafc" rx="6"/>`;
+        // Axes
+        out += `<line x1="${padL}" y1="${toY(0)}" x2="${W - padR}" y2="${toY(0)}" stroke="#cbd5e1" stroke-width="1"/>`;
+        out += `<line x1="${toX(0)}" y1="${padT}" x2="${toX(0)}" y2="${H - padB}" stroke="#cbd5e1" stroke-width="1"/>`;
+        out += `<text x="${toX(0)-4}" y="${H - 12}" font-size="11" fill="#64748b">0</text>`;
+        out += `<text x="${toX(1)-14}" y="${H - 12}" font-size="11" font-weight="700" fill="#16a34a">x*=1</text>`;
+
+        // Feasible vertical line x = 1
+        out += `<line x1="${toX(1)}" y1="${padT}" x2="${toX(1)}" y2="${H - padB}" stroke="#16a34a" stroke-width="2" stroke-dasharray="5,4"/>`;
+
+        // Base objective f(x) = 0.5 x^2
+        let fPath = '';
+        for (let i = 0; i <= 120; i++) {
+          const x = xMin + (i / 120) * (xMax - xMin);
+          const y = 0.5 * x * x;
+          fPath += (i === 0 ? 'M ' : 'L ') + `${toX(x).toFixed(1)},${toY(y).toFixed(1)} `;
+        }
+        out += `<path d="${fPath}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>`;
+
+        // Surrogate curve
+        let sPath = '';
+        for (let i = 0; i <= 160; i++) {
+          const x = xMin + (i / 160) * (xMax - xMin);
+          const y = Math.min(yMax + 0.3, Math.max(yMin - 0.2, evalSurrogate(x, rho, mu)));
+          sPath += (i === 0 ? 'M ' : 'L ') + `${toX(x).toFixed(1)},${toY(y).toFixed(1)} `;
+        }
+        out += `<path d="${sPath}" fill="none" stroke="#0284c7" stroke-width="3"/>`;
+
+        // True constrained point (1, 0.5)
+        out += `<circle cx="${toX(1)}" cy="${toY(0.5)}" r="5" fill="#16a34a" stroke="#fff" stroke-width="1.5"/>`;
+
+        // Surrogate minimizer x_k
+        const cx = toX(Math.max(xMin, Math.min(xMax, xk)));
+        const cy = toY(Math.max(yMin, Math.min(yMax, yk)));
+        out += `<line x1="${cx}" y1="${toY(0)}" x2="${cx}" y2="${cy}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+        out += `<circle cx="${cx}" cy="${cy}" r="6" fill="#dc2626" stroke="#fff" stroke-width="1.8"/>`;
+        out += `<text x="${cx + 8}" y="${cy - 6}" font-size="11.5" font-weight="700" fill="#dc2626">x_k=${xk.toFixed(2)}</text>`;
+
+        svg.innerHTML = out;
+
+        let detail = '';
+        if (mode === 's2') {
+          detail = `
+            <div><strong>Formula:</strong> $P_{2,\\rho}(x) = \\frac{1}{2}x^2 + \\frac{\\rho}{2}(x-1)^2$</div>
+            <div><strong>Minimizer:</strong> $x_\\rho = \\frac{\\rho}{1+\\rho} = ${xk.toFixed(4)}$, &nbsp; $f(x_\\rho) = ${(0.5*xk*xk).toFixed(4)} &lt; 0.5$</div>
+            <div><strong>Curvature:</strong> $P_{2,\\rho}'' = 1 + \\rho = ${(1+rho).toFixed(2)}$ ($\\kappa = O(\\rho)$ in $n$D)</div>
+            <div><span class="warn">Exterior &amp; inexact: $x_\\rho &lt; 1$ for every finite $\\rho$ (requires $\\rho \\to \\infty$).</span></div>
+          `;
+        } else if (mode === 'l1') {
+          const exact = rho >= 1.0 - 1e-9;
+          detail = `
+            <div><strong>Formula:</strong> $P_{1,\\rho}(x) = \\frac{1}{2}x^2 + \\rho |x-1|$ &nbsp; (threshold $\\bar\\rho = |\\mu^*| = 1$)</div>
+            <div><strong>Minimizer:</strong> $x_\\rho = \\min\\{\\rho, 1\\} = ${xk.toFixed(4)}$</div>
+            <div><strong>Status:</strong> ${exact ? '<span class="hi">EXACT ($\\rho \\ge \\bar\\rho = 1$): kink snaps $x_\\rho = x^* = 1$ at finite $\\rho$!</span>' : '<span class="warn">Below threshold ($\\rho &lt; 1$): $x_\\rho = \\rho &lt; 1$ is still infeasible!</span>'}</div>
+          `;
+        } else {
+          const err = Math.abs(xk - 1);
+          detail = `
+            <div><strong>Formula:</strong> $\\mathcal{L}_A(x, \\mu^k, \\rho) = \\frac{1}{2}x^2 + \\mu^k(x-1) + \\rho(x-1)^2$</div>
+            <div><strong>Minimizer:</strong> $x_k = \\frac{2\\rho - \\mu^k}{1 + 2\\rho} = ${xk.toFixed(4)}$, &nbsp; $|h(x_k)| = ${err.toFixed(4)}$</div>
+            <div><strong>Alg 17.2 update:</strong> $\\mu^{k+1} = \\mu^k + 2\\rho h(x_k) = ${nextMu.toFixed(4)}$ (toward $\\mu^* = -1$)</div>
+            <div><strong>Status:</strong> ${err < 0.02 ? '<span class="hi">Aligned with $x^*=1$ at FINITE $\\rho$!</span>' : '<span class="hi">Slide $\\mu^k \\to -1$ to align $x_k \\to 1$ without $\\rho \\to \\infty$.</span>'}</div>
+          `;
+        }
+        readout.innerHTML = detail;
+        if (window.NLOPT_APP) window.NLOPT_APP.renderMath(readout);
+      }
+
+      rhoSlider.addEventListener('input', render);
+      muSlider.addEventListener('input', render);
+      modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          modeBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mode = btn.dataset.mode;
+          render();
+        });
+      });
+      render();
+    });
+  </script>
+</body>
+</html>

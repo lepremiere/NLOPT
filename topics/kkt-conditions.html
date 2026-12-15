@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§13b KKT Conditions &amp; Lagrangian — Nonlinear Optimization</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§13b</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-drilled">Drilled (Sheet 08)</span>
+        <span class="badge" style="background:#f5f3ff;color:#7c3aed;">Cluster 4 · Constrained Theory</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">&larr; Concept Graph</a>
+        <a class="ref-pill" href="../reduced-script.html#sec-13b" target="_blank" rel="noopener">&#8599; Reduced Script §13b</a>
+      </div>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">KKT Conditions &amp; Lagrangian</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Once a Constraint Qualification (ACQ / MFCQ / LICQ from §13a) gives $-\nabla f(x^*) \in L(\mathcal{F}; x^*)^*$, we need an explicit algebraic test rather than checking infinitely many directions $s \in L(\mathcal{F}; x^*)$. <strong>Farkas' Lemma</strong> (Lemma 13.14) converts the dual cone $L(\mathcal{F}; x^*)^*$ into the <strong>conic hull</strong> of active inequality gradients plus the linear span of equality gradients.</p>
+      <p style="margin-bottom:0;">Geometrically, at a local minimizer $x^*$, the steepest-descent direction $-\nabla f(x^*)$ cannot make an acute angle with any feasible tangent direction — it must be balanced by a nonnegative combination of outward active normals $\sum_{j \in A(x^*)} \lambda_j^* \nabla g_j(x^*) + \sum_{i=1}^p \mu_i^* \nabla h_i(x^*)$ with $\lambda^* \ge 0$ and $\lambda_j^* = 0$ on inactive constraints ($\lambda_j^* g_j(x^*) = 0$). Under <strong>LICQ</strong>, these multipliers $(\lambda^*, \mu^*)$ are <strong>unique</strong>.</p>
+    </section>
+
+    <!-- 2. Interactive Visual Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive 2D Visual: $-\nabla f(x^*)$ in the Conic Hull of Active Gradients</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Rotate $-\nabla f(x^*)$ around a 2-constraint vertex ($\nabla g_1 = (1,1)^\top$, $\nabla g_2 = (-1,2)^\top$, matching Sheet 08 Ex 3's optimal vertex). KKT holds ($\lambda_1, \lambda_2 \ge 0$) <strong>if and only if</strong> $-\nabla f(x^*)$ lies inside the shaded conic hull $L(\mathcal{F}; x^*)^*$.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="kkt-svg" viewBox="-200 -170 400 340" style="width:100%;height:340px;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">Quick Angle Presets</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn active" data-angle="56">Sheet 08 Ex 3 ($56^\circ$)</button>
+              <button type="button" class="preset-btn" data-angle="45">Boundary $\lambda_2=0$ ($45^\circ$)</button>
+              <button type="button" class="preset-btn" data-angle="210">Outside Cone ($210^\circ$)</button>
+            </div>
+          </div>
+          <div>
+            <label for="kkt-angle" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Direction angle $\theta$ of $-\nabla f(x^*)$</span>
+              <span id="kkt-angle-val" style="color:#2563eb;">56&deg;</span>
+            </label>
+            <input id="kkt-angle" type="range" min="0" max="359" step="1" value="56" style="width:100%;margin-top:6px;" />
+          </div>
+          <div class="readout-box" id="kkt-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#0284c7;font-weight:700;">&#9632; Feasible wedge $\mathcal{F}$</span> &middot;
+            <span style="color:#7c3aed;font-weight:700;">&#9632; Conic hull $L^*$</span> &middot;
+            <span style="color:#dc2626;font-weight:700;">&#9473; $-\nabla f(x^*)$</span> &middot;
+            <span style="color:#d97706;font-weight:700;">&#9476; Feasible descent $s$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Core Results Map -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>&#8599; Reduced Script</code> pill to jump straight to the theorem statement and proof pattern.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Farkas' Lemma &amp; Dual Cone</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 13.14 &amp; Lem 13.15</span></td>
+            <td>$(A^\top s \le 0, B^\top s = 0 \implies b^\top s \le 0) \iff b = Au + Bv$ ($u \ge 0$). Computes $L(\mathcal{F}; x)^*$ explicitly as conic hull of $g'_{A(x)}$ plus span of $h'$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-13-14" target="_blank" rel="noopener">&#8599; Lem 13.14</a> <a class="ref-pill" href="../reduced-script.html#lem-13-15" target="_blank" rel="noopener">&#8599; Lem 13.15</a></td>
+          </tr>
+          <tr>
+            <td><strong>KKT Necessary Conditions</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 13.16 &amp; Def 13.17</span></td>
+            <td>Local min $x^*$ + ACQ $\implies \exists (\lambda^*, \mu^*)$ with $h=0, g \le 0$, $\nabla f + g'^\top\lambda^* + h'^\top\mu^* = 0$, $\lambda^* \ge 0$, $(\lambda^*)^\top g(x^*) = 0$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-13-16" target="_blank" rel="noopener">&#8599; Thm 13.16</a> <a class="ref-pill" href="../reduced-script.html#def-13-17" target="_blank" rel="noopener">&#8599; Def 13.17</a></td>
+          </tr>
+          <tr>
+            <td><strong>GCQ &amp; CQ Hierarchy</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Rem 13.18</span></td>
+            <td>Thm 13.16 only requires $T(\mathcal{F}; x^*)^* = L(\mathcal{F}; x^*)^*$ (GCQ). Full chain: $\text{LICQ} \implies \text{MFCQ} \implies \text{ACQ} \implies \text{GCQ} \implies \text{KKT}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#rem-13-18" target="_blank" rel="noopener">&#8599; Rem 13.18</a></td>
+          </tr>
+          <tr>
+            <td><strong>Lagrangian &amp; $\max$-Complementarity</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 13.20, Rem 13.19 &amp; 13.21</span></td>
+            <td>$\mathcal{L}(x, \lambda, \mu) = f(x) + \lambda^\top g(x) + \mu^\top h(x)$. Complementarity $0 \le \lambda^* \perp g(x^*) \le 0$ rewrites as $\max\{-\lambda^*, g(x^*)\} = 0$ (used in PDAS §21).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-13-20" target="_blank" rel="noopener">&#8599; Def 13.20</a> <a class="ref-pill" href="../reduced-script.html#rem-13-21" target="_blank" rel="noopener">&#8599; Rem 13.21</a></td>
+          </tr>
+          <tr>
+            <td><strong>LICQ $\implies$ MFCQ &amp; Uniqueness</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 13.39 &amp; Rem 13.40</span></td>
+            <td>Full row rank of active Jacobian $M$ gives MFCQ ($Md = (0,-\mathbf{1})^\top$) and unique $(\lambda^*, \mu^*)$ via $M^\top$ injectivity. CQs are verified <em>a posteriori</em>.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-13-39" target="_blank" rel="noopener">&#8599; Thm 13.39</a> <a class="ref-pill" href="../reduced-script.html#pattern-licq-uniqueness" target="_blank" rel="noopener">&#8599; Pattern 12</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Maximization Sign Flip (Remark 1.2 &amp; Sheet 08 Ex 3)</span>
+        KKT conditions in Theorem 13.16 apply to <strong>minimization</strong> $\min f(x)$ s.t. $g(x) \le 0, h(x) = 0$. If the exam asks $\max f(x)$ (or $g_i(x) \ge 0$), rewrite as $\min (-f(x))$ and $-g_i(x) \le 0$ <em>before</em> writing $\nabla f + g'^\top\lambda + h'^\top\mu = 0$ with $\lambda \ge 0$ — otherwise every multiplier sign flips!
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Only LICQ Guarantees Unique Multipliers (Thm 13.39)</span>
+        MFCQ, Slater, and Affine CQ guarantee <em>existence</em> of KKT multipliers $(\lambda^*, \mu^*)$, <strong>not uniqueness</strong>! When redundant active constraints are present, $(\lambda^*, \mu^*)$ forms an affine polyhedron/ray of valid multipliers.
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 3: KKT Without a CQ (Cusp Ex 13.22) &amp; KKT $\not\implies$ Local Min</span>
+        Without a CQ, a global minimizer may have <strong>no</strong> KKT multipliers (Example 13.22). Conversely, for non-convex objectives or constraints, a KKT point can be a local maximizer or saddle point unless convex KKT sufficiency (Thm 14.1) or SOSC (Thm 14.5) holds!
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="cones-cqs.html">&larr; Cones &amp; CQs (§13a)</a>
+        <a class="ref-pill topic" href="constrained-sosc.html">Constrained SOSC (§14) &rarr;</a>
+        <a class="ref-pill topic" href="linear-quadratic.html">Quadratic Programs (§15) &rarr;</a>
+        <a class="ref-pill topic" href="penalty-methods.html">Penalty Methods (§16) &rarr;</a>
+        <a class="ref-pill topic" href="active-set-2-pdas.html">Active-Set II / PDAS (§21) &rarr;</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-kkt-conditions">Solve §13b KKT &amp; Lagrangian Problems &rarr;</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="cones-cqs.html">&larr; Prev: §13a Cones &amp; CQs</a>
+      <a class="ref-pill" href="../index.html">&uarr; Concept Graph</a>
+      <a class="ref-pill topic" href="constrained-sosc.html">Next: §14 Constrained SOSC &rarr;</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const svg = document.getElementById('kkt-svg');
+      const slider = document.getElementById('kkt-angle');
+      const angleVal = document.getElementById('kkt-angle-val');
+      const readout = document.getElementById('kkt-readout');
+      const presets = document.querySelectorAll('.preset-btn[data-angle]');
+
+      // Active gradients at x* = 0: g1(x) = x1 + x2 <= 0, g2(x) = -x1 + 2x2 <= 0
+      // grad g1 = (1, 1) [45 deg], grad g2 = (-1, 2) [116.565 deg]
+      const dg1 = [1, 1];
+      const dg2 = [-1, 2];
+      const scale = 85;
+      const toX = x => x * scale;
+      const toY = y => -y * scale;
+
+      function update() {
+        const deg = parseFloat(slider.value);
+        angleVal.innerHTML = `${deg}&deg;`;
+        const rad = (deg * Math.PI) / 180;
+        const negGrad = [Math.cos(rad), Math.sin(rad)];
+
+        // Solve lam1*(1,1) + lam2*(-1,2) = negGrad -> det = 3
+        const lam1 = (2 * negGrad[0] + negGrad[1]) / 3;
+        const lam2 = (-negGrad[0] + negGrad[1]) / 3;
+        const eps = 1e-3;
+        const inCone = lam1 >= -eps && lam2 >= -eps;
+        const strictIn = lam1 > eps && lam2 > eps;
+
+        // Build SVG
+        let out = '';
+        out += '<rect x="-200" y="-170" width="400" height="340" fill="#f8fafc" rx="6"/>';
+        out += '<line x1="-190" y1="0" x2="190" y2="0" stroke="#cbd5e1" stroke-width="1"/>';
+        out += '<line x1="0" y1="-160" x2="0" y2="160" stroke="#cbd5e1" stroke-width="1"/>';
+
+        // Feasible wedge: x1 + x2 <= 0 and -x1 + 2x2 <= 0
+        // Boundary rays from 0: along (1, -1) [g1=0] and (-2, -1) [g2=0]
+        const r1 = [135, 135]; // SVG coords for (1, -1) -> (135, 135)
+        const r2 = [-180, 90]; // SVG coords for (-2, -1) -> (-180, 90)
+        out += `<polygon points="0,0 ${r1[0]},${r1[1]} 180,165 -180,165 ${r2[0]},${r2[1]}" fill="rgba(2,132,199,0.14)" stroke="#0284c7" stroke-width="1.8"/>`;
+        out += '<text x="-32" y="132" font-size="12" font-weight="700" fill="#0369a1">Feasible F (and L(F;0))</text>';
+
+        // Conic hull L* = cone{(1,1), (-1,2)}
+        // Ray 1: t*(1,1) -> SVG (145, -145); Ray 2: t*(-1,2) -> SVG (-75, -150)
+        out += '<polygon points="0,0 145,-145 -75,-150" fill="rgba(124,58,237,0.16)" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="4,3"/>';
+        out += '<text x="-22" y="-138" font-size="11.5" font-weight="700" fill="#6d28d9">Conic hull L*</text>';
+
+        // Active gradients
+        out += `<line x1="0" y1="0" x2="${toX(dg1[0])}" y2="${toY(dg1[1])}" stroke="#7c3aed" stroke-width="2.5"/>`;
+        out += `<circle cx="${toX(dg1[0])}" cy="${toY(dg1[1])}" r="4" fill="#7c3aed"/>`;
+        out += `<text x="${toX(dg1[0])+6}" y="${toY(dg1[1])+4}" font-size="11.5" font-weight="700" fill="#6d28d9">∇g₁=(1,1)</text>`;
+
+        out += `<line x1="0" y1="0" x2="${toX(0.65*dg2[0])}" y2="${toY(0.65*dg2[1])}" stroke="#7c3aed" stroke-width="2.5"/>`;
+        out += `<circle cx="${toX(0.65*dg2[0])}" cy="${toY(0.65*dg2[1])}" r="4" fill="#7c3aed"/>`;
+        out += `<text x="${toX(0.65*dg2[0])-72}" y="${toY(0.65*dg2[1])-6}" font-size="11.5" font-weight="700" fill="#6d28d9">∇g₂=(-1,2)</text>`;
+
+        // If inside cone, draw parallelogram decomposition lam1*dg1 + lam2*dg2
+        if (inCone) {
+          const p1 = [Math.max(0, lam1) * dg1[0], Math.max(0, lam1) * dg1[1]];
+          out += `<line x1="${toX(p1[0])}" y1="${toY(p1[1])}" x2="${toX(negGrad[0])}" y2="${toY(negGrad[1])}" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="3,3"/>`;
+          out += `<line x1="0" y1="0" x2="${toX(p1[0])}" y2="${toY(p1[1])}" stroke="#16a34a" stroke-width="2.2" opacity="0.7"/>`;
+        } else {
+          // Pick a feasible direction s in L(F;0) showing grad f . s < 0 (i.e. negGrad . s > 0)
+          // Test boundary rays s1 = (1,-1)/sqrt(2), s2 = (-2,-1)/sqrt(5), bisector s3 = (-1,-3)/sqrt(10)
+          const cands = [
+            [1 / Math.SQRT2, -1 / Math.SQRT2],
+            [-2 / Math.sqrt(5), -1 / Math.sqrt(5)],
+            [-0.25, -0.968]
+          ];
+          let bestS = cands[0];
+          let bestDot = -1e9;
+          for (const c of cands) {
+            const d = c[0] * negGrad[0] + c[1] * negGrad[1];
+            if (d > bestDot) { bestDot = d; bestS = c; }
+          }
+          if (bestDot > 0) {
+            out += `<line x1="0" y1="0" x2="${toX(1.1*bestS[0])}" y2="${toY(1.1*bestS[1])}" stroke="#d97706" stroke-width="2.5" stroke-dasharray="5,3"/>`;
+            out += `<circle cx="${toX(1.1*bestS[0])}" cy="${toY(1.1*bestS[1])}" r="4" fill="#d97706"/>`;
+            out += `<text x="${toX(1.1*bestS[0])+6}" y="${toY(1.1*bestS[1])+12}" font-size="11" font-weight="700" fill="#b45309">feasible descent s</text>`;
+          }
+        }
+
+        // -grad f vector
+        const tipX = toX(negGrad[0]);
+        const tipY = toY(negGrad[1]);
+        const vecColor = inCone ? '#16a34a' : '#dc2626';
+        out += `<line x1="0" y1="0" x2="${tipX}" y2="${tipY}" stroke="${vecColor}" stroke-width="3.2"/>`;
+        out += `<circle cx="${tipX}" cy="${tipY}" r="5" fill="${vecColor}" stroke="#fff" stroke-width="1.5"/>`;
+        out += `<text x="${tipX + (negGrad[0] >= 0 ? 8 : -54)}" y="${tipY + (negGrad[1] >= 0 ? -8 : 14)}" font-size="12" font-weight="700" fill="${vecColor}">-∇f(x*)</text>`;
+
+        out += '<circle cx="0" cy="0" r="4.5" fill="#0f172a"/><text x="7" y="13" font-size="11" font-weight="700" fill="#0f172a">x*</text>';
+        svg.innerHTML = out;
+
+        const s1 = lam1 >= -eps ? '\\ge 0' : '&lt; 0';
+        const s2 = lam2 >= -eps ? '\\ge 0' : '&lt; 0';
+        const statusHtml = inCone
+          ? (strictIn
+              ? '<span class="hi">KKT HOLDS (strict complementarity: $\\lambda_1, \\lambda_2 &gt; 0$)</span>'
+              : '<span class="hi">KKT HOLDS on cone boundary (weakly active multiplier $= 0$)</span>')
+          : '<span class="warn">KKT FAILS: $-\\nabla f(x^*) \\notin L(\\mathcal{F}; x^*)^*$ (a feasible descent $s \\in L$ exists!)</span>';
+
+        readout.innerHTML = `
+          <div><strong>Direction:</strong> $-\\nabla f(x^*) = (${negGrad[0].toFixed(2)},\\; ${negGrad[1].toFixed(2)})^\\top$</div>
+          <div><strong>Stationarity solve:</strong> $-\\nabla f(x^*) = \\lambda_1 \\nabla g_1 + \\lambda_2 \\nabla g_2$</div>
+          <div>$\\lambda_1 = ${lam1.toFixed(3)}$ ($${s1}$), &nbsp; $\\lambda_2 = ${lam2.toFixed(3)}$ ($${s2}$)</div>
+          <div><strong>Verdict:</strong> ${statusHtml}</div>
+        `;
+        if (window.NLOPT_APP) window.NLOPT_APP.renderMath(readout);
+      }
+
+      slider.addEventListener('input', () => {
+        presets.forEach(b => b.classList.remove('active'));
+        update();
+      });
+      presets.forEach(btn => {
+        btn.addEventListener('click', () => {
+          presets.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          slider.value = btn.dataset.angle;
+          update();
+        });
+      });
+      update();
+    });
+  </script>
+</body>
+</html>

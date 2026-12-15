@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§6 General Descent &amp; Admissibility — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§6</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-drilled">Drilled (Sheet 02)</span>
+        <span class="badge" style="background:#eff6ff;color:#1d4ed8;">Cluster 2 · Unconstrained Theory &amp; Line Search</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+
+    <div class="topic-prev-next" style="margin-top:0;margin-bottom:14px;padding-top:0;border-top:none;">
+      <a class="ref-pill topic" href="unconstrained-opt.html">← Prev: §5 Unconstrained Optimality</a>
+      <a class="ref-pill topic" href="step-size-control.html">Next: §7 Step Size Control →</a>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">General Descent &amp; Admissibility</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p><strong>Algorithm 6.3</strong> is the master template for all line-search methods (§§7–9): at each $x_k$, pick a descent direction $s_k$ ($\nabla f(x_k)^\top s_k &lt; 0$) and a step size $\sigma_k &gt; 0$ with $f(x_k + \sigma_k s_k) &lt; f(x_k)$, then set $x_{k+1} = x_k + \sigma_k s_k$. Decoupling <em>direction</em> from <em>step size</em> lets us prove global convergence once and reuse it for Gradient, Globalized Newton, and Quasi-Newton/BFGS.</p>
+      <p style="margin-bottom:0;"><strong>Crucial insight:</strong> monotonic decrease $f(x_{k+1}) &lt; f(x_k)$ alone does <em>not</em> guarantee $\nabla f(x_k) \to 0$! Directions can turn nearly orthogonal to $-\nabla f(x_k)$ (tangential drift along contours), or steps $\sigma_k$ can shrink to zero prematurely. Requiring both <strong>admissible search directions</strong> (typically via the <strong>uniform angle condition</strong> $\cos\angle(-\nabla f, s_k) \ge c_0 &gt; 0$) and <strong>admissible step sizes</strong> seals the Monotone-Cauchy chain in Theorem 6.13.</p>
+    </section>
+
+    <!-- 2. Visual Intuition (Static SVG) -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Visual Intuition: Descent Half-Space vs. Uniform-Angle Cone</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Every direction inside the open half-space ($\cos\theta &gt; 0$) decreases $f$ locally, yet only directions inside the uniform-angle cone ($\cos\theta \ge c_0 &gt; 0$) prevent tangential drift around level sets (Sheet 02 Ex 2).</p>
+      <div class="viz-canvas" style="max-width:740px;margin:0 auto;">
+        <svg viewBox="0 0 660 250" style="width:100%;height:auto;display:block;" aria-label="Descent half-space vs uniform-angle cone and tangential drift">
+          <defs>
+            <marker id="gd-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+            <marker id="gd-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+            </marker>
+            <marker id="gd-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+            </marker>
+          </defs>
+
+          <!-- Left Panel: Half-space vs Uniform-angle cone -->
+          <rect x="8" y="8" width="318" height="234" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+          <text x="167" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Half-Space vs. Uniform-Angle Cone</text>
+          <!-- Descent half-space (left of tangent line x = 195) -->
+          <polygon points="35,45 195,45 195,222 35,222" fill="rgba(22,163,74,0.06)" />
+          <!-- Uniform-angle cone (around -grad f pointing left) -->
+          <polygon points="195,135 55,80 55,190" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3" />
+          <!-- Tangent line to contour -->
+          <line x1="195" y1="45" x2="195" y2="222" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4" />
+          <text x="201" y="60" font-size="10.5" fill="#475569">∇f(x)ᵀs = 0</text>
+          <!-- grad f vector (pointing right) -->
+          <line x1="195" y1="135" x2="275" y2="135" stroke="#dc2626" stroke-width="2.4" marker-end="url(#gd-arrow-red)" />
+          <text x="235" y="125" font-size="11" font-weight="700" fill="#dc2626">∇f(x)</text>
+          <!-- -grad f vector (pointing left) -->
+          <line x1="195" y1="135" x2="80" y2="135" stroke="#16a34a" stroke-width="2.4" marker-end="url(#gd-arrow-green)" />
+          <text x="108" y="125" font-size="11" font-weight="700" fill="#16a34a">−∇f(x)</text>
+          <!-- Admissible direction inside cone -->
+          <line x1="195" y1="135" x2="92" y2="105" stroke="#2563eb" stroke-width="2.2" marker-end="url(#gd-arrow-blue)" />
+          <text x="64" y="75" font-size="10.5" font-weight="700" fill="#1d4ed8">cos θ ≥ c₀ (Cone)</text>
+          <text x="45" y="212" font-size="10.5" fill="#166534">Descent Half-Space (cos θ &gt; 0)</text>
+          <circle cx="195" cy="135" r="4.5" fill="#0f172a" />
+
+          <!-- Right Panel: Tangential Drift Failure -->
+          <rect x="336" y="8" width="316" height="234" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+          <text x="494" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">Failure Mode: Tangential Drift</text>
+          <!-- Concentric contour circles around x* -->
+          <circle cx="494" cy="138" r="76" fill="none" stroke="#cbd5e1" stroke-width="1.3" />
+          <circle cx="494" cy="138" r="54" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+          <circle cx="494" cy="138" r="26" fill="none" stroke="#cbd5e1" stroke-width="1.2" />
+          <!-- Minimum x* -->
+          <circle cx="494" cy="138" r="4.5" fill="#16a34a" />
+          <text x="502" y="142" font-size="11" font-weight="700" fill="#166534">x*</text>
+          <!-- Tangential drift path spiraling around r=54 circle without entering -->
+          <polyline points="568,125 554,84 510,66 458,76 426,112 428,162 464,196 516,202" fill="none" stroke="#dc2626" stroke-width="2.4" />
+          <circle cx="568" cy="125" r="4" fill="#dc2626" />
+          <circle cx="510" cy="66" r="3" fill="#dc2626" />
+          <circle cx="426" cy="112" r="3" fill="#dc2626" />
+          <circle cx="464" cy="196" r="3" fill="#dc2626" />
+          <circle cx="516" cy="202" r="4" fill="#dc2626" />
+          <text x="494" y="226" text-anchor="middle" font-size="10.5" fill="#b91c1c">θₖ → π/2: stalls outside x* despite f(xₖ₊₁) &lt; f(xₖ)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to inspect the formal definitions, theorems, and proof patterns.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>General Descent Template</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 6.1, Lem 6.2, Alg 6.3, Ex 6.5</span></td>
+            <td>$\nabla f(x)^\top s &lt; 0 \implies \exists \bar\sigma&gt;0$ with $f(x+\sigma s) &lt; f(x)$. Canonical directions: $-\nabla f$, $-B^{-1}\nabla f$ (SPD $B$), and Newton step.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-6-1" target="_blank" rel="noopener">↗ Def 6.1</a> <a class="ref-pill" href="../reduced-script.html#alg-6-3" target="_blank" rel="noopener">↗ Alg 6.3</a> <a class="ref-pill" href="../reduced-script.html#ex-6-5" target="_blank" rel="noopener">↗ Ex 6.5</a></td>
+          </tr>
+          <tr>
+            <td><strong>Admissible &amp; Gradient-Based Directions</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 6.7, Def 6.8, Lem 6.9</span></td>
+            <td>Admissible: $\frac{\nabla f^\top s_k}{\|s_k\|} \to 0 \implies \nabla f(x_k) \to 0$. Uniform angle $-\frac{\nabla f^\top s_k}{\|s_k\|} \ge c_0 \|\nabla f(x_k)\|$ implies admissibility.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-6-7" target="_blank" rel="noopener">↗ Def 6.7</a> <a class="ref-pill" href="../reduced-script.html#def-6-8" target="_blank" rel="noopener">↗ Def 6.8</a> <a class="ref-pill" href="../reduced-script.html#lem-6-9" target="_blank" rel="noopener">↗ Lem 6.9</a></td>
+          </tr>
+          <tr>
+            <td><strong>SPD Uniform Angle Check</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Ex 6.10 &amp; Pattern 5</span></td>
+            <td>Anti-gradient gives $c_0 = 1$; $B_k s_k = -\nabla f(x_k)$ with $\lambda_{\min}(B_k) \ge \underline{\lambda} &gt; 0$ and $\|B_k\| \le \overline{\lambda}$ gives $c_0 = \underline{\lambda}/\overline{\lambda}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#ex-6-10" target="_blank" rel="noopener">↗ Ex 6.10</a> <a class="ref-pill" href="../reduced-script.html#pattern-spd-uniform-angle" target="_blank" rel="noopener">↗ Pattern 5</a></td>
+          </tr>
+          <tr>
+            <td><strong>Admissible &amp; Efficient Step Sizes</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 6.11 &amp; Rem 6.12</span></td>
+            <td>$f(x_k) - f(x_k + \sigma_k s_k) \to 0 \implies \frac{\nabla f(x_k)^\top s_k}{\|s_k\|} \to 0$ (implied by efficient step $f(x_k)-f(x_{k+1}) \ge \theta(\nabla f^\top s_k / \|s_k\|)^2$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-6-11" target="_blank" rel="noopener">↗ Def 6.11</a> <a class="ref-pill" href="../reduced-script.html#rem-6-12" target="_blank" rel="noopener">↗ Rem 6.12</a></td>
+          </tr>
+          <tr>
+            <td><strong>Global Convergence &amp; Strict Convexity</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 6.13, Pattern 6, Thm 6.15</span></td>
+            <td>Admissible $\{s_k\}, \{\sigma_k\} \implies$ every cluster point is stationary; if $N_f(x_0)$ is convex/compact and $f$ is strictly convex on $N_f(x_0)$, $x_k \to x^*$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-6-13" target="_blank" rel="noopener">↗ Thm 6.13</a> <a class="ref-pill" href="../reduced-script.html#pattern-monotone-cauchy" target="_blank" rel="noopener">↗ Pattern 6</a> <a class="ref-pill" href="../reduced-script.html#thm-6-15" target="_blank" rel="noopener">↗ Thm 6.15</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Strict Descent $f(x_{k+1}) &lt; f(x_k)$ Is NOT Enough (Sheet 02 Ex 2 &amp; Ex 3)</span>
+        <ul style="margin:6px 0 0;padding-left:20px;">
+          <li><strong>Tangential drift:</strong> $s_k = g_k^\perp - 2^{-(k+3)} g_k$ on $f(x) = \frac{1}{2}\|x\|^2$ satisfies $\nabla f^\top s_k &lt; 0$ at every step, yet stalls away from $0$!</li>
+          <li><strong>Vanishing / overshooting steps:</strong> $f(x) = x^2$, $x_0 = 1$ with $\sigma_k = 2^{-(k+2)}$ converges to $x^* = \frac{1}{2} \neq 0$, while $\sigma_k = 1 + \frac{3}{2^{k+2}}$ oscillates without reaching $0$.</li>
+        </ul>
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Accumulation Points Are Neither Guaranteed Nor Minima (Thm 6.13)</span>
+        Theorem 6.13 does <strong>not</strong> guarantee an accumulation point exists (need compact $N_f(x_0)$ via §3, e.g., $e^x$ has none), nor that accumulation points are local <em>minima</em> — only <em>stationary points</em> ($\nabla f(x^*) = 0$).
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="foundations-linalg.html">← §1–§2 Spectral Tools (Rayleigh Bounds)</a>
+        <a class="ref-pill topic" href="existence.html">← §3 Existence (Compact $N_f(x_0)$)</a>
+        <a class="ref-pill topic" href="unconstrained-opt.html">← §5 Unconstrained Optimality</a>
+        <a class="ref-pill topic" href="gradient-newton.html">→ §8 Gradient &amp; Newton</a>
+        <a class="ref-pill topic" href="trust-region.html">↔ §11 Trust-Region &amp; Dogleg</a>
+        <a class="ref-pill topic" href="nelder-mead.html">↔ §12 Nelder–Mead</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-general-descent" target="_blank" rel="noopener">Practice Problems: §6 General Descent &amp; Admissibility →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="unconstrained-opt.html">← Prev: §5 Unconstrained Optimality</a>
+      <a class="ref-pill topic" href="step-size-control.html">Next: §7 Step Size Control →</a>
+    </div>
+  </main>
+</body>
+</html>

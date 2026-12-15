@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§4 Convexity &amp; Variational Inequality — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§4</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-drilled">Drilled (Sheets 00, 01, 04 &amp; Midterm 1C)</span>
+        <span class="badge" style="background:#f1f5f9;color:#475569;">Cluster 1 · Foundations</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+
+    <div class="topic-prev-next" style="margin-top:0;margin-bottom:14px;padding-top:0;border-top:none;">
+      <a class="ref-pill topic" href="existence.html">← Prev: §3 Existence of Solutions</a>
+      <a class="ref-pill topic" href="unconstrained-opt.html">Next: §5 Unconstrained Optimality →</a>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Convexity &amp; Variational Inequality</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Without convexity, calculus only detects <em>local</em> stationary candidates, and a minimizer can hide behind steep non-convex hills. <strong>Convexity turns local into global:</strong> every local minimizer of a convex function on a convex set $C$ is automatically a global minimizer (Theorem 4.7), and strict convexity guarantees at most one solution.</p>
+      <p style="margin-bottom:0;">Just as important for constrained problems is the <strong>Variational Inequality (VI)</strong> $\nabla f(x^*)^\top (x - x^*) \ge 0$ for all $x \in C$: geometrically, moving from $x^*$ into any feasible direction $x - x^*$ cannot go downhill. Crucially, Theorem 4.8 proves (VI) is <strong>necessary</strong> whenever $C$ is convex (even for non-convex $f$!), whereas Theorem 4.11 proves (VI) is <strong>sufficient for global optimality</strong> only when $f$ is also convex.</p>
+    </section>
+
+    <!-- 2. Interactive 2D Visual Intuition (#convexity-svg) -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive Visual: Secant/Tangent Convexity &amp; 2D Box VI Check</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Switch presets between uniformly convex $x^2$, degenerate strictly convex $x^4$ ($f''(0)=0$), and Midterm 1C's non-convex $u^2 - u^4$ (with $u = x_1 - 1$). Drag the slider $x$ to move the tangency point on the left and sweep the feasible test ray $x_{\text{test}} \in C$ in the 2D box VI check on the right.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="convexity-svg" viewBox="0 0 640 310" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">Function &amp; Box Preset</div>
+            <div class="preset-row">
+              <button class="preset-btn active" data-preset="quad">$x^2$ (Uniform)</button>
+              <button class="preset-btn" data-preset="quartic">$x^4$ ($f''(0)=0$)</button>
+              <button class="preset-btn" data-preset="midterm">Midterm 1C ($u^2-u^4$)</button>
+            </div>
+          </div>
+          <div>
+            <label for="conv-slider" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Base point $x$ &amp; 2D test ray</span>
+              <span id="conv-val" style="color:#2563eb;">0.50</span>
+            </label>
+            <input id="conv-slider" type="range" min="-1.20" max="1.20" step="0.05" value="0.50" style="width:100%;margin-top:6px;" />
+          </div>
+          <div class="readout-box" id="convexity-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#2563eb;font-weight:700;">— $f(u)$</span> ·
+            <span style="color:#94a3b8;font-weight:700;">- - Secant</span> ·
+            <span style="color:#dc2626;font-weight:700;">— Tangent</span> ·
+            <span style="color:#0284c7;font-weight:700;">→ $-\nabla f(x^*)$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to open the exact theorem in a new tab.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Convex Sets &amp; Functions</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 4.1 &amp; Def 4.2</span></td>
+            <td>Secant lies above the graph: $f((1-\lambda)x + \lambda y) \le (1-\lambda)f(x) + \lambda f(y)$ (strictly $&lt;$ for $x\neq y,\; \lambda\in(0,1)$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#def-4-1" target="_blank" rel="noopener">↗ Def 4.1</a> <a class="ref-pill" href="../reduced-script.html#def-4-2" target="_blank" rel="noopener">↗ Def 4.2</a></td>
+          </tr>
+          <tr>
+            <td><strong>1st-Order Characterization</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 4.3</span></td>
+            <td>$f \in C^1$ convex $\iff$ tangent stays below graph: $f(y) - f(x) \ge \nabla f(x)^\top(y - x)$ (strictly $&gt;$ for $x\neq y \iff$ strictly convex).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-4-3" target="_blank" rel="noopener">↗ Thm 4.3</a></td>
+          </tr>
+          <tr>
+            <td><strong>2nd-Order &amp; Uniform Convexity</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 4.4, Rem 4.5, Def 4.6</span></td>
+            <td>$f \in C^2$ convex on open $C \iff \nabla^2 f(x) \succeq 0$; $\nabla^2 f(x) \succ 0 \implies$ strictly convex (converse false: $x^4$); $s^\top \nabla^2 f(x)s \ge \mu\|s\|^2$ = uniformly convex.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-4-4" target="_blank" rel="noopener">↗ Thm 4.4</a> <a class="ref-pill" href="../reduced-script.html#rem-4-5" target="_blank" rel="noopener">↗ Rem 4.5</a> <a class="ref-pill" href="../reduced-script.html#def-4-6" target="_blank" rel="noopener">↗ Def 4.6</a></td>
+          </tr>
+          <tr>
+            <td><strong>Local = Global &amp; Uniqueness</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 4.7</span></td>
+            <td>For convex $f$ on convex $C$: every local min is global; minimizer set is convex; strict convexity gives at most one global min.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-4-7" target="_blank" rel="noopener">↗ Thm 4.7</a></td>
+          </tr>
+          <tr>
+            <td><strong>Necessary Variational Inequality</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 4.8 &amp; Rem 4.9</span></td>
+            <td>If $C$ is <strong>convex</strong> and $x^*$ is a local min ($f$ diff. at $x^*$), then $\nabla f(x^*)^\top(x - x^*) \ge 0\;\forall x \in C$ ($f$ need NOT be convex!).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-4-8" target="_blank" rel="noopener">↗ Thm 4.8</a> <a class="ref-pill" href="../reduced-script.html#rem-4-9" target="_blank" rel="noopener">↗ Rem 4.9</a></td>
+          </tr>
+          <tr>
+            <td><strong>Sufficient (VI) &amp; Proof Pattern 3</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 4.11 &amp; Pattern 3</span></td>
+            <td>If $C$ and $f$ are convex, (VI) $\implies$ global min in 2 lines: $f(x)-f(x^*) \ge \nabla f(x^*)^\top(x-x^*) \ge 0$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-4-11" target="_blank" rel="noopener">↗ Thm 4.11</a> <a class="ref-pill" href="../reduced-script.html#pattern-convex-vi" target="_blank" rel="noopener">↗ Pattern 3</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Strictly Convex $\not\implies \nabla^2 f(x) \succ 0$ Everywhere (Rem 4.5)</span>
+        $f(x) = x^4$ is strictly convex on $\mathbb{R}$ (and has a unique global minimizer $x^* = 0$), yet $f''(0) = 0$. Therefore strict convexity neither implies $\nabla^2 f(x) \succ 0$ everywhere nor uniform convexity (Def 4.6). Also, strict convexity only gives <em>at most one</em> minimizer, not existence ($e^x$ on $\mathbb{R}$), and convex maximizers need NOT be global ($x^2$ on $[-1, 2]$ has local max at $-1$ and global max at $2$, Sheet 00 Ex 1.4).
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: VI Necessity vs. Sufficiency (Midterm 1C Ex 2a)</span>
+        <strong>Theorem 4.8</strong> requires <strong>$C$ convex</strong>, NOT $f$ convex: if (VI) fails at $x^* \in C$, $x^*$ is definitely <em>not</em> a local min. Conversely, if $f$ is <strong>non-convex</strong>, satisfying (VI) does <em>not</em> even guarantee local optimality (e.g., a local maximizer or saddle point on the boundary of $C$).
+      </div>
+      <div class="callout note">
+        <span class="callout-title">[Script Errata Note: Def 4.2(2)]</span>
+        On p. 17, the script prints $\lambda \in [0, 1]$ in the strict convexity clause of Definition 4.2(2); the mathematically exact range is $\lambda \in (0, 1)$ since $\lambda = 0$ and $\lambda = 1$ always give equality.
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="unconstrained-opt.html">→ §5 Unconstrained Optimality (FONC / SOSC)</a>
+        <a class="ref-pill topic" href="cones-cqs.html">→ §13a Cones &amp; CQs ($T(C;x)=\overline{K(C;x)}$)</a>
+        <a class="ref-pill topic" href="constrained-sosc.html">→ §14 Constrained SOSC &amp; Convex KKT</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-convexity-vi" target="_blank" rel="noopener">Practice Problems: §4 Convexity &amp; Variational Inequality →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="existence.html">← Prev: §3 Existence of Solutions</a>
+      <a class="ref-pill topic" href="unconstrained-opt.html">Next: §5 Unconstrained Optimality →</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const svg = document.getElementById('convexity-svg');
+      const slider = document.getElementById('conv-slider');
+      const valEl = document.getElementById('conv-val');
+      const readout = document.getElementById('convexity-readout');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      const PRESETS = {
+        quad: {
+          label: 'f(u) = u^2',
+          fn: u => u * u,
+          dfn: u => 2 * u,
+          ddfn: () => 2,
+          yMin: -0.6, yMax: 2.8,
+          secA: -1.1, secB: 1.3,
+          boxTitle: '2D Box VI: C = [1,3]x[0,2], x*=(1,0)',
+          gradStar: [1.0, 1.0],
+          xStar: [1.0, 0.0],
+          box: [1.0, 3.0, 0.0, 2.0],
+          radius: 1.3,
+          viStatus: 'Convex $f$ &amp; $C$: VI holds everywhere $\\implies$ global min!',
+          convex: true
+        },
+        quartic: {
+          label: 'f(u) = u^4',
+          fn: u => u * u * u * u,
+          dfn: u => 4 * u * u * u,
+          ddfn: u => 12 * u * u,
+          yMin: -0.6, yMax: 2.8,
+          secA: -1.1, secB: 1.25,
+          boxTitle: '2D Box VI: C = [1,3]x[0,2], x*=(1,0)',
+          gradStar: [0.8, 1.2],
+          xStar: [1.0, 0.0],
+          box: [1.0, 3.0, 0.0, 2.0],
+          radius: 1.3,
+          viStatus: 'Strictly convex ($f\'\'(0)=0$): VI holds $\\implies$ unique global min!',
+          convex: true
+        },
+        midterm: {
+          label: 'g(u) = u^2 - u^4  (u = x_1 - 1)',
+          fn: u => u * u - u * u * u * u,
+          dfn: u => 2 * u - 4 * u * u * u,
+          ddfn: u => 2 - 12 * u * u,
+          yMin: -1.2, yMax: 1.2,
+          secA: -1.1, secB: 1.2,
+          boxTitle: 'Midterm 1C: C = [2,3]x[0,2], x*=(2,0)',
+          gradStar: [-2.0, 1.0],
+          xStar: [2.0, 0.0],
+          box: [2.0, 3.0, 0.0, 2.0],
+          radius: 0.9,
+          viStatus: 'Non-convex $f$! At $x^*=(2,0)$, $\\nabla f(x^*)=(-2,1)$ violates VI along $x_1$.',
+          convex: false
+        }
+      };
+
+      let activeKey = 'quad';
+
+      function draw() {
+        const p = PRESETS[activeKey];
+        const x0 = parseFloat(slider.value);
+        valEl.textContent = x0.toFixed(2);
+
+        // Left panel bounds: x in [15..310], y in [28..285], domain u in [-1.5, 1.5]
+        const L = { x0: 15, x1: 310, y0: 32, y1: 282, uMin: -1.5, uMax: 1.5 };
+        const mapU = u => L.x0 + ((u - L.uMin) / (L.uMax - L.uMin)) * (L.x1 - L.x0);
+        const mapY = y => L.y1 - ((y - p.yMin) / (p.yMax - p.yMin)) * (L.y1 - L.y0);
+
+        let html = '';
+        // Panels background
+        html += '<rect x="6" y="6" width="314" height="298" rx="8" fill="#ffffff" stroke="#e2e8f0" />';
+        html += '<rect x="326" y="6" width="308" height="298" rx="8" fill="#ffffff" stroke="#e2e8f0" />';
+        html += '<text x="163" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">1D Secant vs. Tangent Inequality</text>';
+        html += `<text x="480" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${p.boxTitle}</text>`;
+
+        // Left axes
+        const uAxisY = mapY(0);
+        const uZeroX = mapU(0);
+        html += `<line x1="${L.x0}" y1="${uAxisY}" x2="${L.x1}" y2="${uAxisY}" stroke="#cbd5e1" stroke-width="1"/>`;
+        html += `<line x1="${uZeroX}" y1="${L.y0}" x2="${uZeroX}" y2="${L.y1}" stroke="#cbd5e1" stroke-width="1"/>`;
+
+        // Curve path
+        let pts = [];
+        for (let i = 0; i <= 120; i++) {
+          const u = L.uMin + (i / 120) * (L.uMax - L.uMin);
+          const py = Math.max(L.y0 - 4, Math.min(L.y1 + 4, mapY(p.fn(u))));
+          pts.push(`${mapU(u).toFixed(1)},${py.toFixed(1)}`);
+        }
+        html += `<polyline points="${pts.join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.5"/>`;
+
+        // Secant line between secA and secB
+        const fa = p.fn(p.secA), fb = p.fn(p.secB);
+        html += `<line x1="${mapU(p.secA)}" y1="${mapY(fa)}" x2="${mapU(p.secB)}" y2="${mapY(fb)}" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,4"/>`;
+        html += `<circle cx="${mapU(p.secA)}" cy="${mapY(fa)}" r="3.5" fill="#64748b"/>`;
+        html += `<circle cx="${mapU(p.secB)}" cy="${mapY(fb)}" r="3.5" fill="#64748b"/>`;
+
+        // Tangent line at x0
+        const fx0 = p.fn(x0), dfx0 = p.dfn(x0), ddfx0 = p.ddfn(x0);
+        const tU1 = -1.45, tU2 = 1.45;
+        const ty1 = Math.max(L.y0 - 10, Math.min(L.y1 + 10, mapY(fx0 + dfx0 * (tU1 - x0))));
+        const ty2 = Math.max(L.y0 - 10, Math.min(L.y1 + 10, mapY(fx0 + dfx0 * (tU2 - x0))));
+        html += `<line x1="${mapU(tU1)}" y1="${ty1}" x2="${mapU(tU2)}" y2="${ty2}" stroke="#dc2626" stroke-width="2"/>`;
+        html += `<circle cx="${mapU(x0)}" cy="${mapY(fx0)}" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>`;
+
+        // Highlight gap at u_test = 1.25 (or -1.25)
+        const uProbe = x0 >= 0 ? -1.1 : 1.1;
+        const fProbe = p.fn(uProbe);
+        const tanProbe = fx0 + dfx0 * (uProbe - x0);
+        const diffProbe = fProbe - tanProbe;
+        const gapColor = diffProbe >= -1e-6 ? '#16a34a' : '#dc2626';
+        html += `<line x1="${mapU(uProbe)}" y1="${mapY(fProbe)}" x2="${mapU(uProbe)}" y2="${Math.max(L.y0, Math.min(L.y1, mapY(tanProbe)))}" stroke="${gapColor}" stroke-width="2.5"/>`;
+        html += `<circle cx="${mapU(uProbe)}" cy="${mapY(fProbe)}" r="3.5" fill="${gapColor}"/>`;
+
+        // Right panel: 2D Box C
+        const R = { x0: 350, x1: 615, y0: 45, y1: 280 };
+        const [bx0, bx1, by0, by1] = p.box;
+        const worldMinX = bx0 - 0.8, worldMaxX = bx1 + 0.5;
+        const worldMinY = by0 - 0.7, worldMaxY = by1 + 0.6;
+        const map2X = wx => R.x0 + ((wx - worldMinX) / (worldMaxX - worldMinX)) * (R.x1 - R.x0);
+        const map2Y = wy => R.y1 - ((wy - worldMinY) / (worldMaxY - worldMinY)) * (R.y1 - R.y0);
+
+        // Box C polygon
+        const rx = map2X(bx0), ry = map2Y(by1), rw = map2X(bx1) - map2X(bx0), rh = map2Y(by0) - map2Y(by1);
+        html += `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="rgba(37,99,235,0.09)" stroke="#2563eb" stroke-width="2"/>`;
+        html += `<text x="${rx + rw - 10}" y="${ry + 18}" text-anchor="end" font-size="12" font-weight="700" fill="#1d4ed8">C</text>`;
+
+        // Candidate x*
+        const xs = p.xStar[0], ys = p.xStar[1];
+        const sx = map2X(xs), sy = map2Y(ys);
+
+        // Test point inside C parameterized by slider t in [0, 1]
+        const t = Math.max(0, Math.min(1, (x0 + 1.2) / 2.4));
+        const angle = t * (Math.PI / 2);
+        const testX = xs + p.radius * Math.cos(angle);
+        const testY = ys + p.radius * Math.sin(angle);
+        const tx = map2X(testX), ty = map2Y(testY);
+
+        // Vector x - x*
+        html += `<line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}" stroke="#0f172a" stroke-width="2.2"/>`;
+        html += `<circle cx="${tx}" cy="${ty}" r="4.5" fill="#0f172a"/>`;
+        html += `<text x="${tx + 7}" y="${ty - 5}" font-size="11" font-weight="700" fill="#0f172a">x</text>`;
+
+        // Negative gradient -grad f(x*)
+        const gx = p.gradStar[0], gy = p.gradStar[1];
+        const gNorm = Math.hypot(gx, gy);
+        const ngx = (-gx / gNorm) * 0.9, ngy = (-gy / gNorm) * 0.9;
+        const ax = map2X(xs + ngx), ay = map2Y(ys + ngy);
+        html += `<defs><marker id="vi-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/></marker></defs>`;
+        html += `<line x1="${sx}" y1="${sy}" x2="${ax}" y2="${ay}" stroke="#0284c7" stroke-width="2.5" marker-end="url(#vi-arrow)"/>`;
+        html += `<text x="${ax + 6}" y="${ay + 12}" font-size="11" font-weight="700" fill="#0284c7">-grad f(x*)</text>`;
+
+        // Half-space boundary line orthogonal to grad f(x*)
+        const px = -gy / gNorm, py = gx / gNorm;
+        html += `<line x1="${map2X(xs - 1.4*px)}" y1="${map2Y(ys - 1.4*py)}" x2="${map2X(xs + 1.4*px)}" y2="${map2Y(ys + 1.4*py)}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+
+        html += `<circle cx="${sx}" cy="${sy}" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>`;
+        html += `<text x="${sx - 18}" y="${sy + 16}" font-size="11.5" font-weight="700" fill="#dc2626">x*</text>`;
+
+        const viDot = gx * (testX - xs) + gy * (testY - ys);
+        const viBadgeColor = viDot >= -1e-6 ? '#166534' : '#b91c1c';
+        const viBadgeText = viDot >= -1e-6 ? 'VI >= 0 at x' : 'VI < 0 (FAILS!)';
+        html += `<text x="480" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="${viBadgeColor}">${viBadgeText}</text>`;
+
+        svg.innerHTML = html;
+
+        const viStr = viDot >= -1e-6 ? '\\ge 0' : '&lt; 0';
+        readout.innerHTML = `
+          <div><strong>1D Model:</strong> $${p.label}$ at $x = ${x0.toFixed(2)}$</div>
+          <div>$f''(x) = ${ddfx0.toFixed(2)}$ ${activeKey === 'quartic' && Math.abs(x0) < 0.06 ? '<span class="warn">(degenerate $f\'\'(0)=0$!)</span>' : (ddfx0 < 0 ? '<span class="warn">(non-convex!)</span>' : '<span class="hi">(locally convex)</span>')}</div>
+          <div>Tangent check at $y = ${uProbe.toFixed(1)}$: $f(y)-f(x)-f'(x)(y-x) = ${diffProbe.toFixed(3)}$</div>
+          <div><strong>2D Box VI at $x^* = (${xs.toFixed(0)}, ${ys.toFixed(0)})^\\top$:</strong></div>
+          <div>$\\nabla f(x^*)^\\top (x - x^*) = ${viDot.toFixed(3)} ${viStr}$</div>
+          <div><span class="${p.convex ? 'hi' : 'warn'}">${p.viStatus}</span></div>
+        `;
+        if (window.NLOPT_APP && typeof window.NLOPT_APP.renderMath === 'function') {
+          window.NLOPT_APP.renderMath(readout);
+        }
+      }
+
+      slider.addEventListener('input', draw);
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeKey = btn.dataset.preset;
+          draw();
+        });
+      });
+      draw();
+    });
+  </script>
+</body>
+</html>

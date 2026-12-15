@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§19 SQP Algorithms — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Context Bar & Header -->
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§19</span>
+        <span class="badge badge-core">Core (trimmed)</span>
+        <span class="badge badge-upcoming">Upcoming (Part 2)</span>
+        <span class="badge" style="background:#fffbeb;color:#b45309;border:1px solid #fde68a;">Cluster 5 · Constrained Algorithms</span>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+        <a href="barrier-methods.html" style="color:var(--ink-muted);text-decoration:none;font-weight:600;">← §18 Barrier</a>
+        <a href="active-set-1.html" style="color:var(--ink-muted);text-decoration:none;font-weight:600;">§20 Active-Set I →</a>
+      </div>
+    </div>
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">SQP Algorithms (Sequential Quadratic Programming)</h1>
+
+    <!-- Section 1: Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Sequential Quadratic Programming (SQP) generalizes Newton's method (§8) to smooth constrained nonlinear programs ($f, g, h \in C^2$). At iterate $(x_k, \lambda^k, \mu^k)$, SQP minimizes a quadratic model of the Lagrangian subject to <strong>linearized constraints</strong>:</p>
+      <p>$$\min_{s \in \mathbb{R}^n} q_k(s) := \tfrac{1}{2} s^\top H_k s + \nabla f(x_k)^\top s + f(x_k) \quad \text{s.t.} \quad g(x_k) + g'(x_k)s \le 0,\; h(x_k) + h'(x_k)s = 0.$$</p>
+      <p style="margin-bottom:0;">Locally near a regular KKT solution $(x^*, \lambda^*, \mu^*)$ satisfying <strong>LICQ + SOSC + Strict Complementarity</strong> (Assump 19.3), active-set identification happens automatically and Local SQP is equivalent to Newton's method on the active equality KKT system — giving <strong>superlinear/quadratic convergence</strong>. Globally, SQP pairs a positive definite approximation $H_k$ (e.g., BFGS on $\nabla_x \mathcal{L}$) with Armijo backtracking on the exact $\ell_1$-merit function $P_{1,\rho_k}$ (Alg 19.16).</p>
+    </section>
+
+    <!-- Section 2: Interactive 2D Visual Intuition -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive 2D Visual: Tangent QP Step &amp; the Maratos Effect</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Compare <strong>Near $x^*$</strong> ($f(x) = -x_1$, $\rho = 0.8 &gt; |\mu^*|$) against the <strong>Maratos Effect</strong> ($f(x) = -x_1 + 2(x_1^2 + x_2^2 - 1)$, $\rho = 2.0 &gt; |\mu^*|$) on the curved circle $h(x) = x_1^2 + x_2^2 - 1 = 0$ with $x^* = (1, 0)$. Drag $\sigma \in [0, 1]$ to see how the exact same tangent SQP step $s_k$ cuts distance to $x^*$ quadratically yet <em>increases</em> $P_{1,\rho}$ at $\sigma = 1$ in the Maratos regime.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="sqp-svg" viewBox="-20 -15 410 340" style="width:100%;height:345px;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <div style="font-weight:700;margin-bottom:6px;">Regime Toggle</div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn active" data-mode="near">Near $x^*$ ($\sigma = 1$ accepted)</button>
+              <button type="button" class="preset-btn" data-mode="maratos">Maratos Effect ($\sigma = 1$ rejected!)</button>
+            </div>
+          </div>
+          <div>
+            <label for="sigma-slider" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Line-search step size $\sigma$</span>
+              <span id="sigma-val" style="color:#2563eb;">1.00</span>
+            </label>
+            <input id="sigma-slider" type="range" min="0" max="1" step="0.02" value="1.00" style="width:100%;margin-top:6px;" />
+          </div>
+          <div class="readout-box" id="sqp-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#16a34a;font-weight:700;">— Feasible circle $h(x) = 0$</span> ·
+            <span style="color:#64748b;font-weight:700;">- - Tangent $h'(x_k)s = 0$</span> ·
+            <span style="color:#0284c7;font-weight:700;">● $x_k + \sigma s_k$</span> ·
+            <span style="color:#dc2626;font-weight:700;">★ $x^* = (1, 0)$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to open the exact formal theorem in a new tab.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Local SQP &amp; Regularity</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 19.1, Def 19.2, Assump 19.3</span></td>
+            <td>Assump 19.3 = <strong>LICQ + SOSC + Strict Complementarity</strong> ($\lambda_i^* &gt; 0\;\forall i \in A(x^*)$), turning critical cone $\mathcal{K}$ into a linear subspace.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#alg-19-1" target="_blank" rel="noopener">↗ Alg 19.1</a> <a class="ref-pill" href="../reduced-script.html#assump-19-3" target="_blank" rel="noopener">↗ Assump 19.3</a></td>
+          </tr>
+          <tr>
+            <td><strong>Saddle-Point Regularity</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 19.4</span></td>
+            <td>$\operatorname{Rg}(A) = m$ and $Q$ coercive on $\ker(A) \implies \begin{pmatrix} Q &amp; A^\top \\ A &amp; 0 \end{pmatrix}$ is nonsingular (proved via Cor 15.4 QP uniqueness!).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-19-4" target="_blank" rel="noopener">↗ Lem 19.4</a> <a class="ref-pill" href="../reduced-script.html#pattern-l1-saddle-chain" target="_blank" rel="noopener">↗ Pattern 17</a></td>
+          </tr>
+          <tr>
+            <td><strong>Local Superlinear/Quadratic Rate</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 19.8, Rem 19.9–19.10</span></td>
+            <td>Under Assump 19.3, local SQP solutions $s_k$ exist near $0$ and $(x_k, \lambda^k, \mu^k) \to (x^*, \lambda^*, \mu^*)$ superlinearly (quadratically if 2nd derivatives locally Lipschitz).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-19-8" target="_blank" rel="noopener">↗ Thm 19.8</a> <a class="ref-pill" href="../reduced-script.html#rem-19-9" target="_blank" rel="noopener">↗ Rem 19.9</a></td>
+          </tr>
+          <tr>
+            <td><strong>$\ell_1$-Merit Descent &amp; Global SQP</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Def 19.12–19.13, Lem 19.15, Alg 19.16</span></td>
+            <td>For $\rho \ge \bar\rho := \max\{\max_i \lambda_i^s, \max_j |\mu_j^s|\}$, the SQP step satisfies $P'_{1,\rho}(x_k; s_k) \le -s_k^\top H_k s_k &lt; 0$ when $H_k \succ 0$!</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-19-15" target="_blank" rel="noopener">↗ Lem 19.15</a> <a class="ref-pill" href="../reduced-script.html#alg-19-16" target="_blank" rel="noopener">↗ Alg 19.16</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Maratos Effect Blocks $\sigma_k = 1$ Near Curved Constraints (p. 137)</span>
+        Even when $s_k$ is a genuine descent direction of $P_{1,\rho}$ (Lem 19.15) and steps quadratically closer to $x^*$, moving along the linearized tangent $h(x_k) + h'(x_k)s_k = 0$ leaves the curved constraint manifold by $O(\|s_k\|^2)$, which can make $P_{1,\rho}(x_k + s_k) &gt; P_{1,\rho}(x_k)$ and cause Armijo to reject $\sigma_k = 1$ (fixed by second-order correction or watchdog).
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: BFGS in SQP Must Differentiate the Lagrangian, NOT $f$</span>
+        To approximate $\nabla_{xx}^2 \mathcal{L}$ in Alg 19.16, $y_k$ MUST use the <strong>fixed-multiplier Lagrangian gradient difference</strong> $y_k = \nabla_x \mathcal{L}(x_{k+1}, \lambda^k, \mu^k) - \nabla_x \mathcal{L}(x_k, \lambda^k, \mu^k)$ — using $\nabla f(x_{k+1}) - \nabla f(x_k)$ drops constraint curvature!
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 3: Non-Convex / Infeasible SQP Subproblems (Rem 19.9 &amp; p. 137)</span>
+        Exact $\nabla_{xx}^2 \mathcal{L}$ need only be positive definite on $\mathcal{K}$, not $\mathbb{R}^n$, so (19.7) can be non-convex. Furthermore, linearized constraints $g(x_k) + g'(x_k)s \le 0,\; h(x_k) + h'(x_k)s = 0$ can become <strong>infeasible</strong> (especially in Trust-Region SQP with $\|s\| \le \Delta_k$), requiring slack relaxation.
+      </div>
+    </section>
+
+    <!-- Section 5: Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="gradient-newton.html">← Gradient &amp; Newton (§8)</a>
+        <a class="ref-pill topic" href="constrained-sosc.html">← Constrained SOSC (§14)</a>
+        <a class="ref-pill topic" href="linear-quadratic.html">← Linear-Quadratic QPs (§15)</a>
+        <a class="ref-pill topic" href="penalty-methods.html">← Penalty Methods (§16)</a>
+        <a class="ref-pill topic" href="active-set-1.html">← Active-Set I (§20)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-sqp-algorithms">Practice §19 Problems in Exercise Book →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="barrier-methods.html">← Prev: §18 Barrier Methods</a>
+      <a class="ref-pill topic" href="active-set-1.html">Next: §20 Active-Set Strategy I →</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var svg = document.getElementById('sqp-svg');
+      var slider = document.getElementById('sigma-slider');
+      var sigmaVal = document.getElementById('sigma-val');
+      var readout = document.getElementById('sqp-readout');
+      var modeBtns = document.querySelectorAll('.preset-btn[data-mode]');
+
+      var mode = 'near';
+      var MODES = {
+        near: {
+          title: 'Near x*: f(x) = -x_1, h(x) = x_1^2 + x_2^2 - 1 = 0',
+          theta: 0.38,
+          c: 0.0,
+          muStar: 0.5,
+          rho: 0.8
+        },
+        maratos: {
+          title: 'Maratos Effect: f(x) = -x_1 + 2(x_1^2 + x_2^2 - 1)',
+          theta: 0.56,
+          c: 2.0,
+          muStar: -1.5,
+          rho: 2.0
+        }
+      };
+
+      function fVal(x, c) {
+        return -x[0] + c * (x[0] * x[0] + x[1] * x[1] - 1);
+      }
+      function hVal(x) {
+        return x[0] * x[0] + x[1] * x[1] - 1;
+      }
+      function meritVal(x, c, rho) {
+        return fVal(x, c) + rho * Math.abs(hVal(x));
+      }
+
+      function render() {
+        var cfg = MODES[mode];
+        var sigma = parseFloat(slider.value);
+        sigmaVal.textContent = sigma.toFixed(2);
+
+        var xk = [Math.cos(cfg.theta), Math.sin(cfg.theta)];
+        // Exact tangent SQP step for H_k = I: s_k = (1,0) - (xk_1)*xk = (sin^2 theta, -sin theta cos theta)
+        var sk = [Math.sin(cfg.theta) * Math.sin(cfg.theta), -Math.sin(cfg.theta) * Math.cos(cfg.theta)];
+        var xNext = [xk[0] + sigma * sk[0], xk[1] + sigma * sk[1]];
+
+        var p0 = meritVal(xk, cfg.c, cfg.rho);
+        var pSigma = meritVal(xNext, cfg.c, cfg.rho);
+        var pOne = meritVal([xk[0] + sk[0], xk[1] + sk[1]], cfg.c, cfg.rho);
+        var dP0 = -(sk[0] * sk[0] + sk[1] * sk[1]); // P'_{1,rho}(x_k; s_k) = -||s_k||^2
+        var errK = Math.hypot(xk[0] - 1, xk[1]);
+        var errSigma = Math.hypot(xNext[0] - 1, xNext[1]);
+        var errOne = Math.hypot(xk[0] + sk[0] - 1, xk[1] + sk[1]);
+
+        // Top panel: 2D geometry (x1 in [0.55, 1.18], x2 in [-0.15, 0.68])
+        function toX(x1) { return 20 + (x1 - 0.55) * 490; }
+        function toY(x2) { return 188 - x2 * 255; }
+
+        var html = '';
+        // Axes
+        html += '<line x1="10" y1="' + toY(0) + '" x2="365" y2="' + toY(0) + '" stroke="#cbd5e1" stroke-width="1"/>';
+        html += '<line x1="' + toX(1) + '" y1="5" x2="' + toX(1) + '" y2="215" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>';
+
+        // Curved constraint arc h(x)=0
+        var arcPts = [];
+        for (var a = -0.15; a <= 0.85; a += 0.025) {
+          arcPts.push(toX(Math.cos(a)).toFixed(1) + ',' + toY(Math.sin(a)).toFixed(1));
+        }
+        html += '<polyline points="' + arcPts.join(' ') + '" fill="none" stroke="#16a34a" stroke-width="2.5"/>';
+        html += '<text x="' + (toX(Math.cos(0.72)) - 42) + '" y="' + (toY(Math.sin(0.72)) - 6) + '" font-size="11.5" font-weight="700" fill="#15803d">h(x) = 0</text>';
+
+        // Tangent line at x_k: x_k^T (x - x_k) = 0 -> extend in +/- s_k direction
+        var tMin = [xk[0] - 0.35 * sk[0], xk[1] - 0.35 * sk[1]];
+        var tMax = [xk[0] + 1.35 * sk[0], xk[1] + 1.35 * sk[1]];
+        html += '<line x1="' + toX(tMin[0]).toFixed(1) + '" y1="' + toY(tMin[1]).toFixed(1) + '" x2="' + toX(tMax[0]).toFixed(1) + '" y2="' + toY(tMax[1]).toFixed(1) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5,4"/>';
+
+        // Full step vector x_k -> x_k + s_k
+        var xFull = [xk[0] + sk[0], xk[1] + sk[1]];
+        html += '<line x1="' + toX(xk[0]).toFixed(1) + '" y1="' + toY(xk[1]).toFixed(1) + '" x2="' + toX(xFull[0]).toFixed(1) + '" y2="' + toY(xFull[1]).toFixed(1) + '" stroke="#94a3b8" stroke-width="2.2"/>';
+        html += '<line x1="' + toX(xk[0]).toFixed(1) + '" y1="' + toY(xk[1]).toFixed(1) + '" x2="' + toX(xNext[0]).toFixed(1) + '" y2="' + toY(xNext[1]).toFixed(1) + '" stroke="#0284c7" stroke-width="3.2"/>';
+
+        // Points: x*, x_k, x_k + s_k, x_k + sigma s_k
+        html += '<circle cx="' + toX(1) + '" cy="' + toY(0) + '" r="5.5" fill="#dc2626"/>';
+        html += '<text x="' + (toX(1) + 7) + '" y="' + (toY(0) + 14) + '" font-size="11.5" font-weight="700" fill="#dc2626">x* (1,0)</text>';
+
+        html += '<circle cx="' + toX(xk[0]).toFixed(1) + '" cy="' + toY(xk[1]).toFixed(1) + '" r="5" fill="#0f172a"/>';
+        html += '<text x="' + (toX(xk[0]) - 22).toFixed(1) + '" y="' + (toY(xk[1]) - 8).toFixed(1) + '" font-size="11.5" font-weight="700" fill="#0f172a">x_k</text>';
+
+        html += '<circle cx="' + toX(xFull[0]).toFixed(1) + '" cy="' + toY(xFull[1]).toFixed(1) + '" r="4.5" fill="#7c3aed"/>';
+        html += '<text x="' + (toX(xFull[0]) + 7).toFixed(1) + '" y="' + (toY(xFull[1]) - 5).toFixed(1) + '" font-size="11" font-weight="700" fill="#7c3aed">x_k + s_k (σ=1)</text>';
+
+        html += '<circle cx="' + toX(xNext[0]).toFixed(1) + '" cy="' + toY(xNext[1]).toFixed(1) + '" r="6" fill="#0284c7" stroke="#fff" stroke-width="2"/>';
+
+        // Bottom inset: Merit function plot Delta P_{1,rho}(sigma) for sigma in [0, 1]
+        var gx0 = 42, gx1 = 350, gy0 = 268; // gy0 = baseline Delta P = 0
+        html += '<rect x="10" y="220" width="355" height="98" rx="7" fill="#ffffff" stroke="#e2e8f0"/>';
+        html += '<text x="20" y="236" font-size="11" font-weight="700" fill="#334155">Merit ΔP(σ) = P<tspan dy="3" font-size="8.5">1,ρ</tspan><tspan dy="-3">(x_k + σs_k) − P</tspan><tspan dy="3" font-size="8.5">1,ρ</tspan><tspan dy="-3">(x_k)</tspan></text>';
+        html += '<line x1="' + gx0 + '" y1="' + gy0 + '" x2="' + gx1 + '" y2="' + gy0 + '" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>';
+        html += '<text x="18" y="' + (gy0 + 4) + '" font-size="10" fill="#64748b">0</text>';
+        html += '<text x="' + (gx1 - 18) + '" y="310" font-size="10" fill="#64748b">σ=1</text>';
+        html += '<text x="' + (gx0 - 4) + '" y="310" font-size="10" fill="#64748b">0</text>';
+
+        var maxAbs = 0.01;
+        var curveSamples = [];
+        for (var j = 0; j <= 40; j++) {
+          var s = j / 40;
+          var dp = meritVal([xk[0] + s * sk[0], xk[1] + s * sk[1]], cfg.c, cfg.rho) - p0;
+          if (Math.abs(dp) > maxAbs) maxAbs = Math.abs(dp);
+          curveSamples.push([s, dp]);
+        }
+        var yScale = 26 / maxAbs;
+        var meritPts = curveSamples.map(function (pt) {
+          var px = gx0 + pt[0] * (gx1 - gx0);
+          var py = gy0 - pt[1] * yScale;
+          return px.toFixed(1) + ',' + py.toFixed(1);
+        }).join(' ');
+        html += '<polyline points="' + meritPts + '" fill="none" stroke="' + (mode === 'maratos' ? '#dc2626' : '#16a34a') + '" stroke-width="2.2"/>';
+
+        var curDp = pSigma - p0;
+        var curPx = gx0 + sigma * (gx1 - gx0);
+        var curPy = gy0 - curDp * yScale;
+        html += '<circle cx="' + curPx.toFixed(1) + '" cy="' + curPy.toFixed(1) + '" r="4.5" fill="#0284c7" stroke="#fff" stroke-width="1.5"/>';
+
+        svg.innerHTML = html;
+
+        var deltaP = pSigma - p0;
+        var acceptedAtOne = (pOne - p0) < 0;
+        readout.innerHTML =
+          '<div><strong>Regime:</strong> $' + (mode === 'near' ? '\\text{Near } x^*\\;(\\rho = 0.8 &gt; |\\mu^*| = 0.5)' : '\\text{Maratos Effect}\\;(\\rho = 2.0 &gt; |\\mu^*| = 1.5)') + '$</div>' +
+          '<div><strong>Distance to $x^*$:</strong> $\\|x_k - x^*\\| = ' + errK.toFixed(3) + '$ &rarr; $\\|x_k + \\sigma s_k - x^*\\| = ' + errSigma.toFixed(3) + '$ ($\\sigma=1$: <span class="hi">' + errOne.toFixed(3) + '</span>)</div>' +
+          '<div><strong>Constraint residual:</strong> $h(x_k + \\sigma s_k) = ' + hVal(xNext).toFixed(4) + '$</div>' +
+          '<div><strong>Directional slope:</strong> $P\'_{1,\\rho}(x_k; s_k) = ' + dP0.toFixed(4) + ' &lt; 0$ (Lem 19.15)</div>' +
+          '<div><strong>Merit change at $\\sigma = ' + sigma.toFixed(2) + '$:</strong> <span class="' + (deltaP <= 0 ? 'hi' : 'warn') + '">$\\Delta P_{1,\\rho} = ' + (deltaP >= 0 ? '+' : '') + deltaP.toFixed(4) + '$</span></div>' +
+          '<div><strong>Full step $\\sigma = 1$:</strong> <span class="' + (acceptedAtOne ? 'hi' : 'warn') + '">' + (acceptedAtOne ? 'Decreases $P_{1,\\rho}$ (Armijo accepts $\\sigma=1$!)' : 'INCREASES $P_{1,\\rho}$ (+' + (pOne - p0).toFixed(4) + ') &mdash; Armijo rejects $\\sigma=1$!') + '</span></div>';
+
+        if (window.NLOPT_APP) window.NLOPT_APP.renderMath(readout);
+      }
+
+      slider.addEventListener('input', render);
+      modeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          modeBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          mode = btn.dataset.mode;
+          render();
+        });
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

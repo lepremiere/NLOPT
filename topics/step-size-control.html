@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§7 Step Size Control (Armijo &amp; Powell–Wolfe) — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§7</span>
+        <span class="badge badge-core">Core (trimmed)</span>
+        <span class="badge badge-drilled">Drilled (Sheet 03)</span>
+        <span class="badge" style="background:#eff6ff;color:#1d4ed8;">Cluster 2 · Unconstrained Theory &amp; Line Search</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+
+    <div class="topic-prev-next" style="margin-top:0;margin-bottom:14px;padding-top:0;border-top:none;">
+      <a class="ref-pill topic" href="general-descent.html">← Prev: §6 General Descent &amp; Admissibility</a>
+      <a class="ref-pill topic" href="gradient-newton.html">Next: §8 Gradient &amp; Globalized Newton →</a>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Step Size Control (Armijo &amp; Powell–Wolfe)</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>Computing an exact 1D line search $\sigma_k^* = \arg\min_{\sigma \ge 0} f(x_k + \sigma s_k)$ at every iteration is prohibitively expensive. Instead, we accept any step $\sigma_k$ that achieves <strong>sufficient decrease</strong> in finitely many evaluations. <strong>Armijo backtracking (Alg 7.1)</strong> halves/shrinks $\sigma^{(m+1)} = \beta \sigma^{(m)}$ until the curve $\varphi(\sigma) := f(x + \sigma s)$ drops below the dashed Armijo secant line $\varphi(0) + \gamma \sigma \varphi'(0)$.</p>
+      <p style="margin-bottom:0;">Armijo is cheap (only function evaluations), but allows arbitrarily tiny steps near $0$ unless the search directions satisfy non-vanishing length condition (7.7). <strong>Powell–Wolfe (Alg 7.8)</strong> adds a second slope condition $\varphi'(\sigma) \ge \theta \varphi'(0)$ ($0 &lt; \gamma &lt; \theta &lt; 1$) that explicitly rejects steps that are too short — removing (7.7) and guaranteeing $y_k^\top d_k &gt; 0$ for BFGS (§9).</p>
+    </section>
+
+    <!-- 2. Interactive 2D Visual Intuition (#stepsize-svg) -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Interactive Visual: Armijo Regions vs. Powell–Wolfe Slope Cutoff</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Adjust $\gamma \in (0, 0.5)$ and $\theta \in (\gamma, 1)$ on $\varphi(\sigma) = 1 - \sigma + 0.72\sigma^2 + 0.06(1 - \cos(5\sigma))$ ($\varphi(0)=1$, $\varphi'(0)=-1$), and click <strong>Backtrack Step</strong> to watch Armijo halving ($\beta = 0.5$, $\sigma^{(0)} = 2.0$) land in the accepted band.</p>
+      <div class="viz-grid">
+        <div class="viz-canvas">
+          <svg id="stepsize-svg" viewBox="0 0 460 300" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+        <div class="viz-controls">
+          <div>
+            <label for="armijo-gamma" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Armijo slope $\gamma \in (0, 0.5)$</span>
+              <span id="gamma-val" style="color:#d97706;">0.25</span>
+            </label>
+            <input id="armijo-gamma" type="range" min="0.05" max="0.45" step="0.05" value="0.25" style="width:100%;margin-top:4px;" />
+          </div>
+          <div>
+            <label for="pw-theta" style="font-weight:700;display:flex;justify-content:space-between;">
+              <span>Powell–Wolfe cutoff $\theta \in (\gamma, 1)$</span>
+              <span id="theta-val" style="color:#2563eb;">0.55</span>
+            </label>
+            <input id="pw-theta" type="range" min="0.10" max="0.95" step="0.05" value="0.55" style="width:100%;margin-top:4px;" />
+          </div>
+          <div>
+            <button id="bt-step-btn" class="preset-btn active" type="button" style="width:100%;padding:8px 12px;">Backtrack Step ($\sigma \leftarrow 0.5\,\sigma$)</button>
+          </div>
+          <div class="readout-box" id="stepsize-readout"></div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">
+            <strong>Legend:</strong>
+            <span style="color:#16a34a;font-weight:700;">■ Armijo only (too short)</span> ·
+            <span style="color:#2563eb;font-weight:700;">■ Armijo + Powell–Wolfe</span> ·
+            <span style="color:#d97706;font-weight:700;">- - Armijo line</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to inspect the exact algorithms, inequalities, and proof steps.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Armijo Backtracking</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 7.1 &amp; Rem 7.2</span></td>
+            <td>Halve $\sigma^{(m+1)} = \beta\sigma^{(m)}$ until $f(x) - f(x + \sigma s) \ge -\gamma \sigma \nabla f(x)^\top s$ (7.5); typical $\beta = 0.5, \gamma = 10^{-2}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#alg-7-1" target="_blank" rel="noopener">↗ Alg 7.1</a> <a class="ref-pill" href="../reduced-script.html#rem-7-2" target="_blank" rel="noopener">↗ Rem 7.2</a></td>
+          </tr>
+          <tr>
+            <td><strong>Finite Termination &amp; $\gamma &lt; 1/2$</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 7.3 &amp; Pattern 7</span></td>
+            <td>Difference quotient $\to -\nabla f^\top s &gt; -\gamma\nabla f^\top s$ ($\gamma &lt; 1$) gives $\bar\sigma &gt; 0$; in §8, $\gamma &lt; 1/2$ ensures $\sigma_k = 1$ passes Armijo near $x^*$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-7-3" target="_blank" rel="noopener">↗ Lem 7.3</a> <a class="ref-pill" href="../reduced-script.html#pattern-armijo-unit-step" target="_blank" rel="noopener">↗ Pattern 7</a></td>
+          </tr>
+          <tr>
+            <td><strong>Admissibility of Armijo</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 7.4 &amp; Rem 7.5</span></td>
+            <td>Compact $N_f(x_0)$ + $\sigma_k^{(0)} \ge \sigma_{\min} &gt; 0$ + non-vanishing length $\|s_k\| \ge \varphi(-\nabla f(x_k)^\top s_k / \|s_k\|)$ (7.7) $\implies$ admissible $\{\sigma_k\}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-7-4" target="_blank" rel="noopener">↗ Thm 7.4</a> <a class="ref-pill" href="../reduced-script.html#rem-7-5" target="_blank" rel="noopener">↗ Rem 7.5</a></td>
+          </tr>
+          <tr>
+            <td><strong>Powell–Wolfe Admissibility</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 7.6</span></td>
+            <td>Armijo (7.5) + curvature condition $\nabla f(x_k + \sigma_k s_k)^\top s_k \ge \theta \nabla f(x_k)^\top s_k$ (7.17) with $0 &lt; \gamma &lt; \theta &lt; 1$ is admissible for <em>any</em> descent $\{s_k\}$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-7-6" target="_blank" rel="noopener">↗ Lem 7.6</a></td>
+          </tr>
+          <tr>
+            <td><strong>Powell–Wolfe Search</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Alg 7.8 &amp; Rem 7.9</span></td>
+            <td>Phase 1 brackets $[\sigma_-, \sigma_+]$ (Armijo holds at $\sigma_-$, fails at $\sigma_+$); Phase 2 bisects until curvature (7.17) holds (typical $\gamma=10^{-2}, \theta=0.9$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#alg-7-8" target="_blank" rel="noopener">↗ Alg 7.8</a> <a class="ref-pill" href="../reduced-script.html#rem-7-9" target="_blank" rel="noopener">↗ Rem 7.9</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Condition (7.7) Is Mandatory for Armijo (Thm 7.4)</span>
+        If $\|s_k\| \to 0$ rapidly while $-\nabla f(x_k)^\top s_k / \|s_k\| \not\to 0$, Armijo accepts $\sigma_k = \sigma^{(0)}$ in iteration $m=0$ with vanishing step $\sigma^{(0)}\|s_k\|$, breaking admissibility! Powell–Wolfe eliminates (7.7) because its curvature condition (7.17) forces $\sigma_k$ away from $0$.
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Strict Parameter Ordering $0 &lt; \gamma &lt; \theta &lt; 1$ &amp; Newton's $\gamma &lt; 1/2$</span>
+        If $\theta \le \gamma$, the Armijo and curvature conditions can be mutually exclusive — no acceptable step need exist in the bracket! Also remember two further traps: (i) Globalized Newton (§8, <a href="../reduced-script.html#thm-8-15" target="_blank" rel="noopener">Thm 8.15</a>) additionally restricts $\gamma \in (0, 1/2)$ so $\sigma_k = 1$ passes Armijo locally; (ii) quadratic step estimate $\tilde\sigma_k = -\frac{\nabla f^\top s}{s^\top \nabla^2 f s}$ fails (maximizes $q_k$!) whenever $s^\top \nabla^2 f s \le 0$.
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="gradient-newton.html">→ §8 Gradient &amp; Newton (Uses Armijo, $\gamma &lt; 1/2$)</a>
+        <a class="ref-pill topic" href="quasi-newton-bfgs.html">→ §9 Quasi-Newton / BFGS (Uses Powell–Wolfe)</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-step-size-control" target="_blank" rel="noopener">Practice Problems: §7 Step Size Control →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="general-descent.html">← Prev: §6 General Descent &amp; Admissibility</a>
+      <a class="ref-pill topic" href="gradient-newton.html">Next: §8 Gradient &amp; Globalized Newton →</a>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const svg = document.getElementById('stepsize-svg');
+      const gammaSlider = document.getElementById('armijo-gamma');
+      const thetaSlider = document.getElementById('pw-theta');
+      const gammaVal = document.getElementById('gamma-val');
+      const thetaVal = document.getElementById('theta-val');
+      const btBtn = document.getElementById('bt-step-btn');
+      const readout = document.getElementById('stepsize-readout');
+
+      const phi = s => 1 - s + 0.72 * s * s + 0.06 * (1 - Math.cos(5.0 * s));
+      const dphi = s => -1 + 1.44 * s + 0.30 * Math.sin(5.0 * s);
+
+      let mStep = 0; // current backtracking exponent: sigma = 2.0 * 0.5^mStep
+
+      function currentGammaTheta(changed) {
+        let g = parseFloat(gammaSlider.value);
+        let t = parseFloat(thetaSlider.value);
+        if (changed === 'gamma' && t <= g + 0.04) {
+          t = Math.min(0.95, Math.round((g + 0.05) * 20) / 20);
+          thetaSlider.value = t.toFixed(2);
+        } else if (changed === 'theta' && g >= t - 0.04) {
+          g = Math.max(0.05, Math.round((t - 0.05) * 20) / 20);
+          gammaSlider.value = g.toFixed(2);
+        }
+        return [g, t];
+      }
+
+      function draw(changed) {
+        const [gamma, theta] = currentGammaTheta(changed);
+        gammaVal.textContent = gamma.toFixed(2);
+        thetaVal.textContent = theta.toFixed(2);
+
+        const sigmaMax = 2.2;
+        const P = { x0: 46, x1: 440, y0: 22, y1: 258, yMin: 0.25, yMax: 2.25 };
+        const mapX = s => P.x0 + (s / sigmaMax) * (P.x1 - P.x0);
+        const mapY = y => P.y1 - ((y - P.yMin) / (P.yMax - P.yMin)) * (P.y1 - P.y0);
+
+        let html = '';
+        html += '<rect x="4" y="4" width="452" height="292" rx="8" fill="#ffffff" stroke="#e2e8f0" />';
+
+        // Shade Armijo-only and Powell-Wolfe regions along sigma axis
+        const N = 220;
+        const ds = sigmaMax / N;
+        for (let i = 1; i <= N; i++) {
+          const s = i * ds;
+          const okA = phi(s) <= 1 - gamma * s;
+          const okPW = okA && dphi(s) >= -theta;
+          if (okPW) {
+            html += `<rect x="${mapX(s - ds).toFixed(1)}" y="${P.y1 - 12}" width="${(mapX(s) - mapX(s - ds) + 0.4).toFixed(1)}" height="12" fill="rgba(37,99,235,0.28)" />`;
+          } else if (okA) {
+            html += `<rect x="${mapX(s - ds).toFixed(1)}" y="${P.y1 - 12}" width="${(mapX(s) - mapX(s - ds) + 0.4).toFixed(1)}" height="12" fill="rgba(22,163,74,0.26)" />`;
+          }
+        }
+
+        // Axes
+        html += `<line x1="${P.x0}" y1="${P.y1}" x2="${P.x1}" y2="${P.y1}" stroke="#64748b" stroke-width="1.3" />`;
+        html += `<line x1="${P.x0}" y1="${P.y0}" x2="${P.x0}" y2="${P.y1}" stroke="#64748b" stroke-width="1.3" />`;
+        [0, 0.5, 1.0, 1.5, 2.0].forEach(tick => {
+          const tx = mapX(tick);
+          html += `<line x1="${tx}" y1="${P.y1}" x2="${tx}" y2="${P.y1 + 5}" stroke="#64748b" stroke-width="1" />`;
+          html += `<text x="${tx}" y="${P.y1 + 17}" text-anchor="middle" font-size="10.5" fill="#475569">${tick.toFixed(1)}</text>`;
+        });
+        html += `<text x="245" y="290" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">Step size σ</text>`;
+        html += `<text x="16" y="140" font-size="11.5" font-weight="600" fill="#475569" transform="rotate(-90 16 140)">φ(σ)</text>`;
+
+        // Tangent line at sigma=0: 1 - sigma
+        html += `<line x1="${mapX(0)}" y1="${mapY(1)}" x2="${mapX(0.75)}" y2="${mapY(0.25)}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />`;
+        // Armijo line: 1 - gamma*sigma
+        html += `<line x1="${mapX(0)}" y1="${mapY(1)}" x2="${mapX(sigmaMax)}" y2="${mapY(1 - gamma * sigmaMax)}" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4" />`;
+
+        // Curve phi(sigma)
+        let pts = [];
+        for (let i = 0; i <= 200; i++) {
+          const s = (i / 200) * sigmaMax;
+          const yVal = Math.max(P.yMin - 0.1, Math.min(P.yMax + 0.1, phi(s)));
+          pts.push(`${mapX(s).toFixed(1)},${mapY(yVal).toFixed(1)}`);
+        }
+        html += `<polyline points="${pts.join(' ')}" fill="none" stroke="#0f172a" stroke-width="2.5" />`;
+
+        // Backtracking trial history up to mStep
+        const trials = [];
+        for (let m = 0; m <= mStep; m++) {
+          trials.push(2.0 * Math.pow(0.5, m));
+        }
+        trials.forEach((s, idx) => {
+          const y = phi(s);
+          const isCur = idx === trials.length - 1;
+          const okA = y <= 1 - gamma * s;
+          const col = okA ? '#2563eb' : '#dc2626';
+          if (!isCur) {
+            html += `<circle cx="${mapX(s)}" cy="${mapY(y)}" r="4" fill="#fca5a5" stroke="#dc2626" stroke-width="1.2" />`;
+          } else {
+            // Vertical drop line and local tangent slope bar
+            html += `<line x1="${mapX(s)}" y1="${mapY(y)}" x2="${mapX(s)}" y2="${P.y1}" stroke="${col}" stroke-width="1.3" stroke-dasharray="3,3" />`;
+            const sl = dphi(s);
+            const dx = 0.16;
+            html += `<line x1="${mapX(s - dx)}" y1="${mapY(y - sl * dx)}" x2="${mapX(s + dx)}" y2="${mapY(y + sl * dx)}" stroke="#0284c7" stroke-width="2.2" />`;
+            html += `<circle cx="${mapX(s)}" cy="${mapY(y)}" r="6" fill="${col}" stroke="#ffffff" stroke-width="1.8" />`;
+            const px = mapX(s);
+            const labelLeft = px > 350;
+            const lx = labelLeft ? px - 9 : px + 8;
+            const anchor = labelLeft ? 'end' : 'start';
+            html += `<text x="${lx.toFixed(1)}" y="${Math.max(36, mapY(y) - 8).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${col}">σ^(${idx})=${s.toFixed(3)}</text>`;
+          }
+        });
+
+        svg.innerHTML = html;
+
+        const sigmaCur = 2.0 * Math.pow(0.5, mStep);
+        const phiCur = phi(sigmaCur);
+        const armijoBound = 1 - gamma * sigmaCur;
+        const slopeCur = dphi(sigmaCur);
+        const pwBound = -theta;
+        const passArmijo = phiCur <= armijoBound + 1e-12;
+        const passPW = passArmijo && slopeCur >= pwBound - 1e-12;
+
+        if (passArmijo) {
+          btBtn.innerHTML = 'Accepted! Click to Reset ($\\sigma^{(0)} = 2.0$)';
+        } else {
+          btBtn.innerHTML = 'Backtrack Step ($\\sigma \\leftarrow 0.5\\,\\sigma$)';
+        }
+        if (window.NLOPT_APP && typeof window.NLOPT_APP.renderMath === 'function') {
+          window.NLOPT_APP.renderMath(btBtn);
+        }
+
+        const aSym = passArmijo ? '\\le' : '&gt;';
+        const pwSym = slopeCur >= pwBound - 1e-12 ? '\\ge' : '&lt;';
+        readout.innerHTML = `
+          <div><strong>Trial $m = ${mStep}$:</strong> $\\sigma^{(${mStep})} = ${sigmaCur.toFixed(4)}$</div>
+          <div>Armijo: $\\varphi(\\sigma) = ${phiCur.toFixed(3)} ${aSym} 1 - \\gamma\\sigma = ${armijoBound.toFixed(3)}$ <span class="${passArmijo ? 'hi' : 'warn'}">${passArmijo ? '[PASS]' : '[FAIL]'}</span></div>
+          <div>Curvature: $\\varphi'(\\sigma) = ${slopeCur.toFixed(3)} ${pwSym} -\\theta = ${pwBound.toFixed(3)}$ <span class="${slopeCur >= pwBound - 1e-12 ? 'hi' : 'warn'}">${slopeCur >= pwBound - 1e-12 ? '[PASS]' : '[TOO SHORT]'}</span></div>
+          <div><strong>Ordering:</strong> $0 &lt; \\gamma (${gamma.toFixed(2)}) &lt; \\theta (${theta.toFixed(2)}) &lt; 1$</div>
+          <div><span class="${passPW ? 'hi' : 'warn'}">${passPW ? 'Accepted by both Armijo &amp; Powell–Wolfe!' : (passArmijo ? 'Armijo accepts, but Powell–Wolfe flags step as too short.' : 'Armijo rejects — halve step size.')}</span></div>
+        `;
+        if (window.NLOPT_APP && typeof window.NLOPT_APP.renderMath === 'function') {
+          window.NLOPT_APP.renderMath(readout);
+        }
+      }
+
+      gammaSlider.addEventListener('input', () => { mStep = 0; draw('gamma'); });
+      thetaSlider.addEventListener('input', () => { draw('theta'); });
+      btBtn.addEventListener('click', () => {
+        const [gamma] = currentGammaTheta(null);
+        const sigmaCur = 2.0 * Math.pow(0.5, mStep);
+        if (phi(sigmaCur) <= 1 - gamma * sigmaCur + 1e-12 || mStep >= 8) {
+          mStep = 0;
+        } else {
+          mStep += 1;
+        }
+        draw(null);
+      });
+      draw(null);
+    });
+  </script>
+</body>
+</html>

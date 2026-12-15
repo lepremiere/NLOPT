@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>§5 Unconstrained Optimality Conditions — Nonlinear Optimization Exam Prep</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-brand" href="../index.html">
+      Nonlinear Optimization <span class="sub">Exam Prep Site</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html">Concept Graph</a>
+      <a href="../reduced-script.html">Reduced Script</a>
+      <a href="../exercises.html">Exercise Book</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="topic-context-bar">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-sec">§5</span>
+        <span class="badge badge-core">Core</span>
+        <span class="badge badge-drilled">Drilled (Sheets 01–02)</span>
+        <span class="badge" style="background:#eff6ff;color:#1d4ed8;">Cluster 2 · Unconstrained Theory &amp; Line Search</span>
+      </div>
+      <div style="font-size:13px;">
+        <a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600;">← Concept Graph</a>
+      </div>
+    </div>
+
+    <div class="topic-prev-next" style="margin-top:0;margin-bottom:14px;padding-top:0;border-top:none;">
+      <a class="ref-pill topic" href="convexity-vi.html">← Prev: §4 Convexity &amp; VI</a>
+      <a class="ref-pill topic" href="general-descent.html">Next: §6 General Descent &amp; Admissibility →</a>
+    </div>
+
+    <h1 style="margin:0 0 18px;font-size:28px;letter-spacing:-0.02em;">Unconstrained Optimality (FONC / SONC / SOSC)</h1>
+
+    <!-- 1. Big Picture & Intuition -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">1. Big Picture &amp; Intuition</h2>
+      <p>When $F = \mathbb{R}^n$, every point is in the interior, so the Variational Inequality (Theorem 4.8) collapses to an equation: $\nabla f(x^*) = 0$ (<strong>FONC</strong>, Theorem 5.2). Because $\nabla f(x^*) = 0$ only spots flat tangent planes — unable to tell minima from maxima or saddles — we inspect the Hessian $\nabla^2 f(x^*)$ via a 2nd-order Taylor expansion.</p>
+      <p style="margin-bottom:0;">Positive semidefiniteness $\nabla^2 f(x^*) \succeq 0$ is necessary (<strong>SONC</strong>, Proposition 5.4), while strict positive definiteness $\nabla^2 f(x^*) \succ 0$ is sufficient (<strong>SOSC</strong>, Theorem 5.5) and forces $f$ to curve upward at least as fast as a quadratic cone $\frac{\mu}{4}\|x - x^*\|^2$ around $x^*$. Corollary 5.7 proves the converse: for $C^2$ functions, SOSC is <strong>equivalent</strong> to local quadratic growth.</p>
+    </section>
+
+    <!-- 2. Visual Intuition (Static SVG) -->
+    <section id="visual" class="card">
+      <h2 style="margin-top:0;font-size:18px;">2. Visual Intuition: Elliptic Bowl, Saddle &amp; Flat Degenerate $x^4$</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-top:0;">Three canonical 1D/2D geometries at a stationary point $\nabla f(x^*) = 0$: positive definite curvature guarantees a quadratic growth cone underneath, indefinite eigenvalues create downhill escape directions, and zero curvature ($f''(0)=0$) leaves the test inconclusive.</p>
+      <div class="viz-canvas" style="max-width:780px;margin:0 auto;">
+        <svg viewBox="0 0 720 245" style="width:100%;height:auto;display:block;" aria-label="Elliptic bowl, saddle, and flat degenerate x^4">
+          <!-- Panel 1: Elliptic Bowl / Quadratic Growth -->
+          <rect x="8" y="8" width="228" height="229" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+          <text x="122" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">1. SOSC: H ≻ 0 (Bowl)</text>
+          <line x1="26" y1="190" x2="218" y2="190" stroke="#cbd5e1" stroke-width="1" />
+          <line x1="122" y1="45" x2="122" y2="205" stroke="#cbd5e1" stroke-width="1" />
+          <!-- Quadratic growth lower bound (dashed green) -->
+          <path d="M 42 110 Q 122 270 202 110" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="5,4" />
+          <!-- Steeper objective bowl -->
+          <path d="M 52 60 Q 122 320 192 60" fill="none" stroke="#2563eb" stroke-width="2.6" />
+          <circle cx="122" cy="190" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5" />
+          <text x="122" y="218" text-anchor="middle" font-size="11" fill="#166534">f(x)−f(x*) ≥ (μ/4)||x−x*||²</text>
+
+          <!-- Panel 2: Indefinite Saddle -->
+          <rect x="246" y="8" width="228" height="229" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+          <text x="360" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">2. Saddle: Indefinite H</text>
+          <!-- Hyperbolic contours of x1^2 - 2x2^2 -->
+          <line x1="275" y1="70" x2="445" y2="195" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3" />
+          <line x1="275" y1="195" x2="445" y2="70" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3" />
+          <path d="M 285 95 Q 360 132 285 170" fill="none" stroke="#2563eb" stroke-width="2" />
+          <path d="M 435 95 Q 360 132 435 170" fill="none" stroke="#2563eb" stroke-width="2" />
+          <path d="M 315 68 Q 360 125 405 68" fill="none" stroke="#dc2626" stroke-width="2" />
+          <path d="M 315 197 Q 360 140 405 197" fill="none" stroke="#dc2626" stroke-width="2" />
+          <circle cx="360" cy="132.5" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5" />
+          <text x="360" y="218" text-anchor="middle" font-size="11" fill="#b91c1c">λ₁ &gt; 0 (up), λ₂ &lt; 0 (down)</text>
+
+          <!-- Panel 3: Flat Degenerate x^4 -->
+          <rect x="484" y="8" width="228" height="229" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+          <text x="598" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">3. Degenerate: f(x) = x⁴</text>
+          <line x1="502" y1="180" x2="694" y2="180" stroke="#cbd5e1" stroke-width="1" />
+          <line x1="598" y1="45" x2="598" y2="205" stroke="#cbd5e1" stroke-width="1" />
+          <!-- Quadratic reference bowl (dashed) -->
+          <path d="M 526 88 Q 598 272 670 88" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,3" />
+          <!-- Flatter quartic curve -->
+          <path d="M 530 62 C 555 180, 575 180, 598 180 C 621 180, 641 180, 666 62" fill="none" stroke="#d97706" stroke-width="2.6" />
+          <circle cx="598" cy="180" r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.5" />
+          <text x="598" y="218" text-anchor="middle" font-size="11" fill="#b45309">Strict min, yet f''(0)=0 (fails SOSC)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. Core Results Map & Recurring Proof Patterns -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">3. Core Results Map &amp; Recurring Proof Patterns</h2>
+      <p style="font-size:13.5px;color:var(--ink-muted);margin-top:0;">Click any <code>↗ Reduced Script</code> pill to inspect the exact hypotheses and 4-step Taylor/MVT proofs.</p>
+      <table class="clean">
+        <thead>
+          <tr><th>Result</th><th>Exam Essence</th><th>Reduced Script</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Subspace VE &amp; FONC</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Lem 5.1, Thm 5.2, Def 5.3</span></td>
+            <td>On a subspace $U$, $\nabla f(x^*)^\top h = 0\;\forall h\in U$; on $\mathbb{R}^n$, every differentiable local minimizer satisfies $\nabla f(x^*) = 0$ (stationary point).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#lem-5-1" target="_blank" rel="noopener">↗ Lem 5.1</a> <a class="ref-pill" href="../reduced-script.html#thm-5-2" target="_blank" rel="noopener">↗ Thm 5.2</a></td>
+          </tr>
+          <tr>
+            <td><strong>SONC</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Prop 5.4</span></td>
+            <td>If $x^*$ is a local minimizer and $f \in C^2(B_\rho(x^*))$, then $\nabla f(x^*) = 0$ and $\nabla^2 f(x^*) \succeq 0$.</td>
+            <td><a class="ref-pill" href="../reduced-script.html#prop-5-4" target="_blank" rel="noopener">↗ Prop 5.4</a></td>
+          </tr>
+          <tr>
+            <td><strong>SOSC &amp; Quadratic Growth</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Thm 5.5 &amp; Rem 5.6</span></td>
+            <td>$f \in C^2(U)$, $\nabla f(x^*) = 0$, $\nabla^2 f(x^*) \succ 0 \implies \exists \varepsilon, \mu &gt; 0$ s.t. $f(x) - f(x^*) \ge \frac{\mu}{4}\|x - x^*\|^2$ on $B_\varepsilon(x^*)$ ($x^*$ isolated local min).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#thm-5-5" target="_blank" rel="noopener">↗ Thm 5.5</a> <a class="ref-pill" href="../reduced-script.html#rem-5-6" target="_blank" rel="noopener">↗ Rem 5.6</a></td>
+          </tr>
+          <tr>
+            <td><strong>SOSC $\iff$ Quadratic Growth</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Cor 5.7 &amp; Pattern 4</span></td>
+            <td>For $f \in C^2$ near $x^*$, quadratic growth (5.4) is equivalent to SOSC (proved by plugging $x = x^* + ts$ into 2nd-order MVT and sending $t \searrow 0$).</td>
+            <td><a class="ref-pill" href="../reduced-script.html#cor-5-7" target="_blank" rel="noopener">↗ Cor 5.7</a> <a class="ref-pill" href="../reduced-script.html#pattern-sonc-sosc-mvt" target="_blank" rel="noopener">↗ Pattern 4</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Common Exam Traps & Counterexamples -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">4. Common Exam Traps &amp; Counterexamples</h2>
+      <div class="callout trap">
+        <span class="callout-title">Trap 1: Three Gaps in the Optimality Hierarchy</span>
+        <ul style="margin:6px 0 0;padding-left:20px;">
+          <li><strong>Stationary $\not\implies$ local min:</strong> $f(x_1, x_2) = x_1^2 - 2x_2^2 + 8x_1 + 12x_2$ (Sheet 02 Ex 1.2) has a unique stationary point that is a saddle.</li>
+          <li><strong>SONC $\not\implies$ local min:</strong> $f(x) = x^3$ satisfies $f'(0) = 0$ and $f''(0) = 0 \ge 0$, yet $0$ is an inflection point.</li>
+          <li><strong>Isolated local min $\not\implies$ SOSC / quadratic growth:</strong> $f(x) = x^4$ has strict global minimizer $x^* = 0$, yet $f''(0) = 0$ violates SOSC and quadratic growth!</li>
+        </ul>
+      </div>
+      <div class="callout trap">
+        <span class="callout-title">Trap 2: Subspace Variational Equality (Lem 5.1) vs. General Constraints</span>
+        Lemma 5.1 yields $\nabla f(x^*)^\top h = 0\;\forall h \in U$ specifically because $U$ is a <strong>linear subspace</strong> (both $+h$ and $-h$ are feasible!). On $Ax = b$, taking $U = \ker(A)$ gives $\nabla f(x^*) \in (\ker A)^\perp = \operatorname{Im}(A^\top)$, producing $\nabla f(x^*) + A^\top \lambda = 0$ (Sheet 01 Ex 3).
+      </div>
+    </section>
+
+    <!-- 5. Connections & Practice -->
+    <section class="card">
+      <h2 style="margin-top:0;font-size:18px;">5. Connections &amp; Practice</h2>
+      <div style="margin-bottom:14px;">
+        <strong>Neighbor Topics:</strong>
+        <a class="ref-pill topic" href="convexity-vi.html">← §4 Convexity &amp; VI</a>
+        <a class="ref-pill topic" href="general-descent.html">→ §6 General Descent ($\nabla f(x_k) \to 0$)</a>
+        <a class="ref-pill topic" href="gradient-newton.html">→ §8 Gradient &amp; Newton</a>
+        <a class="ref-pill topic" href="constrained-sosc.html">→ §14 Constrained SOSC &amp; Critical Cone</a>
+      </div>
+      <div>
+        <strong>Practice in the Exercise Book:</strong>
+        <a class="ref-pill" href="../exercises.html#topic-unconstrained-opt" target="_blank" rel="noopener">Practice Problems: §5 Unconstrained Optimality →</a>
+      </div>
+    </section>
+
+    <div class="topic-prev-next">
+      <a class="ref-pill topic" href="convexity-vi.html">← Prev: §4 Convexity &amp; VI</a>
+      <a class="ref-pill topic" href="general-descent.html">Next: §6 General Descent &amp; Admissibility →</a>
+    </div>
+  </main>
+</body>
+</html>
